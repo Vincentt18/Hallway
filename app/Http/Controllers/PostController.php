@@ -1,0 +1,146 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\Post\StorePostRequest;
+use App\Models\BannedWord;
+use App\Models\Post;
+use App\Models\PostImage;
+use App\Models\SchoolGroup;
+use App\Notifications\PostActivityNotification;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
+
+class PostController extends Controller
+{
+    public function update(StorePostRequest $request, Post $post): JsonResponse|RedirectResponse
+    {
+        $this->authorize('update', $post);
+        $body = trim((string) $request->validated('body'));
+        $word = BannedWord::detect($body);
+        if ($word && $word->severity === 'block') {
+            throw ValidationException::withMessages(['body' => 'This post contains language that is not allowed.']);
+        }
+        $post->update([
+            'body' => $body ?: null,
+            'link' => $request->validated('link'),
+        ]);
+
+        return $request->expectsJson()
+            ? response()->json(['ok' => true, 'post_id' => $post->id])
+            : redirect()->route('dashboard')->with('status', 'Post updated.');
+    }
+
+    public function store(StorePostRequest $request): JsonResponse|RedirectResponse
+    {
+        $body = trim((string) $request->validated('body'));
+        $groupId = $request->validated('group_id');
+        $group = null;
+        if ($groupId) {
+            $group = SchoolGroup::findOrFail($groupId);
+            abort_unless(
+                $group->members()->wherePivot('user_id', $request->user()->id)->wherePivot('status', 'approved')->exists(),
+                403,
+            );
+            if ($group->is_private) {
+                $request->merge(['visibility' => 'group']);
+            }
+        }
+        $visibility = $request->validated('visibility');
+        if ($group?->is_private) {
+            $visibility = 'group';
+        }
+        $word = BannedWord::detect($body);
+        if ($word && $word->severity === 'block') {
+            throw ValidationException::withMessages(['body' => 'This post contains language that is not allowed.']);
+        }
+        $warning = $word && $word->severity === 'warn';
+
+        $post = Post::create([
+            'user_id' => $request->user()->id,
+            'group_id' => $request->validated('group_id'),
+            'body' => $body ?: null,
+            'link' => $request->validated('link'),
+            'visibility' => $visibility,
+            'is_announcement' => $request->boolean('is_announcement') &&
+                $request->user()->role !== 'student',
+            'is_pinned' => $request->boolean('is_announcement') &&
+                $request->user()->role !== 'student',
+        ]);
+        foreach ((array) $request->file('images', []) as $index => $image) {
+            $private = $visibility !== 'public' || $groupId !== null;
+            $post->images()->create([
+                'path' => $private
+                    ? $image->store('posts-private', 'local')
+                    : $image->store('posts', 'public'),
+                'sort_order' => $index,
+            ]);
+        }
+
+        $redirect = $group
+            ? redirect()->route('groups.show', $group)
+            : redirect()->route('dashboard');
+
+        return $request->expectsJson()
+            ? response()->json(['ok' => true, 'post_id' => $post->id, 'warning' => $warning], 201)
+            : $redirect->with('status', $warning
+                ? 'Post shared. A moderator will review the wording.'
+                : 'Post shared successfully.');
+    }
+
+    public function destroy(Post $post): JsonResponse|RedirectResponse
+    {
+        $this->authorize('delete', $post);
+        foreach ($post->images as $image) {
+            $disk = str_starts_with($image->path, 'posts-private/') ? 'local' : 'public';
+            Storage::disk($disk)->delete($image->path);
+        }
+        $post->delete();
+
+        return request()->expectsJson()
+            ? response()->json(['ok' => true])
+            : redirect()->route('dashboard')->with('status', 'Post deleted.');
+    }
+
+    public function image(Request $request, PostImage $image)
+    {
+        $post = $image->post()->first();
+        abort_unless($post && Post::visibleTo($request->user())->whereKey($post->id)->exists(), 403);
+        $disk = str_starts_with($image->path, 'posts-private/')
+            || $post->visibility !== 'public'
+            || $post->group_id !== null
+            ? 'local'
+            : 'public';
+        abort_unless(Storage::disk($disk)->exists($image->path), 404);
+
+        return Storage::disk($disk)->response($image->path);
+    }
+
+    public function toggleLike(Post $post): JsonResponse
+    {
+        abort_unless(
+            Post::visibleTo(request()->user())->whereKey($post->id)->exists(),
+            403,
+        );
+        $like = $post->likes()->where('user_id', request()->user()->id)->first();
+        $liked = $like === null;
+        if ($like) {
+            $like->delete();
+        } else {
+            try {
+                $post->likes()->firstOrCreate(['user_id' => request()->user()->id]);
+            } catch (UniqueConstraintViolationException) {
+                $liked = false;
+            }
+        }
+        if ($liked && $post->user_id !== request()->user()->id) {
+            $post->author->notify(new PostActivityNotification(request()->user(), $post, 'like'));
+        }
+
+        return response()->json(['ok' => true, 'liked' => $liked, 'count' => $post->likes()->count()]);
+    }
+}

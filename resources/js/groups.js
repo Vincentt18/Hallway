@@ -1,0 +1,19 @@
+const csrf = document.querySelector('meta[name="csrf-token"]')?.content;
+
+document.querySelectorAll('[data-group-join]').forEach((button) => {
+    button.addEventListener('click', async () => {
+        button.disabled = true;
+        try {
+            const response = await fetch(`/groups/${button.dataset.groupJoin}/join`, {
+                method: 'POST',
+                headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
+            });
+            if (!response.ok) throw new Error((await response.json()).message || 'Unable to join group.');
+            const data = await response.json();
+            button.textContent = data.status === 'pending' ? 'Requested' : 'Joined';
+        } catch (error) {
+            window.alert(error.message);
+            button.disabled = false;
+        }
+    });
+});

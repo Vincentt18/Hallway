@@ -1,0 +1,130 @@
+<?php
+
+use App\Http\Controllers\ActivityLogController;
+use App\Http\Controllers\AdminController;
+use App\Http\Controllers\BannedWordController;
+use App\Http\Controllers\CommentController;
+use App\Http\Controllers\ConversationController;
+use App\Http\Controllers\EventController;
+use App\Http\Controllers\FeedController;
+use App\Http\Controllers\FriendController;
+use App\Http\Controllers\LostFoundController;
+use App\Http\Controllers\MessageController;
+use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\PollController;
+use App\Http\Controllers\PostController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ProfileViewController;
+use App\Http\Controllers\ReportController;
+use App\Http\Controllers\SchoolGroupController;
+use App\Http\Controllers\SearchController;
+use App\Http\Controllers\SuggestionController;
+use App\Models\Event;
+use App\Models\SchoolGroup;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', function () {
+    return auth()->check()
+        ? redirect()->route('dashboard')
+        : view('welcome');
+});
+
+Route::get('/dashboard', function () {
+    return app(FeedController::class)->index(request());
+})->middleware(['auth', 'approved', 'verified'])->name('dashboard');
+
+Route::get('/account/pending', function () {
+    abort_unless(auth()->check(), 401);
+
+    return view('auth.pending');
+})->middleware(['auth', 'approved'])->name('account.pending');
+
+Route::view('/account/restricted', 'auth.restricted')->name('account.restricted');
+
+Route::get('/terms', fn () => view('terms'))->name('terms');
+
+Route::middleware(['auth', 'approved', 'verified', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
+    Route::get('/users', [AdminController::class, 'users'])->name('users');
+    Route::patch('/users/{user}', [AdminController::class, 'updateUser'])->name('users.update');
+    Route::delete('/users/{user}', [AdminController::class, 'deleteUser'])->name('users.delete');
+    Route::post('/users/import', [AdminController::class, 'importUsers'])->name('users.import');
+    Route::get('/reports', [AdminController::class, 'reports'])->name('reports');
+    Route::patch('/reports/{report}', [AdminController::class, 'updateReport'])->name('reports.update');
+    Route::get('/posts', [AdminController::class, 'posts'])->name('posts');
+    Route::delete('/posts/{post}', [AdminController::class, 'deletePost'])->name('posts.delete');
+    Route::get('/groups', fn () => view('admin.groups', ['groups' => SchoolGroup::withCount('members')->latest()->paginate(20)]))->name('groups');
+    Route::get('/events', fn () => view('admin.events', ['events' => Event::latest()->paginate(20)]))->name('events');
+    Route::get('/banned-words', [BannedWordController::class, 'index'])->name('banned-words');
+    Route::post('/banned-words', [BannedWordController::class, 'store'])->name('banned-words.store');
+    Route::delete('/banned-words/{word}', [BannedWordController::class, 'destroy'])->name('banned-words.delete');
+    Route::get('/activity-logs', [ActivityLogController::class, 'index'])->name('activity-logs');
+    Route::get('/settings', [AdminController::class, 'settings'])->name('settings');
+    Route::patch('/settings', [AdminController::class, 'updateSettings'])->name('settings.update');
+});
+
+Route::middleware(['auth', 'approved', 'verified'])->group(function () {
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::get('/profiles/{user}', [ProfileViewController::class, 'show'])->name('profile.show');
+});
+
+Route::middleware(['auth', 'approved', 'verified'])->group(function () {
+    Route::post('/reports', [ReportController::class, 'store'])->middleware('throttle:10,1')->name('reports.store');
+    Route::post('/posts', [PostController::class, 'store'])->middleware('throttle:10,1')->name('posts.store');
+    Route::patch('/posts/{post}', [PostController::class, 'update'])->name('posts.update');
+    Route::get('/post-images/{image}', [PostController::class, 'image'])->name('posts.image');
+    Route::delete('/posts/{post}', [PostController::class, 'destroy'])->name('posts.destroy');
+    Route::post('/posts/{post}/like', [PostController::class, 'toggleLike'])->name('posts.like');
+    Route::post('/posts/{post}/comments', [CommentController::class, 'store'])->middleware('throttle:30,1')->name('posts.comments.store');
+    Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
+
+    Route::get('/friends', [FriendController::class, 'index'])->name('friends.index');
+    Route::post('/friends/{user}', [FriendController::class, 'send'])->name('friends.send');
+    Route::patch('/friendships/{friendship}/{status}', [FriendController::class, 'respond'])->name('friendships.respond');
+    Route::delete('/friends/{user}', [FriendController::class, 'remove'])->name('friends.remove');
+
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::get('/notifications/dropdown', [NotificationController::class, 'dropdown'])->name('notifications.dropdown');
+    Route::post('/notifications/{notification}/read', [NotificationController::class, 'read'])->name('notifications.read');
+    Route::post('/notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
+    Route::get('/search', SearchController::class)->name('search');
+
+    Route::get('/messages', [ConversationController::class, 'index'])->name('messages.index');
+    Route::post('/messages/direct/{user}', [ConversationController::class, 'direct'])->name('messages.direct');
+    Route::get('/messages/{conversation}', [ConversationController::class, 'show'])->name('messages.show');
+    Route::get('/messages/{conversation}/fetch', [MessageController::class, 'fetch'])->name('messages.fetch');
+    Route::post('/messages/{conversation}', [MessageController::class, 'store'])->middleware('throttle:30,1')->name('messages.store');
+    Route::get('/messages/images/{message}', [MessageController::class, 'image'])->name('messages.image');
+
+    Route::get('/groups', [SchoolGroupController::class, 'index'])->name('groups.index');
+    Route::get('/groups/create', [SchoolGroupController::class, 'create'])->name('groups.create');
+    Route::post('/groups', [SchoolGroupController::class, 'store'])->name('groups.store');
+    Route::get('/groups/{group}', [SchoolGroupController::class, 'show'])->name('groups.show');
+    Route::post('/groups/{group}/join', [SchoolGroupController::class, 'join'])->name('groups.join');
+    Route::delete('/groups/{group}/leave', [SchoolGroupController::class, 'leave'])->name('groups.leave');
+    Route::patch('/groups/{group}/members/{member}/approve', [SchoolGroupController::class, 'approveMember'])->name('groups.members.approve');
+    Route::delete('/groups/{group}/members/{member}', [SchoolGroupController::class, 'rejectMember'])->name('groups.members.reject');
+    Route::post('/groups/{group}/files', [SchoolGroupController::class, 'upload'])->name('groups.files.store');
+    Route::get('/group-files/{file}', [SchoolGroupController::class, 'downloadFile'])->name('groups.files.download');
+
+    Route::get('/events', [EventController::class, 'index'])->name('events.index');
+    Route::get('/events/create', [EventController::class, 'create'])->name('events.create');
+    Route::post('/events', [EventController::class, 'store'])->name('events.store');
+    Route::get('/events/{event}', [EventController::class, 'show'])->name('events.show');
+    Route::post('/events/{event}/rsvp', [EventController::class, 'rsvp'])->name('events.rsvp');
+
+    Route::get('/polls', [PollController::class, 'index'])->name('polls.index');
+    Route::post('/polls', [PollController::class, 'store'])->name('polls.store');
+    Route::post('/polls/{poll}/vote', [PollController::class, 'vote'])->name('polls.vote');
+
+    Route::get('/lost-found', [LostFoundController::class, 'index'])->name('lost-found.index');
+    Route::post('/lost-found', [LostFoundController::class, 'store'])->name('lost-found.store');
+    Route::patch('/lost-found/{item}/status', [LostFoundController::class, 'updateStatus'])->name('lost-found.status');
+
+    Route::get('/suggestions', [SuggestionController::class, 'index'])->name('suggestions.index');
+    Route::post('/suggestions', [SuggestionController::class, 'store'])->middleware('throttle:10,1')->name('suggestions.store');
+});
+
+require __DIR__.'/auth.php';

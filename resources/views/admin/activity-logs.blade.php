@@ -1,0 +1,3 @@
+<x-app-layout>
+    <div class="mx-auto max-w-5xl"><h1 class="text-2xl font-bold">Activity logs</h1><div class="mt-5 overflow-hidden rounded-2xl bg-white shadow-sm dark:bg-slate-900">@foreach($logs as $log)<div class="border-b border-slate-100 p-4 text-sm dark:border-slate-800"><span class="font-bold">{{ $log->action }}</span><span class="text-slate-400"> · {{ $log->created_at->diffForHumans() }}</span>@if($log->user)<p class="mt-1 text-xs text-slate-500">By {{ $log->user->name }} · {{ $log->ip_address }}</p>@endif</div>@endforeach</div><div class="mt-5">{{ $logs->links() }}</div></div>
+</x-app-layout>

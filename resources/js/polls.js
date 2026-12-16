@@ -1,0 +1,36 @@
+const csrf = document.querySelector('meta[name="csrf-token"]')?.content;
+
+document.querySelectorAll('[data-poll-option]').forEach((button) => {
+    button.addEventListener('click', async () => {
+        const poll = button.closest('[data-poll]');
+        try {
+            const response = await fetch(`/polls/${poll.dataset.poll}/vote`, {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRF-TOKEN': csrf,
+                },
+                body: new URLSearchParams({ option_id: button.dataset.pollOption }),
+            });
+            if (!response.ok) throw new Error((await response.json().catch(() => ({}))).message || 'Unable to vote.');
+            const data = await response.json();
+            poll.querySelectorAll('[data-poll-option]').forEach((option) => {
+                option.disabled = true;
+            });
+            data.results.forEach((result) => {
+                const option = poll.querySelector(`[data-poll-option="${result.id}"]`);
+                if (!option) return;
+                option.querySelector('[data-poll-percent]').textContent = `${result.percent}%`;
+                const bar = option.querySelector('[data-poll-bar]');
+                bar.style.width = '0%';
+                requestAnimationFrame(() => {
+                    bar.style.transition = 'width .55s ease-out';
+                    bar.style.width = `${result.percent}%`;
+                });
+            });
+        } catch (error) {
+            window.alert(error.message);
+        }
+    });
+});

@@ -1,0 +1,19 @@
+<x-app-layout>
+    <div class="mx-auto max-w-5xl">
+        <div class="flex items-center justify-between"><h1 class="text-2xl font-bold">Lost & Found</h1><button onclick="document.querySelector('[data-lost-form]').classList.toggle('hidden')" class="rounded-xl bg-primary-500 px-4 py-2 text-sm font-bold text-white">Post item</button></div>
+        <form data-lost-form method="POST" action="{{ route('lost-found.store') }}" enctype="multipart/form-data" class="mt-5 hidden rounded-2xl bg-white p-5 shadow-sm dark:bg-slate-900">@csrf
+            <div class="grid gap-3 sm:grid-cols-2"><input name="title" required maxlength="150" placeholder="Item title" class="rounded-xl border-slate-200 text-sm dark:border-slate-700 dark:bg-slate-800"><select name="status" class="rounded-xl border-slate-200 text-sm dark:border-slate-700 dark:bg-slate-800"><option value="lost">Lost</option><option value="found">Found</option></select></div>
+            <input name="location" placeholder="Location" class="mt-3 w-full rounded-xl border-slate-200 text-sm dark:border-slate-700 dark:bg-slate-800">
+            <textarea name="description" required rows="3" placeholder="Describe the item" class="mt-3 w-full rounded-xl border-slate-200 text-sm dark:border-slate-700 dark:bg-slate-800"></textarea>
+            <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" class="mt-3 text-sm"><button class="ml-3 rounded-lg bg-primary-500 px-4 py-2 text-sm font-bold text-white">Submit</button>
+        </form>
+        <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            @foreach($items as $item)
+                <article class="overflow-hidden rounded-2xl bg-white shadow-sm dark:bg-slate-900">
+                    @if($item->photo)<img src="{{ Storage::url($item->photo) }}" alt="{{ $item->title }}" class="h-40 w-full object-cover">@else<div class="h-40 bg-slate-100 dark:bg-slate-800"></div>@endif
+                    <div class="p-4"><span class="rounded-full px-2 py-1 text-xs font-bold {{ $item->status==='lost'?'bg-rose-50 text-rose-600':'bg-teal-50 text-teal-700' }}">{{ ucfirst($item->status) }}</span><h2 class="mt-3 font-bold">{{ $item->title }}</h2><p class="mt-1 text-sm text-slate-500">{{ $item->description }}</p></div>
+                </article>
+            @endforeach
+        </div>
+    </div>
+</x-app-layout>

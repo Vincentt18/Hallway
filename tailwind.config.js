@@ -1,0 +1,32 @@
+import defaultTheme from 'tailwindcss/defaultTheme';
+import forms from '@tailwindcss/forms';
+
+/** @type {import('tailwindcss').Config} */
+export default {
+    darkMode: 'class',
+    content: [
+        './vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php',
+        './storage/framework/views/*.php',
+        './resources/views/**/*.blade.php',
+    ],
+
+    theme: {
+        extend: {
+            fontFamily: {
+                sans: ['Inter', 'Poppins', ...defaultTheme.fontFamily.sans],
+            },
+            colors: {
+                primary: {
+                    50: '#EEF2FF',
+                    500: '#4F46E5',
+                    600: '#4338CA',
+                    700: '#3730A3',
+                },
+                accent: '#14B8A6',
+                canvas: '#F5F7FB',
+            },
+        },
+    },
+
+    plugins: [forms],
+};

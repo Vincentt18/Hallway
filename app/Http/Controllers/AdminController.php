@@ -1,0 +1,242 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\ActivityLog;
+use App\Models\Post;
+use App\Models\Report;
+use App\Models\SchoolGroup;
+use App\Models\SchoolRoster;
+use App\Models\Setting;
+use App\Models\User;
+use App\Notifications\ModerationWarningNotification;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\View\View;
+
+class AdminController extends Controller
+{
+    public function dashboard(): View
+    {
+        $stats = [
+            'users' => User::count(),
+            'pending' => User::where('status', 'pending')->count(),
+            'posts_today' => Post::whereDate('created_at', today())->count(),
+            'open_reports' => Report::where('status', 'open')->count(),
+            'groups' => SchoolGroup::count(),
+        ];
+        $newUsers = User::selectRaw('DATE(created_at) as date, COUNT(*) as count')
+            ->where('created_at', '>=', now()->subDays(30))
+            ->groupBy('date')
+            ->orderBy('date')
+            ->get();
+        $reports = Report::with(['reporter', 'reportable'])->where('status', 'open')->latest()->limit(6)->get();
+
+        return view('admin.dashboard', compact('stats', 'newUsers', 'reports'));
+    }
+
+    public function users(Request $request): View
+    {
+        $users = User::latest()
+            ->when($request->string('status')->toString(), fn ($query, $status) => $query->where('status', $status))
+            ->paginate(20);
+
+        return view('admin.users', compact('users'));
+    }
+
+    public function updateUser(Request $request, User $user): RedirectResponse
+    {
+        $validated = $request->validate([
+            'status' => ['required', 'in:pending,approved,suspended,banned'],
+            'role' => ['required', 'in:student,teacher,admin'],
+        ]);
+        if ($request->user()->id === $user->id) {
+            abort_if(
+                ($validated['role'] !== 'admin') || in_array($validated['status'], ['banned', 'suspended']),
+                422,
+                'Administrators cannot demote, suspend, or ban themselves.',
+            );
+        }
+        if ($user->role === 'admin' && $validated['role'] !== 'admin') {
+            abort_if(User::where('role', 'admin')->where('status', 'approved')->count() <= 1, 422, 'Cannot remove the last administrator.');
+        }
+        if ($user->role === 'admin' && in_array($validated['status'], ['banned', 'suspended'], true)) {
+            abort_if(User::where('role', 'admin')->where('status', 'approved')->count() <= 1, 422, 'Cannot suspend or ban the last administrator.');
+        }
+        $user->update($validated);
+        ActivityLog::create([
+            'user_id' => $request->user()->id,
+            'action' => 'updated_user',
+            'subject_type' => User::class,
+            'subject_id' => $user->id,
+            'metadata' => $validated,
+        ]);
+
+        return back()->with('status', 'User updated.');
+    }
+
+    private function guardReportStatusChange(Request $request, User $target): void
+    {
+        abort_if(
+            $request->user()->is($target),
+            422,
+            'Administrators cannot suspend or ban themselves.',
+        );
+
+        if ($target->role === 'admin' && $target->status === 'approved') {
+            abort_if(
+                User::where('role', 'admin')->where('status', 'approved')->count() <= 1,
+                422,
+                'Cannot suspend or ban the last administrator.',
+            );
+        }
+    }
+
+    public function deleteUser(Request $request, User $user): RedirectResponse
+    {
+        abort_if($request->user()->id === $user->id, 422, 'Administrators cannot delete themselves.');
+        if ($user->role === 'admin') {
+            abort_if(User::where('role', 'admin')->where('status', 'approved')->count() <= 1, 422, 'Cannot delete the last administrator.');
+        }
+        $user->delete();
+        ActivityLog::create([
+            'user_id' => $request->user()->id,
+            'action' => 'deleted_user',
+            'subject_type' => User::class,
+            'subject_id' => $user->id,
+        ]);
+
+        return back()->with('status', 'User deleted.');
+    }
+
+    public function reports(): View
+    {
+        $reports = Report::with(['reporter', 'reportable'])->latest()->paginate(20);
+
+        return view('admin.reports', compact('reports'));
+    }
+
+    public function updateReport(Request $request, Report $report): RedirectResponse
+    {
+        $validated = $request->validate([
+            'status' => ['required', 'in:open,dismissed,resolved'],
+            'action' => ['nullable', 'in:none,delete_content,warn,suspend,ban'],
+        ]);
+        $action = $validated['action'] ?? 'none';
+        $owner = $report->reportable instanceof User
+            ? $report->reportable
+            : ($report->reportable->user ?? $report->reportable->author ?? null);
+        if ($owner && in_array($action, ['suspend', 'ban'], true)) {
+            $this->guardReportStatusChange($request, $owner);
+        }
+
+        $report->update([
+            'status' => $validated['status'],
+            'reviewed_by' => $request->user()->id,
+        ]);
+
+        if (($validated['action'] ?? 'none') === 'delete_content' && $report->reportable) {
+            if (method_exists($report->reportable, 'delete')) {
+                $report->reportable->delete();
+            }
+        }
+        if ($owner && in_array($action, ['warn', 'suspend', 'ban'], true)) {
+            if ($action === 'warn') {
+                $owner->notify(new ModerationWarningNotification($report->reason));
+            }
+            $owner->update([
+                'status' => $action === 'ban'
+                    ? 'banned'
+                    : ($action === 'suspend' ? 'suspended' : $owner->status),
+            ]);
+        }
+
+        ActivityLog::create([
+            'user_id' => $request->user()->id,
+            'action' => 'reviewed_report',
+            'subject_type' => Report::class,
+            'subject_id' => $report->id,
+            'metadata' => $validated,
+        ]);
+
+        return back()->with('status', 'Report reviewed.');
+    }
+
+    public function posts(): View
+    {
+        $posts = Post::with(['author', 'comments'])->latest()->paginate(20);
+
+        return view('admin.posts', compact('posts'));
+    }
+
+    public function deletePost(Request $request, Post $post): RedirectResponse
+    {
+        $post->delete();
+        ActivityLog::create(['user_id' => $request->user()->id, 'action' => 'deleted_post', 'subject_type' => Post::class, 'subject_id' => $post->id]);
+
+        return back()->with('status', 'Post deleted.');
+    }
+
+    public function settings(): View
+    {
+        $settings = Setting::pluck('value', 'key');
+
+        return view('admin.settings', compact('settings'));
+    }
+
+    public function updateSettings(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'school_name' => ['required', 'string', 'max:150'],
+            'theme_color' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+            'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ]);
+        foreach (['school_name', 'theme_color'] as $key) {
+            Setting::updateOrCreate(['key' => $key], ['value' => $validated[$key]]);
+        }
+        if ($request->hasFile('logo')) {
+            Setting::updateOrCreate(['key' => 'logo'], ['value' => $request->file('logo')->store('settings', 'public')]);
+        }
+
+        return back()->with('status', 'Site settings updated.');
+    }
+
+    public function importUsers(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'csv' => ['required', 'file', 'mimes:csv,txt', 'max:2048'],
+        ]);
+        $handle = fopen($validated['csv']->getRealPath(), 'r');
+        $header = fgetcsv($handle);
+        $imported = 0;
+        while (($row = fgetcsv($handle)) !== false) {
+            if (count($header) !== count($row)) {
+                continue;
+            }
+            $data = array_combine($header, $row);
+            $validator = Validator::make($data, [
+                'student_id' => ['required', 'string', 'max:50'],
+                'name' => ['required', 'string', 'max:255'],
+                'grade' => ['nullable', 'string', 'max:50'],
+                'section' => ['nullable', 'string', 'max:50'],
+            ]);
+            if ($validator->fails()) {
+                continue;
+            }
+            SchoolRoster::updateOrCreate(
+                ['student_id' => $data['student_id']],
+                $validator->validated(),
+            );
+            $imported++;
+        }
+        fclose($handle);
+        ActivityLog::create([
+            'user_id' => $request->user()->id,
+            'action' => 'imported_student_roster',
+            'metadata' => ['imported' => $imported],
+        ]);
+
+        return back()->with('status', "{$imported} roster records imported.");
+    }
+}

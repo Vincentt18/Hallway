@@ -1,0 +1,127 @@
+# SchoolConnect
+
+Hallway (SchoolConnect) is a school-only social networking system built with Laravel 12, Blade, Tailwind CSS, Alpine.js, vanilla JavaScript, and GSAP.
+
+## Requirements
+
+- PHP 8.2+
+- Composer
+- MySQL 8+ or SQLite for local development
+- Node.js 20+
+- npm
+
+## Installation
+
+```bash
+composer install
+npm install
+cp .env.example .env
+php artisan key:generate
+```
+
+For local development, configure `.env`, create the database, then run:
+
+```bash
+php artisan migrate
+php artisan db:seed
+php artisan storage:link
+npm run dev
+php artisan serve
+```
+
+`db:seed` creates demo-only users with the shared password `password` and sample
+content. It is for local development only. The seeder refuses to run when
+`APP_ENV=production`.
+
+## Production deployment
+
+1. Create a production `.env` on the server. Do not copy a developer's `.env` or
+   `APP_KEY`. Set `APP_ENV=production`, `APP_DEBUG=false`, `APP_NAME=Hallway`,
+   `APP_URL=https://your-domain.example`, and `LOG_LEVEL=warning`.
+2. Configure MySQL using production-only database credentials:
+   `DB_CONNECTION=mysql`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`,
+   and `DB_PASSWORD`.
+3. Configure a real SMTP provider using `MAIL_MAILER=smtp`, `MAIL_SCHEME=smtp`,
+   `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, and
+   `MAIL_FROM_ADDRESS`. Verification and password-reset emails cannot be
+   delivered by the local `log` mailer.
+4. Require HTTPS and set `SESSION_SECURE_COOKIE=true`. Keep
+   `SESSION_ENCRYPT=true` for session data. Set `TRUSTED_PROXIES` to the exact
+   proxy/load-balancer IPs or CIDRs, comma-separated; do not trust arbitrary
+   clients.
+5. On the server, generate a unique key and migrate without demo data:
+
+   ```bash
+   php artisan key:generate
+   php artisan migrate --force
+   php artisan app:create-admin
+   ```
+
+   The interactive admin command requires SMTP and sends an email-verification
+   link. Do not run `php artisan db:seed` or `php artisan migrate --seed` in
+   production.
+6. Build assets and cache configuration on the server after setting its
+   environment:
+
+   ```bash
+   npm ci
+   npm run build
+   php artisan config:cache
+   php artisan route:cache
+   ```
+
+For email verification outside local development, set `MAIL_HOST`, `MAIL_PORT`,
+`MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_SCHEME`, and `MAIL_FROM_ADDRESS` to the
+values provided by your SMTP service. The `.env.example` values are placeholders;
+verification emails will not be delivered until replaced with real provider settings.
+
+After deploying the private-media changes to an existing installation, preview and
+move legacy private post images, chat images, and group files with:
+
+```bash
+php artisan media:secure-private --dry-run
+php artisan media:secure-private
+```
+
+For a production asset build:
+
+```bash
+npm run build
+php artisan optimize
+```
+
+## Demo accounts (local development only)
+
+All accounts use the password `password`.
+These accounts are created only by the non-production demo seeder and must never
+be deployed.
+
+| Role | Email |
+|---|---|
+| Admin | `admin@school.test` |
+| Teacher | `teacher1@school.test` |
+| Student | `student1@school.test` |
+
+## Features
+
+- Approved school accounts and role middleware
+- Profiles, privacy settings, friends, and people suggestions
+- Posts, images, comments, replies, likes, and pinned announcements
+- Direct and group messaging with polling
+- Groups, memberships, moderation roles, and file sharing
+- Events, calendars, and RSVPs
+- Polls, lost-and-found, and private suggestions with admin-visible sender identity
+- Notifications and global search
+- Content reports and admin moderation
+- Bad-word filtering and activity logs
+- CSV student roster import
+- Responsive desktop/mobile layouts and dark mode
+
+## Future improvements
+
+- WebSocket-powered real-time chat
+- Push notifications
+- Full-text search
+- Multi-school tenancy
+- Image moderation and malware scanning
+- Audit exports and stronger moderation queues

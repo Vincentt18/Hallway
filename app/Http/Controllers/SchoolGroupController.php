@@ -1,0 +1,169 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\SchoolGroup\StoreGroupRequest;
+use App\Models\GroupFile;
+use App\Models\GroupMember;
+use App\Models\SchoolGroup;
+use App\Models\User;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\View\View;
+
+class SchoolGroupController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $groups = SchoolGroup::withCount(['members'])->latest()->paginate(12);
+        $joinedIds = $request->user()->groups()->wherePivot('status', 'approved')->pluck('groups.id');
+
+        return view('groups.index', compact('groups', 'joinedIds'));
+    }
+
+    public function create(): View
+    {
+        abort_unless(in_array(request()->user()->role, ['admin', 'teacher'], true), 403);
+
+        return view('groups.create');
+    }
+
+    public function store(StoreGroupRequest $request): RedirectResponse
+    {
+        abort_unless(in_array($request->user()->role, ['admin', 'teacher'], true), 403);
+        $group = SchoolGroup::create([
+            ...$request->validated(),
+            'owner_id' => $request->user()->id,
+            'is_private' => $request->boolean('is_private'),
+        ]);
+        GroupMember::create([
+            'group_id' => $group->id,
+            'user_id' => $request->user()->id,
+            'role' => 'owner',
+            'status' => 'approved',
+        ]);
+
+        return redirect()->route('groups.show', $group)->with('status', 'Group created.');
+    }
+
+    public function show(Request $request, SchoolGroup $group): View
+    {
+        $membership = $group->members()->wherePivot('user_id', $request->user()->id)->first()?->pivot;
+        abort_if($group->is_private && (! $membership || $membership->status !== 'approved'), 403);
+
+        $posts = $group->posts()
+            ->visibleTo($request->user())
+            ->with(['author', 'images', 'comments.author', 'comments.replies.author'])
+            ->withCount('likes')
+            ->withExists(['likes as liked_by_me' => fn ($query) => $query->where('user_id', $request->user()->id)])
+            ->latest()
+            ->paginate(10);
+        $members = $group->members()->withPivot(['role', 'status'])->wherePivot('status', 'approved')->get();
+        $files = $group->files()->latest()->get();
+        $pendingMembers = $group->members()
+            ->withPivot(['role', 'status'])
+            ->wherePivot('status', 'pending')
+            ->get();
+
+        $canPost = $membership && $membership->status === 'approved';
+
+        return view('groups.show', compact('group', 'posts', 'members', 'files', 'membership', 'pendingMembers', 'canPost'));
+    }
+
+    public function join(Request $request, SchoolGroup $group): JsonResponse
+    {
+        $exists = $group->members()->wherePivot('user_id', $request->user()->id)->exists();
+        if ($exists) {
+            return response()->json(['ok' => false, 'message' => 'Already joined or pending.'], 422);
+        }
+        $status = $group->is_private ? 'pending' : 'approved';
+        GroupMember::create([
+            'group_id' => $group->id,
+            'user_id' => $request->user()->id,
+            'role' => 'member',
+            'status' => $status,
+        ]);
+
+        return response()->json(['ok' => true, 'status' => $status]);
+    }
+
+    public function leave(Request $request, SchoolGroup $group): JsonResponse
+    {
+        abort_if($request->user()->id === $group->owner_id, 422);
+        $group->members()->detach($request->user()->id);
+
+        return response()->json(['ok' => true]);
+    }
+
+    public function approveMember(Request $request, SchoolGroup $group, User $member): RedirectResponse
+    {
+        $owner = $group->members()
+            ->wherePivot('user_id', $request->user()->id)
+            ->wherePivotIn('role', ['owner', 'moderator'])
+            ->exists();
+        abort_unless($owner || $request->user()->isAdmin(), 403);
+
+        $membership = $group->members()->wherePivot('user_id', $member->id)->first();
+        abort_if(! $membership, 404);
+
+        $group->members()->updateExistingPivot($member->id, ['status' => 'approved']);
+
+        return back()->with('status', 'Join request approved.');
+    }
+
+    public function rejectMember(Request $request, SchoolGroup $group, User $member): RedirectResponse
+    {
+        $owner = $group->members()
+            ->wherePivot('user_id', $request->user()->id)
+            ->wherePivotIn('role', ['owner', 'moderator'])
+            ->exists();
+        abort_unless($owner || $request->user()->isAdmin(), 403);
+
+        $membership = $group->members()
+            ->wherePivot('user_id', $member->id)
+            ->first()?->pivot;
+        abort_unless(
+            $membership
+                && $membership->status === 'pending'
+                && $membership->role === 'member'
+                && $member->id !== $group->owner_id,
+            422,
+            'Only pending member requests can be rejected.',
+        );
+
+        $group->members()->wherePivot('status', 'pending')->detach($member->id);
+
+        return back()->with('status', 'Join request declined.');
+    }
+
+    public function upload(Request $request, SchoolGroup $group): RedirectResponse
+    {
+        $membership = $group->members()->wherePivot('user_id', $request->user()->id)->wherePivot('status', 'approved')->first();
+        abort_unless($membership, 403);
+        $validated = $request->validate([
+            'file' => ['required', 'file', 'mimes:pdf,docx,jpg,jpeg,png,webp', 'max:10240'],
+        ]);
+        $file = $validated['file'];
+        $group->files()->create([
+            'uploaded_by' => $request->user()->id,
+            'name' => $file->getClientOriginalName(),
+            'path' => $file->store('group-files', 'local'),
+            'mime_type' => $file->getClientMimeType(),
+            'size' => $file->getSize(),
+        ]);
+
+        return back()->with('status', 'File uploaded.');
+    }
+
+    public function downloadFile(Request $request, GroupFile $file)
+    {
+        $group = $file->group_id ? $request->user()->groups()->wherePivot('group_id', $file->group_id)->wherePivot('status', 'approved')->exists() : false;
+        abort_unless($group, 403);
+
+        abort_unless(Storage::disk('local')->exists($file->path), 404);
+
+        return Storage::disk('local')->download($file->path, $file->name);
+    }
+}

@@ -1,0 +1,25 @@
+<x-app-layout>
+    <div class="mx-auto max-w-4xl">
+        @php($other=$conversation->users->firstWhere('id','!=',auth()->id()))
+        <div class="overflow-hidden rounded-2xl bg-white shadow-sm dark:bg-slate-900">
+            <header class="border-b border-slate-100 px-5 py-4 font-bold dark:border-slate-800">{{ $other?->name ?? $conversation->title ?? 'Group chat' }}</header>
+            <div id="chat-messages" data-conversation="{{ $conversation->id }}" data-last-id="{{ $conversation->messages->max('id') ?? 0 }}" class="h-[480px] space-y-3 overflow-y-auto p-5">
+                @foreach($conversation->messages as $message)
+                    <div class="flex {{ $message->sender_id === auth()->id() ? 'justify-end' : 'justify-start' }}">
+                        <div class="max-w-[75%] rounded-2xl {{ $message->sender_id === auth()->id() ? 'bg-primary-500 text-white' : 'bg-slate-100 dark:bg-slate-800' }} px-4 py-2 text-sm">
+                            @if($message->body)<p>{{ $message->body }}</p>@endif
+                            @if($message->image)<img src="{{ route('messages.image',$message) }}" alt="Chat image" class="mt-2 max-h-64 rounded-xl">@endif
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+            <form method="POST" action="{{ route('messages.store',$conversation) }}" enctype="multipart/form-data" data-chat-form class="flex gap-2 border-t border-slate-100 p-3 dark:border-slate-800">
+                @csrf
+                <input type="text" name="body" placeholder="Write a message..." class="min-w-0 flex-1 rounded-xl border-slate-200 text-sm dark:border-slate-700 dark:bg-slate-800">
+                <input type="file" name="image" accept="image/jpeg,image/png,image/webp" class="hidden" id="chat-image">
+                <label for="chat-image" class="grid w-10 place-items-center rounded-xl text-slate-500 hover:bg-slate-100" aria-label="Attach image">+</label>
+                <button class="rounded-xl bg-primary-500 px-4 text-sm font-bold text-white">Send</button>
+            </form>
+        </div>
+    </div>
+</x-app-layout>
