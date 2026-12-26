@@ -48,9 +48,11 @@ class CreateAdmin extends Command
             'password' => Hash::make($password),
         ]);
 
-        $admin->sendEmailVerificationNotification();
+        // Whoever runs this command already has server access, so the address is trusted.
+        // Marking it verified keeps the first admin from being locked out before SMTP works.
+        $admin->forceFill(['email_verified_at' => now()])->save();
 
-        $this->info("Administrator account created. A verification link was sent to {$email}.");
+        $this->info("Administrator account created for {$email}. You can sign in now.");
 
         return self::SUCCESS;
     }

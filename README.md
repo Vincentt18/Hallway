@@ -57,9 +57,9 @@ content. It is for local development only. The seeder refuses to run when
    php artisan app:create-admin
    ```
 
-   The interactive admin command requires SMTP and sends an email-verification
-   link. Do not run `php artisan db:seed` or `php artisan migrate --seed` in
-   production.
+   The interactive admin command marks the new administrator as verified, so you
+   can sign in even before SMTP is working. Do not run `php artisan db:seed` or
+   `php artisan migrate --seed` in production.
 6. Build assets and cache configuration on the server after setting its
    environment:
 
@@ -69,6 +69,29 @@ content. It is for local development only. The seeder refuses to run when
    php artisan config:cache
    php artisan route:cache
    ```
+
+7. Keep these running and protected after launch:
+
+   - **Queue worker.** `QUEUE_CONNECTION=database` needs a worker kept alive by
+     Supervisor or systemd. Example Supervisor program:
+
+     ```ini
+     [program:hallway-worker]
+     command=php /var/www/hallway/artisan queue:work --sleep=3 --tries=3 --max-time=3600
+     user=www-data
+     autostart=true
+     autorestart=true
+     stopwaitsecs=3600
+     ```
+
+     Run `php artisan queue:restart` after every deploy so workers load the new code.
+   - **Backups.** Back up the MySQL database and `storage/app` (private group files,
+     chat images and private post images live there) at least daily, keep copies
+     off the server, and test a restore once before launch.
+   - **Monitoring.** Point an uptime checker at `/up`, and send errors to a
+     tracker such as Sentry or Flare so failures are seen without reading logs.
+   - **Dependencies.** Run `composer audit` and `npm audit` regularly and apply
+     patch updates promptly.
 
 For email verification outside local development, set `MAIL_HOST`, `MAIL_PORT`,
 `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_SCHEME`, and `MAIL_FROM_ADDRESS` to the

@@ -38,7 +38,19 @@ test('responses include baseline browser security headers', function () {
         ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
 });
 
-test('administrator creation uses a unique email and sends verification', function () {
+test('hsts is sent over https', function () {
+    $this->get(str_replace('http://', 'https://', route('login')))
+        ->assertOk()
+        ->assertHeader('Strict-Transport-Security', 'max-age=31536000');
+});
+
+test('hsts is not sent over plain http', function () {
+    $this->get(route('login'))
+        ->assertOk()
+        ->assertHeaderMissing('Strict-Transport-Security');
+});
+
+test('administrator creation marks the admin verified so they cannot be locked out', function () {
     Notification::fake();
 
     $this->artisan('app:create-admin')
@@ -46,14 +58,18 @@ test('administrator creation uses a unique email and sends verification', functi
         ->expectsQuestion('Administrator email', 'production-admin@example.test')
         ->expectsQuestion('Password (minimum 12 characters)', 'Use-a-long-test-passphrase')
         ->expectsQuestion('Confirm password', 'Use-a-long-test-passphrase')
-        ->expectsOutputToContain('A verification link was sent')
+        ->expectsOutputToContain('You can sign in now')
         ->assertExitCode(0);
 
     $admin = \App\Models\User::where('email', 'production-admin@example.test')->firstOrFail();
 
     expect($admin->role)->toBe('admin')
         ->and($admin->status)->toBe('approved')
-        ->and($admin->email_verified_at)->toBeNull();
+        ->and($admin->email_verified_at)->not->toBeNull();
 
-    Notification::assertSentTo($admin, VerifyEmail::class);
+    Notification::assertNotSentTo($admin, VerifyEmail::class);
+
+    $this->actingAs($admin)
+        ->get(route('admin.dashboard'))
+        ->assertOk();
 });
