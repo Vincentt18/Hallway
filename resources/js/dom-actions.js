@@ -43,3 +43,34 @@ function focusPostForm() {
 if (window.location.hash === '#compose') {
     window.addEventListener('load', focusPostForm);
 }
+
+// <input type="file" data-image-preview="name" data-max-kb="2048">: show the chosen picture in the
+// element marked data-preview="name" before the form is saved. A placeholder that isn't an <img>
+// (such as initials) is swapped for one, using its data-preview-class for the picture's classes.
+document.addEventListener('change', (event) => {
+    const input = event.target;
+    if (!input.matches?.('input[type="file"][data-image-preview]')) return;
+    const file = input.files?.[0];
+    if (!file) return;
+
+    const maxKb = Number(input.dataset.maxKb || 0);
+    if (maxKb && file.size > maxKb * 1024) {
+        window.alert(`That picture is too big. Please choose one under ${Math.round(maxKb / 1024)} MB.`);
+        input.value = '';
+        return;
+    }
+
+    let preview = document.querySelector(`[data-preview="${input.dataset.imagePreview}"]`);
+    if (!preview) return;
+    if (preview.tagName !== 'IMG') {
+        const image = document.createElement('img');
+        image.className = preview.dataset.previewClass || preview.className;
+        image.alt = '';
+        image.dataset.preview = preview.dataset.preview;
+        preview.replaceWith(image);
+        preview = image;
+    }
+    if (preview.src.startsWith('blob:')) URL.revokeObjectURL(preview.src);
+    preview.src = URL.createObjectURL(file);
+    preview.classList.remove('hidden');
+});

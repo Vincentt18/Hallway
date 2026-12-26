@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Conversation;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -13,17 +14,7 @@ class ConversationController extends Controller
 {
     public function index(Request $request): View
     {
-        $conversations = $request->user()->conversations()
-            ->with(['users', 'latestMessage.sender'])
-            ->withCount(['messages as unread_count' => function ($query) use ($request) {
-                $query->where('sender_id', '!=', $request->user()->id)
-                    ->whereRaw(
-                        'messages.created_at > COALESCE((SELECT last_read_at FROM conversation_user WHERE conversation_id = conversations.id AND user_id = ?), ?)',
-                        [$request->user()->id, '1970-01-01 00:00:00'],
-                    );
-            }])
-            ->latest('updated_at')
-            ->get();
+        $conversations = $this->conversationList($request->user());
 
         // People the user can start a chat with: their friends who accept messages.
         $contacts = User::whereIn('id', $request->user()->friendIds())
@@ -76,6 +67,29 @@ class ConversationController extends Controller
             'last_read_at' => now(),
         ]);
 
-        return view('messages.show', compact('conversation'));
+        // Listed beside the open chat on wide screens; read after marking this chat as read.
+        $conversations = $this->conversationList($request->user());
+
+        return view('messages.show', compact('conversation', 'conversations'));
+    }
+
+    /**
+     * The user's chats, most recently active first, with the last message and how many are unread.
+     *
+     * @return Collection<int, Conversation>
+     */
+    private function conversationList(User $user): Collection
+    {
+        return $user->conversations()
+            ->with(['users', 'latestMessage.sender'])
+            ->withCount(['messages as unread_count' => function ($query) use ($user) {
+                $query->where('sender_id', '!=', $user->id)
+                    ->whereRaw(
+                        'messages.created_at > COALESCE((SELECT last_read_at FROM conversation_user WHERE conversation_id = conversations.id AND user_id = ?), ?)',
+                        [$user->id, '1970-01-01 00:00:00'],
+                    );
+            }])
+            ->latest('updated_at')
+            ->get();
     }
 }

@@ -1,43 +1,93 @@
+@php
+    $isStaff = in_array(auth()->user()->role, ['teacher', 'admin']);
+    $isThisMonth = $current->isSameMonth(now());
+    $byDay = $events->groupBy(fn ($event) => $event->starts_at->toDateString());
+@endphp
 <x-app-layout>
     <div class="mx-auto max-w-6xl">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-3">
             <h1 class="text-2xl font-bold">{{ $current->format('F Y') }}</h1>
-            <div class="flex gap-2">
-                <a href="{{ route('events.index',['month'=>$current->copy()->subMonth()->format('Y-m')]) }}" class="rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-700" aria-label="Previous month">←</a>
-                <a href="{{ route('events.index',['month'=>$current->copy()->addMonth()->format('Y-m')]) }}" class="rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-700" aria-label="Next month">→</a>
-                @if(in_array(auth()->user()->role,['teacher','admin']))<a href="{{ route('events.create') }}" class="rounded-lg bg-primary-500 px-4 py-2 text-sm font-bold text-white">Create event</a>@endif
+            <div class="flex items-center gap-2">
+                @unless($isThisMonth)
+                    <a href="{{ route('events.index') }}" class="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">Today</a>
+                @endunless
+                <a href="{{ route('events.index',['month'=>$current->copy()->subMonth()->format('Y-m')]) }}" class="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800" aria-label="Previous month">
+                    <x-icon name="chevron-left" class="h-4 w-4" />
+                </a>
+                <a href="{{ route('events.index',['month'=>$current->copy()->addMonth()->format('Y-m')]) }}" class="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800" aria-label="Next month">
+                    <x-icon name="chevron-right" class="h-4 w-4" />
+                </a>
+                @if($isStaff)
+                    <a href="{{ route('events.create') }}" class="inline-flex items-center gap-1.5 rounded-lg bg-primary-500 px-4 py-2 text-sm font-bold text-white hover:bg-primary-600">
+                        <x-icon name="plus" class="h-4 w-4" />Create event
+                    </a>
+                @endif
             </div>
         </div>
         <div class="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_280px]">
-            <section class="rounded-2xl bg-white p-4 shadow-sm dark:bg-slate-900">
-                <div class="grid grid-cols-7 text-center text-xs font-bold text-slate-500 dark:text-slate-400">@foreach(['Mon','Tue','Wed','Thu','Fri','Sat','Sun'] as $day)<span>{{ $day }}</span>@endforeach</div>
-                <div class="mt-3 grid grid-cols-7 gap-px overflow-hidden rounded-xl border border-slate-100 bg-slate-100 dark:border-slate-800 dark:bg-slate-800">
-                    @for($i=0;$i<$current->copy()->startOfMonth()->dayOfWeekIso-1;$i++)<div class="min-h-24 bg-white dark:bg-slate-900"></div>@endfor
-                    @for($day=1;$day<=$current->daysInMonth;$day++)
-                        @php($date=$current->copy()->day($day))
-                        <div class="min-h-24 p-2 {{ $date->isToday() ? 'bg-primary-50 dark:bg-primary-500/10' : 'bg-white dark:bg-slate-900' }}" @if($date->isToday()) aria-current="date" @endif>
-                            @if($date->isToday())
-                                <span class="inline-grid h-6 w-6 place-items-center rounded-full bg-primary-500 text-xs font-bold text-white" title="Today">{{ $day }}</span><span class="sr-only"> (today)</span>
-                            @else
-                                <span class="text-xs text-slate-500 dark:text-slate-400">{{ $day }}</span>
-                            @endif
-                            @foreach($events->filter(fn($event)=>$event->starts_at->isSameDay($date))->take(3) as $event)
-                                <a href="{{ route('events.show',$event) }}" class="mt-1 block truncate rounded-md bg-indigo-50 px-1 py-1 text-[10px] font-bold text-primary-600 dark:bg-indigo-950 dark:text-primary-300">{{ $event->title }}</a>
-                            @endforeach
-                        </div>
-                    @endfor
+            <section class="rounded-2xl bg-white p-4 shadow-sm dark:bg-slate-900" aria-label="Events in {{ $current->format('F') }}">
+                {{-- Phones: the month as a list of days with events, since names don't fit in a 7-column grid. --}}
+                @if($byDay->isNotEmpty())
+                    <ol class="space-y-3 sm:hidden" data-month-list>
+                        @foreach($byDay as $day => $dayEvents)
+                            @php($date = $dayEvents->first()->starts_at)
+                            <li class="flex gap-3 rounded-xl p-2 {{ $date->isToday() ? 'bg-primary-50 dark:bg-primary-500/10' : '' }}" @if($date->isToday()) aria-current="date" @endif>
+                                <div class="w-12 shrink-0 text-center">
+                                    <span class="block text-[11px] font-bold uppercase {{ $date->isToday() ? 'text-primary-700 dark:text-primary-300' : 'text-slate-500 dark:text-slate-400' }}">{{ $date->isToday() ? 'Today' : $date->format('D') }}</span>
+                                    <span class="block text-2xl font-bold leading-tight">{{ $date->format('j') }}</span>
+                                </div>
+                                <div class="min-w-0 flex-1 space-y-2">
+                                    @foreach($dayEvents as $event)
+                                        <a href="{{ route('events.show',$event) }}" class="block rounded-xl border border-slate-100 bg-white p-3 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:hover:bg-slate-800">
+                                            <p class="font-semibold">{{ $event->title }}</p>
+                                            <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                                                {{ $event->starts_at->format('g:i A') }}@if($event->location) · {{ $event->location }}@endif
+                                            </p>
+                                        </a>
+                                    @endforeach
+                                </div>
+                            </li>
+                        @endforeach
+                    </ol>
+                @endif
+
+                {{-- Wider screens: the month grid. --}}
+                <div class="hidden sm:block" data-month-grid>
+                    <div class="grid grid-cols-7 text-center text-xs font-bold text-slate-500 dark:text-slate-400">@foreach(['Mon','Tue','Wed','Thu','Fri','Sat','Sun'] as $day)<span>{{ $day }}</span>@endforeach</div>
+                    <div class="mt-3 grid grid-cols-7 gap-px overflow-hidden rounded-xl border border-slate-100 bg-slate-100 dark:border-slate-800 dark:bg-slate-800">
+                        @for($i=0;$i<$current->copy()->startOfMonth()->dayOfWeekIso-1;$i++)<div class="min-h-24 bg-white dark:bg-slate-900"></div>@endfor
+                        @for($day=1;$day<=$current->daysInMonth;$day++)
+                            @php($date=$current->copy()->day($day))
+                            @php($dayEvents=$byDay->get($date->toDateString(), collect()))
+                            <div class="min-h-24 p-2 {{ $date->isToday() ? 'bg-primary-50 dark:bg-primary-500/10' : 'bg-white dark:bg-slate-900' }}" @if($date->isToday()) aria-current="date" @endif>
+                                @if($date->isToday())
+                                    <span class="inline-grid h-6 w-6 place-items-center rounded-full bg-primary-500 text-xs font-bold text-white" title="Today">{{ $day }}</span><span class="sr-only"> (today)</span>
+                                @else
+                                    <span class="text-xs text-slate-500 dark:text-slate-400">{{ $day }}</span>
+                                @endif
+                                @foreach($dayEvents->take(3) as $event)
+                                    <a href="{{ route('events.show',$event) }}" title="{{ $event->starts_at->format('g:i A') }} · {{ $event->title }}" class="mt-1 block truncate rounded-md bg-indigo-50 px-1 py-1 text-[10px] font-bold text-primary-700 hover:bg-indigo-100 dark:bg-indigo-950 dark:text-primary-300 dark:hover:bg-indigo-900">{{ $event->title }}</a>
+                                @endforeach
+                                @if($dayEvents->count() > 3)
+                                    <span class="mt-1 block px-1 text-[10px] font-semibold text-slate-500 dark:text-slate-400">+{{ $dayEvents->count() - 3 }} more</span>
+                                @endif
+                            </div>
+                        @endfor
+                    </div>
                 </div>
                 @if($events->isEmpty())
                     <p class="mt-3 text-center text-sm text-slate-500 dark:text-slate-400">No events in {{ $current->format('F') }}. Use the arrows to look at other months.</p>
                 @endif
             </section>
-            <aside class="rounded-2xl bg-white p-5 shadow-sm dark:bg-slate-900">
+            {{-- Phones already list this month's events above, so there the upcoming box only
+                 shows when this month has none. --}}
+            <aside class="{{ $events->isEmpty() ? '' : 'hidden sm:block' }} rounded-2xl bg-white p-5 shadow-sm dark:bg-slate-900">
                 <h2 class="font-bold">Upcoming</h2>
                 <div class="mt-3 space-y-3">
-                    @forelse($upcoming as $event)<a href="{{ route('events.show',$event) }}" class="block rounded-xl border border-slate-100 p-3 hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800"><span class="text-xs font-bold text-primary-600 dark:text-primary-300">{{ $event->starts_at->isToday() ? 'Today, '.$event->starts_at->format('g:i A') : $event->starts_at->format('M j, g:i A') }}</span><p class="mt-1 text-sm font-semibold">{{ $event->title }}</p></a>
+                    @forelse($upcoming as $event)<a href="{{ route('events.show',$event) }}" class="block rounded-xl border border-slate-100 p-3 hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800"><span class="text-xs font-bold text-primary-700 dark:text-primary-300">{{ $event->starts_at->isToday() ? 'Today, '.$event->starts_at->format('g:i A') : $event->starts_at->format('M j, g:i A') }}</span><p class="mt-1 text-sm font-semibold">{{ $event->title }}</p></a>
                     @empty
                         <x-empty-state icon="events" title="No upcoming events" compact>
-                            <x-slot:description>{{ in_array(auth()->user()->role, ['teacher', 'admin']) ? 'Add the next school event so students can RSVP.' : 'New school events will appear here.' }}</x-slot:description>
+                            <x-slot:description>{{ $isStaff ? 'Add the next school event so students can RSVP.' : 'New school events will appear here.' }}</x-slot:description>
                         </x-empty-state>
                     @endforelse
                 </div>

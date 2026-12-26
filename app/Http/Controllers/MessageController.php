@@ -27,14 +27,7 @@ class MessageController extends Controller
             ->values();
 
         return response()->json([
-            'messages' => $messages->map(fn ($message) => [
-                'id' => $message->id,
-                'body' => $message->body,
-                'image_url' => $message->image ? route('messages.image', $message) : null,
-                'sender_id' => $message->sender_id,
-                'sender' => $message->sender->name,
-                'created_at' => $message->created_at->diffForHumans(),
-            ]),
+            'messages' => $messages->map(fn (Message $message) => $message->toChatArray()),
         ]);
     }
 
@@ -55,14 +48,7 @@ class MessageController extends Controller
 
         return response()->json([
             'ok' => true,
-            'message' => [
-                'id' => $message->id,
-                'body' => $message->body,
-                'sender_id' => $message->sender_id,
-                'sender' => $request->user()->name,
-                'image_url' => $message->image ? route('messages.image', $message) : null,
-                'created_at' => $message->created_at->diffForHumans(),
-            ],
+            'message' => $message->setRelation('sender', $request->user())->toChatArray(),
         ], 201);
     }
 

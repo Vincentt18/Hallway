@@ -1,10 +1,17 @@
 {{-- Confirms an action ("Item posted.") or explains why it didn't work, after a page reload.
-     Breeze's short status codes (e.g. "profile-updated") are shown by their own forms, so
-     only sentences appear here. --}}
+     Laravel's short status codes (e.g. "profile-updated") are turned into sentences; other
+     codes without a space are left to the page that set them. --}}
 @php
+    $codes = [
+        'profile-updated' => 'Profile saved.',
+        'privacy-updated' => 'Privacy settings saved.',
+        'password-updated' => 'Password changed. Your other devices have been signed out.',
+        'verification-link-sent' => 'A new verification link has been sent to your email address.',
+    ];
     $error = session('error');
     $status = session('status');
-    $message = is_string($error) ? $error : (is_string($status) && str_contains($status, ' ') ? $status : null);
+    $status = is_string($status) ? ($codes[$status] ?? $status) : null;
+    $message = is_string($error) ? $error : ($status && str_contains($status, ' ') ? $status : null);
 @endphp
 @if($message)
     <div x-data="toast" x-show="show" x-transition.opacity.duration.300ms role="{{ $error ? 'alert' : 'status' }}"

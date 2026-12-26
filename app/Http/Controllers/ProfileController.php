@@ -52,7 +52,11 @@ class ProfileController extends Controller
 
         $request->user()->save();
 
-        return Redirect::route('profile.edit')->with('status', 'profile-updated');
+        $fromProfileForm = $request->hasAny(['name', 'email']);
+
+        // The privacy form sits further down the page, so return the user to it.
+        return Redirect::to(route('profile.edit').($fromProfileForm ? '' : '#privacy'))
+            ->with('status', $fromProfileForm ? 'profile-updated' : 'privacy-updated');
     }
 
     /**
