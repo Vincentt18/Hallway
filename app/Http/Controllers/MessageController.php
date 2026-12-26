@@ -40,6 +40,7 @@ class MessageController extends Controller
     public function store(SendMessageRequest $request, Conversation $conversation): JsonResponse
     {
         $this->ensureMember($request, $conversation);
+        abort_if($conversation->isClosedFor($request->user()), 422, 'This account has been deleted.');
 
         $message = $conversation->messages()->create([
             'sender_id' => $request->user()->id,

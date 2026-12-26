@@ -17,12 +17,12 @@ class Report extends Model
 
     public function reporter(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'reporter_id');
+        return $this->belongsTo(User::class, 'reporter_id')->withDefault(User::deletedPlaceholder(...));
     }
 
     public function reviewer(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'reviewed_by');
+        return $this->belongsTo(User::class, 'reviewed_by')->withDefault(User::deletedPlaceholder(...));
     }
 
     /**
@@ -42,11 +42,14 @@ class Report extends Model
     {
         $content = $this->reportable;
 
-        return match (true) {
+        $owner = match (true) {
             $content === null => null,
             $content instanceof User => $content,
             $content instanceof Message => $content->sender,
             default => $content->author ?? null,
         };
+
+        // A deleted owner comes back as the "Deleted user" placeholder: there is nobody to act on.
+        return $owner && ! $owner->isDeletedPlaceholder() ? $owner : null;
     }
 }

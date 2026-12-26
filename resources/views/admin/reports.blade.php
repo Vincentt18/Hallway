@@ -57,7 +57,11 @@
 
                                     @if($content instanceof \App\Models\User)
                                         <p class="mt-1">
-                                            <a href="{{ route('profile.show', $content) }}" class="font-semibold hover:text-primary-600">{{ $content->name }}</a>
+                                            @if($content->trashed())
+                                                <span class="font-semibold">{{ $content->name }}</span>
+                                            @else
+                                                <a href="{{ route('profile.show', $content) }}" class="font-semibold hover:text-primary-600">{{ $content->name }}</a>
+                                            @endif
                                             <span class="text-xs text-slate-400">· {{ ucfirst($content->role) }} · {{ ucfirst($content->status) }}</span>
                                         </p>
                                         @if($content->bio)<p class="mt-1 whitespace-pre-wrap break-words text-slate-600 dark:text-slate-300">{{ $content->bio }}</p>@endif

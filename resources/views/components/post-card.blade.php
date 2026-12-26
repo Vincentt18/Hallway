@@ -4,7 +4,7 @@
         <div class="flex items-center gap-3">
             <span class="grid h-10 w-10 place-items-center rounded-full bg-primary-100 text-sm font-bold text-primary-700">{{ strtoupper(substr($post->author->name, 0, 1)) }}</span>
             <div>
-                <a href="{{ route('profile.show',$post->author) }}" class="font-semibold text-sm hover:text-primary-600">{{ $post->author->name }}</a>
+                <x-user-link :user="$post->author" class="font-semibold text-sm hover:text-primary-600" />
                 <p class="text-xs text-slate-400">{{ $post->created_at->diffForHumans() }}</p>
             </div>
         </div>

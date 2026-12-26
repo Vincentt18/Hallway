@@ -13,8 +13,8 @@ class FriendController extends Controller
     public function index(): View
     {
         $user = request()->user();
-        $incoming = Friendship::with('requester')->where('addressee_id', $user->id)->where('status', 'pending')->latest()->get();
-        $outgoing = Friendship::with('addressee')->where('requester_id', $user->id)->where('status', 'pending')->latest()->get();
+        $incoming = Friendship::with('requester')->whereHas('requester')->where('addressee_id', $user->id)->where('status', 'pending')->latest()->get();
+        $outgoing = Friendship::with('addressee')->whereHas('addressee')->where('requester_id', $user->id)->where('status', 'pending')->latest()->get();
 
         $friendIds = Friendship::where('status', 'accepted')
             ->where(fn ($q) => $q->where('requester_id', $user->id)->orWhere('addressee_id', $user->id))

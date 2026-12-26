@@ -61,7 +61,7 @@ class CommentController extends Controller
         if ($warning) {
             ContentFlag::raise($comment, $request->user(), $word->word);
         }
-        if ($post->user_id !== $request->user()->id) {
+        if ($post->user_id !== $request->user()->id && ! $post->author->isDeletedPlaceholder()) {
             $post->author->notify(new PostActivityNotification($request->user(), $post, 'comment'));
         }
 

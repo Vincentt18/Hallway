@@ -7,7 +7,7 @@
                 <div class="mt-4 space-y-3">
                     @forelse($incoming as $friendship)
                         <div class="flex items-center justify-between gap-3 rounded-xl bg-slate-50 p-3 dark:bg-slate-800">
-                            <a href="{{ route('profile.show', $friendship->requester) }}" class="font-semibold text-sm">{{ $friendship->requester->name }}</a>
+                            <x-user-link :user="$friendship->requester" class="font-semibold text-sm" />
                             <div class="flex gap-2">
                                 <button type="button" data-friend-response="{{ $friendship->id }}" data-status="accepted" class="rounded-lg bg-primary-500 px-3 py-2 text-xs font-bold text-white">Accept</button>
                                 <button type="button" data-friend-response="{{ $friendship->id }}" data-status="declined" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold dark:border-slate-700">Decline</button>

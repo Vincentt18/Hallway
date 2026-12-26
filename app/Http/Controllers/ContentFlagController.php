@@ -43,7 +43,7 @@ class ContentFlagController extends Controller
             'reviewed_at' => now(),
         ]);
 
-        $warned = $request->boolean('warn_author') && $flag->author;
+        $warned = $request->boolean('warn_author') && ! $flag->author->isDeletedPlaceholder();
         if ($warned) {
             $flag->author->notify(new ModerationWarningNotification('language that is not allowed'));
         }

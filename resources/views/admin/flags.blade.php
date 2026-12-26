@@ -34,11 +34,7 @@
                                 <span class="text-slate-400">{{ $flag->created_at->diffForHumans() }}</span>
                             </div>
                             <p class="mt-2 text-sm font-semibold">
-                                @if($flag->author)
-                                    <a href="{{ route('profile.show', $flag->author) }}" class="hover:text-primary-600">{{ $flag->author->name }}</a>
-                                @else
-                                    Deleted user
-                                @endif
+                                <x-user-link :user="$flag->author" class="hover:text-primary-600" />
                             </p>
                             @if($content)
                                 <p class="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-slate-700 dark:text-slate-200">{!! $highlighted !!}</p>

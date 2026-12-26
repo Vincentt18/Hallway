@@ -28,6 +28,29 @@ class Conversation extends Model
         return $this->hasMany(Message::class);
     }
 
+    /**
+     * The name shown for this conversation to the given viewer. A direct chat whose other
+     * person has been deleted reads "Deleted user" (deleted users drop out of users()).
+     */
+    public function displayNameFor(User $viewer): string
+    {
+        $other = $this->users->firstWhere('id', '!=', $viewer->id);
+
+        return $other?->name
+            ?? ($this->isDirect() ? 'Deleted user' : ($this->title ?? 'Group chat'));
+    }
+
+    /** A direct chat with nobody left to talk to, because the other person was deleted. */
+    public function isClosedFor(User $viewer): bool
+    {
+        return $this->isDirect() && ! $this->users->contains(fn (User $user) => $user->id !== $viewer->id);
+    }
+
+    public function isDirect(): bool
+    {
+        return $this->type === 'direct';
+    }
+
     public function latestMessage(): HasOne
     {
         return $this->hasOne(Message::class)->latestOfMany();

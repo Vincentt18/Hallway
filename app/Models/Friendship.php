@@ -16,11 +16,11 @@ class Friendship extends Model
 
     public function requester(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'requester_id');
+        return $this->belongsTo(User::class, 'requester_id')->withDefault(User::deletedPlaceholder(...));
     }
 
     public function addressee(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'addressee_id');
+        return $this->belongsTo(User::class, 'addressee_id')->withDefault(User::deletedPlaceholder(...));
     }
 }

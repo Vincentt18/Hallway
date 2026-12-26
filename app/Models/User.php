@@ -99,6 +99,24 @@ class User extends Authenticatable implements MustVerifyEmail
             ->withTimestamps();
     }
 
+    /**
+     * Stand-in returned by relations whose user was deleted by an admin (soft-deleted), so
+     * their posts, comments and messages still render as "Deleted user" instead of crashing.
+     * Used via ->withDefault(User::deletedPlaceholder(...)). It is never saved.
+     */
+    public static function deletedPlaceholder(self $placeholder): self
+    {
+        $placeholder->name = 'Deleted user';
+
+        return $placeholder;
+    }
+
+    /** True for the "Deleted user" stand-in: never link to it, notify it or act on it. */
+    public function isDeletedPlaceholder(): bool
+    {
+        return ! $this->exists;
+    }
+
     public function isAdmin(): bool
     {
         return $this->role === 'admin';

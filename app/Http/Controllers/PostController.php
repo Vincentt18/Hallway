@@ -31,7 +31,7 @@ class PostController extends Controller
             'link' => $request->validated('link'),
         ]);
         $warning = $word && $word->severity === 'warn';
-        if ($warning) {
+        if ($warning && ! $post->author->isDeletedPlaceholder()) {
             ContentFlag::raise($post, $post->author, $word->word);
         }
 
@@ -148,7 +148,7 @@ class PostController extends Controller
             }
         }
         // Notify only the first time someone likes a post, so like/unlike repeatedly can't flood the author.
-        if ($liked && $post->user_id !== request()->user()->id) {
+        if ($liked && $post->user_id !== request()->user()->id && ! $post->author->isDeletedPlaceholder()) {
             $alreadyNotified = $post->author->notifications()
                 ->where('type', PostActivityNotification::class)
                 ->where('data->type', 'like')
