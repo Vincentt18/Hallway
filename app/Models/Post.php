@@ -16,6 +16,9 @@ class Post extends Model
     /** @use HasFactory<PostFactory> */
     use HasFactory, SoftDeletes;
 
+    /** Top-level comments shown on a post card before "View all comments". */
+    public const CARD_COMMENT_LIMIT = 10;
+
     protected $fillable = [
         'user_id', 'group_id', 'body', 'link', 'visibility',
         'is_announcement', 'is_pinned',
@@ -74,5 +77,27 @@ class Post extends Model
                 })
                 ->orWhere('user_id', $viewer->id);
         });
+    }
+
+    /**
+     * Everything the post-card component needs, loaded the same way on every page.
+     *
+     * Only top-level comments are loaded as "comments" (each with its replies), so replies
+     * are never shown twice. comments_count counts every comment, replies included.
+     */
+    public function scopeForCards(Builder $query, User $viewer): Builder
+    {
+        return $query
+            ->with([
+                'author',
+                'images',
+                'comments' => fn ($comments) => $comments->threads()->limit(self::CARD_COMMENT_LIMIT),
+            ])
+            ->withCount([
+                'comments',
+                'likes',
+                'comments as top_level_comments_count' => fn ($comments) => $comments->whereNull('parent_id'),
+            ])
+            ->withExists(['likes as liked_by_me' => fn ($likes) => $likes->where('user_id', $viewer->id)]);
     }
 }

@@ -9,10 +9,29 @@ use App\Models\ContentFlag;
 use App\Models\Post;
 use App\Notifications\PostActivityNotification;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
 class CommentController extends Controller
 {
+    /**
+     * Every comment on a post, for the "View all comments" button. Returns the list
+     * rendered by the same Blade partial the post card uses, so escaping is identical.
+     */
+    public function index(Request $request, Post $post): JsonResponse
+    {
+        abort_unless(
+            Post::visibleTo($request->user())->whereKey($post->id)->exists(),
+            403,
+        );
+        $comments = $post->comments()->threads()->get();
+
+        return response()->json([
+            'html' => view('posts.partials.comments', ['comments' => $comments])->render(),
+            'count' => $comments->count() + $comments->sum(fn (Comment $comment) => $comment->replies->count()),
+        ]);
+    }
+
     public function store(StoreCommentRequest $request, Post $post): JsonResponse
     {
         abort_unless(

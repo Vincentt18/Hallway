@@ -108,11 +108,31 @@ document.querySelectorAll('[data-edit-post]').forEach((button) => {
     });
 });
 
-document.querySelectorAll('[data-reply-comment]').forEach((button) => {
-    button.addEventListener('click', () => {
-        const card = button.closest('article');
-        const form = card?.querySelector('[data-comment-form]');
-        if (form) form.querySelector('[name="parent_id"]').value = button.dataset.replyComment;
-        form?.querySelector('[name="body"]')?.focus();
-    });
+// Delegated so Reply buttons inside comments loaded later by "View all comments" also work.
+document.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-reply-comment]');
+    if (!button) return;
+    const form = button.closest('article')?.querySelector('[data-comment-form]');
+    if (form) form.querySelector('[name="parent_id"]').value = button.dataset.replyComment;
+    form?.querySelector('[name="body"]')?.focus();
+});
+
+document.addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-load-comments]');
+    if (!button) return;
+    const container = document.querySelector(`[data-comments="${button.dataset.commentsTarget}"]`);
+    if (!container) return;
+    const label = button.textContent;
+    button.disabled = true;
+    button.textContent = 'Loading…';
+    try {
+        const data = await request(button.dataset.loadComments);
+        // The HTML is rendered and escaped by the same Blade partial the page uses.
+        container.innerHTML = data.html;
+        button.remove();
+    } catch (error) {
+        button.disabled = false;
+        button.textContent = label;
+        window.alert(error.message);
+    }
 });

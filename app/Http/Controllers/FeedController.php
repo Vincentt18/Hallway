@@ -10,19 +10,12 @@ class FeedController extends Controller
 {
     public function index(Request $request): View
     {
-        $pinned = Post::with(['author', 'images'])
-            ->withCount('likes')
-            ->withExists(['likes as liked_by_me' => fn ($query) => $query->where('user_id', $request->user()->id)])
+        $pinned = Post::forCards($request->user())
             ->visibleTo($request->user())
             ->where('is_pinned', true)
             ->latest()
             ->get();
-        $posts = Post::with([
-            'author', 'images',
-            'comments' => fn ($query) => $query->whereNull('parent_id')->latest()->limit(10)->with(['author', 'replies.author']),
-        ])
-            ->withCount('likes')
-            ->withExists(['likes as liked_by_me' => fn ($query) => $query->where('user_id', $request->user()->id)])
+        $posts = Post::forCards($request->user())
             ->visibleTo($request->user())
             ->where('is_pinned', false)
             ->latest()

@@ -80,6 +80,7 @@ Route::middleware(['auth', 'approved', 'verified'])->group(function () {
     Route::get('/post-images/{image}', [PostController::class, 'image'])->name('posts.image');
     Route::delete('/posts/{post}', [PostController::class, 'destroy'])->name('posts.destroy');
     Route::post('/posts/{post}/like', [PostController::class, 'toggleLike'])->name('posts.like');
+    Route::get('/posts/{post}/comments', [CommentController::class, 'index'])->name('posts.comments.index');
     Route::post('/posts/{post}/comments', [CommentController::class, 'store'])->middleware('throttle:30,1')->name('posts.comments.store');
     Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
 

@@ -14,9 +14,7 @@ class ProfileViewController extends Controller
         abort_if($user->profile_privacy === 'friends' && ! $viewer->isFriendOf($user), 403);
         $posts = $user->posts()
             ->visibleTo($viewer)
-            ->with(['images', 'author', 'comments.author', 'comments.replies.author'])
-            ->withCount('likes')
-            ->withExists(['likes as liked_by_me' => fn ($query) => $query->where('user_id', $viewer->id)])
+            ->forCards($viewer)
             ->latest()
             ->paginate(10);
 

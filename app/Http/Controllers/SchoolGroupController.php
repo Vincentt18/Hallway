@@ -55,9 +55,7 @@ class SchoolGroupController extends Controller
 
         $posts = $group->posts()
             ->visibleTo($request->user())
-            ->with(['author', 'images', 'comments.author', 'comments.replies.author'])
-            ->withCount('likes')
-            ->withExists(['likes as liked_by_me' => fn ($query) => $query->where('user_id', $request->user()->id)])
+            ->forCards($request->user())
             ->latest()
             ->paginate(10);
         $members = $group->members()->withPivot(['role', 'status'])->wherePivot('status', 'approved')->get();
