@@ -28,6 +28,7 @@
                 </main>
             </div>
             @include('layouts.partials.mobile-nav')
+            @include('layouts.partials.toast')
         </div>
     </body>
 </html>

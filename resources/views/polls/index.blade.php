@@ -11,7 +11,7 @@
             </form>
         @endif
         <div class="mt-5 space-y-4">
-            @foreach($polls as $poll)
+            @forelse($polls as $poll)
                 @php($selected=$votes->get($poll->id))
                 @php($total=max(1,$poll->votes_count))
                 <article class="rounded-2xl bg-white p-5 shadow-sm dark:bg-slate-900" data-poll="{{ $poll->id }}">
@@ -27,7 +27,13 @@
                         @endforeach
                     </div>
                 </article>
-            @endforeach
+            @empty
+                <div class="rounded-2xl bg-white shadow-sm dark:bg-slate-900">
+                    <x-empty-state icon="polls" title="No polls yet">
+                        <x-slot:description>{{ in_array(auth()->user()->role, ['teacher', 'admin']) ? 'Ask your school a question with the form above.' : 'When teachers ask the school a question, you can vote here.' }}</x-slot:description>
+                    </x-empty-state>
+                </div>
+            @endforelse
         </div>
     </div>
 </x-app-layout>

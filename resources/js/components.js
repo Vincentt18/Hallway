@@ -30,6 +30,13 @@ export function registerComponents(Alpine) {
         init() { setTimeout(() => { this.show = false; }, 2000); },
     }));
 
+    // Success message after an action; disappears after five seconds.
+    Alpine.data('toast', () => ({
+        show: true,
+        init() { setTimeout(() => { this.show = false; }, 5000); },
+        close() { this.show = false; },
+    }));
+
     // A button that opens the modal named in its data-modal attribute.
     Alpine.data('modalTrigger', () => ({
         open() { this.$dispatch('open-modal', this.$el.dataset.modal); },

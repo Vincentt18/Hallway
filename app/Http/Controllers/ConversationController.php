@@ -3,9 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Conversation;
-use App\Models\Friendship;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -25,22 +25,31 @@ class ConversationController extends Controller
             ->latest('updated_at')
             ->get();
 
-        return view('messages.index', compact('conversations'));
+        // People the user can start a chat with: their friends who accept messages.
+        $contacts = User::whereIn('id', $request->user()->friendIds())
+            ->where('status', 'approved')
+            ->where('message_privacy', '!=', 'none')
+            ->orderBy('name')
+            ->limit(20)
+            ->get();
+
+        return view('messages.index', compact('conversations', 'contacts'));
     }
 
-    public function direct(Request $request, User $user): JsonResponse
+    /**
+     * Open (or create) the direct chat with $user. Works as a plain form post, which
+     * redirects to the chat, and as a JSON request, which returns the conversation id.
+     */
+    public function direct(Request $request, User $user): JsonResponse|RedirectResponse
     {
         abort_if($request->user()->id === $user->id, 422);
-        if ($user->message_privacy === 'none') {
-            abort(403, 'This user is not accepting messages.');
-        }
-        if ($user->message_privacy === 'friends') {
-            $isFriend = Friendship::where('status', 'accepted')
-                ->where(fn ($q) => $q
-                    ->where(fn ($q) => $q->where('requester_id', $request->user()->id)->where('addressee_id', $user->id))
-                    ->orWhere(fn ($q) => $q->where('requester_id', $user->id)->where('addressee_id', $request->user()->id)))
-                ->exists();
-            abort_unless($isFriend, 403, 'Only friends can message this user.');
+        if (! $user->canBeMessagedBy($request->user())) {
+            $message = $user->message_privacy === 'friends'
+                ? 'Only friends can message this user.'
+                : 'This user is not accepting messages.';
+            abort_if($request->expectsJson(), 403, $message);
+
+            return back()->with('error', $message);
         }
 
         $conversation = $request->user()->conversations()
@@ -53,7 +62,9 @@ class ConversationController extends Controller
             $conversation->users()->attach([$request->user()->id, $user->id]);
         }
 
-        return response()->json(['ok' => true, 'conversation_id' => $conversation->id]);
+        return $request->expectsJson()
+            ? response()->json(['ok' => true, 'conversation_id' => $conversation->id])
+            : redirect()->route('messages.show', $conversation);
     }
 
     public function show(Request $request, Conversation $conversation): View

@@ -23,8 +23,8 @@ document.querySelectorAll('[data-like-post]').forEach((button) => {
         try {
             const postId = button.dataset.likePost;
             const data = await request(`/posts/${postId}/like`, { method: 'POST' });
-            ['text-primary-600', 'dark:text-primary-300'].forEach((name) => button.classList.toggle(name, data.liked));
-            ['text-slate-500', 'dark:text-slate-400'].forEach((name) => button.classList.toggle(name, !data.liked));
+            // Colour and the filled heart follow aria-pressed (see post-card.blade.php).
+            button.setAttribute('aria-pressed', data.liked ? 'true' : 'false');
             button.querySelector('[data-like-count]').textContent = data.count;
             heartPop(button);
         } catch (error) {
@@ -60,8 +60,11 @@ document.querySelectorAll('[data-comment-form]').forEach((form) => {
                 note.textContent = 'A moderator will review the wording.';
                 comment.append(note);
             }
+            container.classList.add('mt-2');
             container.appendChild(comment);
             input.value = '';
+            form.querySelector('[name="parent_id"]').value = '';
+            input.placeholder = 'Write a comment...';
         } catch (error) {
             window.alert(error.message);
         } finally {
@@ -106,13 +109,52 @@ document.querySelectorAll('[data-edit-post]').forEach((button) => {
     });
 });
 
-// Delegated so Reply buttons inside comments loaded later by "View all comments" also work.
+// Comment forms stay hidden until someone chooses to comment or reply.
+function openCommentForm(article, parentId = '') {
+    const form = article?.querySelector('[data-comment-form]');
+    if (!form) return;
+    form.classList.remove('hidden');
+    form.classList.add('flex');
+    form.querySelector('[name="parent_id"]').value = parentId;
+    const input = form.querySelector('[name="body"]');
+    input.placeholder = parentId ? 'Write a reply...' : 'Write a comment...';
+    article.querySelector('[data-open-comment]')?.setAttribute('aria-expanded', 'true');
+    input.focus();
+}
+
 document.addEventListener('click', (event) => {
-    const button = event.target.closest('[data-reply-comment]');
-    if (!button) return;
-    const form = button.closest('article')?.querySelector('[data-comment-form]');
-    if (form) form.querySelector('[name="parent_id"]').value = button.dataset.replyComment;
-    form?.querySelector('[name="body"]')?.focus();
+    const comment = event.target.closest('[data-open-comment]');
+    if (comment) openCommentForm(comment.closest('article'));
+
+    // Delegated so Reply buttons inside comments loaded later by "View all comments" also work.
+    const reply = event.target.closest('[data-reply-comment]');
+    if (reply) openCommentForm(reply.closest('article'), reply.dataset.replyComment);
+});
+
+// Photo picker on the post form: at most 4 photos, shown as thumbnails before posting.
+const MAX_PHOTOS = 4;
+document.querySelectorAll('[data-photo-input]').forEach((input) => {
+    const form = input.closest('form');
+    const preview = form.querySelector('[data-photo-preview]');
+    const label = form.querySelector('[data-photo-label]');
+    input.addEventListener('change', () => {
+        if (input.files.length > MAX_PHOTOS) {
+            window.alert(`You can add up to ${MAX_PHOTOS} photos. The first ${MAX_PHOTOS} were kept.`);
+            const kept = new DataTransfer();
+            [...input.files].slice(0, MAX_PHOTOS).forEach((file) => kept.items.add(file));
+            input.files = kept.files;
+        }
+        preview.replaceChildren(...[...input.files].map((file) => {
+            const image = document.createElement('img');
+            image.src = URL.createObjectURL(file);
+            image.alt = file.name;
+            image.className = 'aspect-square w-full rounded-lg object-cover';
+            return image;
+        }));
+        preview.classList.toggle('hidden', input.files.length === 0);
+        preview.classList.toggle('grid', input.files.length > 0);
+        label.textContent = input.files.length ? `${input.files.length} photo${input.files.length > 1 ? 's' : ''}` : 'Photo';
+    });
 });
 
 document.addEventListener('click', async (event) => {

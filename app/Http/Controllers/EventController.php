@@ -23,7 +23,8 @@ class EventController extends Controller
         $events = Event::withCount(['rsvps'])
             ->whereBetween('starts_at', [$current->copy(), $current->copy()->endOfMonth()])
             ->get();
-        $upcoming = Event::where('starts_at', '>=', now())->latest('starts_at')->limit(8)->get();
+        // Soonest first (it was furthest-first), including events later today.
+        $upcoming = Event::where('starts_at', '>=', now()->startOfDay())->orderBy('starts_at')->limit(8)->get();
 
         return view('events.index', compact('current', 'events', 'upcoming'));
     }

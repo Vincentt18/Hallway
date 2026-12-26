@@ -4,9 +4,6 @@
         <h1 class="mt-1 text-2xl font-bold">Flagged wording</h1>
         <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Posts and comments that used a word set to “warn”. They stay visible until you remove them.</p>
 
-        @if(session('status'))
-            <div class="mt-4 rounded-xl bg-teal-50 px-4 py-3 text-sm text-teal-700">{{ session('status') }}</div>
-        @endif
 
         <nav class="mt-5 flex gap-2 text-sm">
             @foreach(['open' => 'Waiting', 'kept' => 'Kept', 'removed' => 'Removed', 'all' => 'All'] as $value => $label)

@@ -8,6 +8,7 @@ use App\Models\GroupMember;
 use App\Models\SchoolGroup;
 use App\Models\User;
 use App\Support\ImageSanitizer;
+use App\Support\Like;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,10 +19,15 @@ class SchoolGroupController extends Controller
 {
     public function index(Request $request): View
     {
-        $groups = SchoolGroup::withCount(['members'])->latest()->paginate(12);
+        $search = trim((string) $request->string('q'));
+        $groups = SchoolGroup::withCount(['members'])
+            ->when($search !== '', fn ($query) => Like::contains($query, 'name', $search))
+            ->latest()
+            ->paginate(12)
+            ->withQueryString();
         $joinedIds = $request->user()->groups()->wherePivot('status', 'approved')->pluck('groups.id');
 
-        return view('groups.index', compact('groups', 'joinedIds'));
+        return view('groups.index', compact('groups', 'joinedIds', 'search'));
     }
 
     public function create(): View

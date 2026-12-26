@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Collection;
 
 class User extends Authenticatable implements MustVerifyEmail
 {
@@ -150,6 +151,26 @@ class User extends Authenticatable implements MustVerifyEmail
     public function isApproved(): bool
     {
         return $this->status === 'approved';
+    }
+
+    /** Whether $sender may start or continue a direct chat with this user. */
+    public function canBeMessagedBy(User $sender): bool
+    {
+        return match (true) {
+            $sender->id === $this->id, $this->message_privacy === 'none' => false,
+            $this->message_privacy === 'friends' => $this->isFriendOf($sender),
+            default => true,
+        };
+    }
+
+    /** Ids of everyone this user is friends with. */
+    public function friendIds(): Collection
+    {
+        return Friendship::where('status', 'accepted')
+            ->where(fn ($query) => $query->where('requester_id', $this->id)->orWhere('addressee_id', $this->id))
+            ->get(['requester_id', 'addressee_id'])
+            ->map(fn (Friendship $friendship) => $friendship->requester_id === $this->id ? $friendship->addressee_id : $friendship->requester_id)
+            ->toBase();
     }
 
     public function isFriendOf(User $other): bool

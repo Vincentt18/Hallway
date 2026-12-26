@@ -3,9 +3,6 @@
         <span class="text-xs font-bold text-primary-600 dark:text-primary-300">ADMINISTRATION</span>
         <h1 class="mt-1 text-2xl font-bold">Reports</h1>
 
-        @if(session('status'))
-            <div class="mt-4 rounded-xl bg-teal-50 px-4 py-3 text-sm text-teal-700">{{ session('status') }}</div>
-        @endif
         @if($errors->any())
             <div class="mt-4 rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-700">{{ $errors->first() }}</div>
         @endif
