@@ -3,6 +3,7 @@
 use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\BannedWordController;
+use App\Http\Controllers\ContentFlagController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\ConversationController;
 use App\Http\Controllers\EventController;
@@ -51,6 +52,8 @@ Route::middleware(['auth', 'approved', 'verified', 'role:admin'])->prefix('admin
     Route::post('/users/import', [AdminController::class, 'importUsers'])->name('users.import');
     Route::get('/reports', [AdminController::class, 'reports'])->name('reports');
     Route::patch('/reports/{report}', [AdminController::class, 'updateReport'])->name('reports.update');
+    Route::get('/flags', [ContentFlagController::class, 'index'])->name('flags');
+    Route::patch('/flags/{flag}', [ContentFlagController::class, 'update'])->name('flags.update');
     Route::get('/posts', [AdminController::class, 'posts'])->name('posts');
     Route::delete('/posts/{post}', [AdminController::class, 'deletePost'])->name('posts.delete');
     Route::get('/groups', fn () => view('admin.groups', ['groups' => SchoolGroup::withCount('members')->latest()->paginate(20)]))->name('groups');

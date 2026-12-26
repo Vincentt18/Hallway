@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Comment\StoreCommentRequest;
 use App\Models\BannedWord;
 use App\Models\Comment;
+use App\Models\ContentFlag;
 use App\Models\Post;
 use App\Notifications\PostActivityNotification;
 use Illuminate\Http\JsonResponse;
@@ -37,12 +38,17 @@ class CommentController extends Controller
             'body' => $body,
         ]);
         $comment->load('author');
+        $warning = $word && $word->severity === 'warn';
+        if ($warning) {
+            ContentFlag::raise($comment, $request->user(), $word->word);
+        }
         if ($post->user_id !== $request->user()->id) {
             $post->author->notify(new PostActivityNotification($request->user(), $post, 'comment'));
         }
 
         return response()->json([
             'ok' => true,
+            'warning' => $warning,
             'comment' => ['id' => $comment->id, 'body' => $comment->body, 'author' => $comment->author->name],
         ], 201);
     }

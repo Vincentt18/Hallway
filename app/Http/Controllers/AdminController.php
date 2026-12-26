@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
+use App\Models\ContentFlag;
 use App\Models\Post;
 use App\Models\Report;
 use App\Models\SchoolGroup;
@@ -24,6 +25,7 @@ class AdminController extends Controller
             'pending' => User::where('status', 'pending')->count(),
             'posts_today' => Post::whereDate('created_at', today())->count(),
             'open_reports' => Report::where('status', 'open')->count(),
+            'open_flags' => ContentFlag::where('status', 'open')->count(),
             'groups' => SchoolGroup::count(),
         ];
         $newUsers = User::selectRaw('DATE(created_at) as date, COUNT(*) as count')

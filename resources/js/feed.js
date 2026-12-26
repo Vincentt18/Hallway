@@ -56,6 +56,12 @@ document.querySelectorAll('[data-comment-form]').forEach((form) => {
             author.className = 'font-semibold';
             author.textContent = data.comment.author;
             comment.append(author, document.createTextNode(` ${data.comment.body}`));
+            if (data.warning) {
+                const note = document.createElement('p');
+                note.className = 'mt-1 text-xs text-amber-600';
+                note.textContent = 'A moderator will review the wording.';
+                comment.append(note);
+            }
             container.appendChild(comment);
             input.value = '';
         } catch (error) {

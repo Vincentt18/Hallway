@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Post\StorePostRequest;
 use App\Models\BannedWord;
+use App\Models\ContentFlag;
 use App\Models\Post;
 use App\Models\PostImage;
 use App\Models\SchoolGroup;
@@ -29,10 +30,16 @@ class PostController extends Controller
             'body' => $body ?: null,
             'link' => $request->validated('link'),
         ]);
+        $warning = $word && $word->severity === 'warn';
+        if ($warning) {
+            ContentFlag::raise($post, $post->author, $word->word);
+        }
 
         return $request->expectsJson()
-            ? response()->json(['ok' => true, 'post_id' => $post->id])
-            : redirect()->route('dashboard')->with('status', 'Post updated.');
+            ? response()->json(['ok' => true, 'post_id' => $post->id, 'warning' => $warning])
+            : redirect()->route('dashboard')->with('status', $warning
+                ? 'Post updated. A moderator will review the wording.'
+                : 'Post updated.');
     }
 
     public function store(StorePostRequest $request): JsonResponse|RedirectResponse
@@ -79,6 +86,9 @@ class PostController extends Controller
                     : $image->store('posts', 'public'),
                 'sort_order' => $index,
             ]);
+        }
+        if ($warning) {
+            ContentFlag::raise($post, $request->user(), $word->word);
         }
 
         $redirect = $group
