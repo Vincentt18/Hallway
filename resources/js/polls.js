@@ -1,5 +1,10 @@
 const csrf = document.querySelector('meta[name="csrf-token"]')?.content;
 
+// Bar widths come from data-percent: inline style attributes are blocked by the CSP.
+document.querySelectorAll('[data-poll-bar][data-percent]').forEach((bar) => {
+    bar.style.width = `${bar.dataset.percent}%`;
+});
+
 document.querySelectorAll('[data-poll-option]').forEach((button) => {
     button.addEventListener('click', async () => {
         const poll = button.closest('[data-poll]');

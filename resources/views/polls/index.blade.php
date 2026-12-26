@@ -22,7 +22,7 @@
                             @php($percent=round($count/$total*100))
                             <button type="button" data-poll-option="{{ $option->id }}" {{ $selected ? 'disabled' : '' }} class="w-full text-left">
                                 <span class="flex justify-between text-sm"><span>{{ $option->label }}</span><span data-poll-percent>{{ $percent }}%</span></span>
-                                <span class="mt-2 block h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"><span data-poll-bar class="block h-full rounded-full bg-primary-500" style="width:{{ $percent }}%"></span></span>
+                                <span class="mt-2 block h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"><span data-poll-bar class="block h-full rounded-full bg-primary-500" data-percent="{{ $percent }}"></span></span>
                             </button>
                         @endforeach
                     </div>

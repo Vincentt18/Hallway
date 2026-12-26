@@ -13,7 +13,7 @@
             <section class="rounded-2xl bg-white p-5 shadow-sm dark:bg-slate-900"><h2 class="font-bold">Open reports</h2><div class="mt-4 space-y-3">@foreach($reports as $report)<div class="rounded-xl border border-slate-100 p-3 dark:border-slate-800"><p class="text-sm font-bold">{{ $report->reason }}</p><p class="mt-1 text-xs text-slate-400">{{ $report->reporter->name }}</p></div>@endforeach</div><a href="{{ route('admin.reports') }}" class="mt-4 block text-sm font-bold text-primary-600">Review reports →</a><a href="{{ route('admin.flags') }}" class="mt-2 block text-sm font-bold text-primary-600">Review flagged wording ({{ $stats['open_flags'] }}) →</a></section>
         </div>
     </div>
-    <script>
+    <script nonce="{{ Vite::cspNonce() }}">
         window.adminChartData = @json(['labels'=>$newUsers->pluck('date'),'counts'=>$newUsers->pluck('count')]);
     </script>
 </x-app-layout>

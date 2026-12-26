@@ -1,4 +1,4 @@
-<nav x-data="{ open: false, profileOpen: false }" class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-950/95">
+<nav x-data="navigation" class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-950/95">
     <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <a href="{{ route('dashboard') }}" class="flex items-center gap-2 font-bold text-slate-900 dark:text-white">
             <span class="grid h-9 w-9 place-items-center rounded-xl bg-primary-500 text-sm text-white">S</span>
@@ -24,8 +24,8 @@
                 @endif
             </a>
             <div class="relative">
-                <button @click="profileOpen = !profileOpen" class="grid h-10 w-10 place-items-center rounded-full bg-primary-100 text-sm font-bold text-primary-700" aria-label="Open profile menu">{{ strtoupper(substr(Auth::user()->name, 0, 1)) }}</button>
-                <div x-show="profileOpen" @click.outside="profileOpen = false" x-cloak class="absolute right-0 mt-2 w-48 rounded-xl border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-900">
+                <button @click="toggleProfile" class="grid h-10 w-10 place-items-center rounded-full bg-primary-100 text-sm font-bold text-primary-700" aria-label="Open profile menu">{{ strtoupper(substr(Auth::user()->name, 0, 1)) }}</button>
+                <div x-show="profileOpen" @click.outside="closeProfile" x-cloak class="absolute right-0 mt-2 w-48 rounded-xl border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-900">
                     <a href="{{ route('profile.edit') }}" class="block rounded-lg px-3 py-2 text-sm hover:bg-slate-50 dark:hover:bg-slate-800">Profile settings</a>
                     @if(Auth::user()->isAdmin())
                         <a href="{{ route('admin.dashboard') }}" class="block rounded-lg px-3 py-2 text-sm hover:bg-slate-50 dark:hover:bg-slate-800">Admin panel</a>

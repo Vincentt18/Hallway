@@ -4,7 +4,7 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
-        <script>window.SCHOOLCONNECT_USER_ID = {{ auth()->id() ?? 'null' }};</script>
+        <script nonce="{{ Vite::cspNonce() }}">window.SCHOOLCONNECT_USER_ID = {{ auth()->id() ?? 'null' }};</script>
 
         <title>{{ config('app.name', 'SchoolConnect') }}</title>
 
@@ -25,7 +25,7 @@
             <nav class="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-slate-200 bg-white/95 px-2 py-2 backdrop-blur md:hidden dark:border-slate-800 dark:bg-slate-950/95" aria-label="Mobile navigation">
                 <a href="{{ route('dashboard') }}" class="flex flex-col items-center gap-1 text-xs font-semibold text-primary-600"><span class="text-lg">⌂</span>Home</a>
                 <a href="{{ route('groups.index') }}" class="flex flex-col items-center gap-1 text-xs text-slate-500"><span class="text-lg">◫</span>Groups</a>
-                <button type="button" onclick="document.querySelector('[data-post-form]')?.scrollIntoView({behavior:'smooth'})" class="-mt-7 mx-auto grid h-14 w-14 place-items-center rounded-full bg-primary-500 text-3xl text-white shadow-xl" aria-label="Create post">+</button>
+                <button type="button" data-scroll-to="[data-post-form]" class="-mt-7 mx-auto grid h-14 w-14 place-items-center rounded-full bg-primary-500 text-3xl text-white shadow-xl" aria-label="Create post">+</button>
                 <a href="{{ route('messages.index') }}" class="flex flex-col items-center gap-1 text-xs text-slate-500"><span class="text-lg">◌</span>Messages</a>
                 <a href="{{ route('profile.edit') }}" class="flex flex-col items-center gap-1 text-xs text-slate-500"><span class="text-lg">♙</span>Profile</a>
             </nav>

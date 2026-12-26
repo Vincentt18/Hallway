@@ -6,6 +6,7 @@ use App\Models\Event;
 use App\Models\Post;
 use App\Models\SchoolGroup;
 use App\Models\User;
+use App\Support\Like;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -20,8 +21,16 @@ class SearchController extends Controller
         $events = collect();
 
         if ($query !== '') {
+            // Student IDs are school records: only staff can find people by them. Students
+            // search by name, so nobody can match names to IDs by trying partial IDs.
+            $staff = in_array($request->user()->role, ['teacher', 'admin'], true);
             $users = User::where('status', 'approved')
-                ->where(fn ($q) => $q->where('name', 'like', "%{$query}%")->orWhere('student_id', 'like', "%{$query}%"))
+                ->where(function ($q) use ($query, $staff) {
+                    Like::contains($q, 'name', $query);
+                    if ($staff) {
+                        Like::contains($q, 'student_id', $query, 'or');
+                    }
+                })
                 ->where(function ($q) use ($request) {
                     $q->where('profile_privacy', 'everyone')
                         ->orWhere('id', $request->user()->id)
@@ -39,14 +48,14 @@ class SearchController extends Controller
                 })
                 ->limit(20)
                 ->get();
-            $groups = SchoolGroup::where('name', 'like', "%{$query}%")->limit(20)->get();
+            $groups = Like::contains(SchoolGroup::query(), 'name', $query)->limit(20)->get();
             $posts = Post::visibleTo($request->user())
                 ->with('author')
-                ->where('body', 'like', "%{$query}%")
+                ->where(fn ($q) => Like::contains($q, 'posts.body', $query))
                 ->latest()
                 ->limit(20)
                 ->get();
-            $events = Event::where(fn ($q) => $q->where('title', 'like', "%{$query}%")->orWhere('location', 'like', "%{$query}%"))
+            $events = Event::where(fn ($q) => Like::contains(Like::contains($q, 'title', $query), 'location', $query, 'or'))
                 ->latest('starts_at')->limit(20)->get();
         }
 

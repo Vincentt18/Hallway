@@ -1,6 +1,6 @@
 <x-app-layout>
     <div class="mx-auto max-w-5xl">
-        <div class="flex items-center justify-between"><h1 class="text-2xl font-bold">Lost & Found</h1><button onclick="document.querySelector('[data-lost-form]').classList.toggle('hidden')" class="rounded-xl bg-primary-500 px-4 py-2 text-sm font-bold text-white">Post item</button></div>
+        <div class="flex items-center justify-between"><h1 class="text-2xl font-bold">Lost & Found</h1><button type="button" data-toggle-target="[data-lost-form]" class="rounded-xl bg-primary-500 px-4 py-2 text-sm font-bold text-white">Post item</button></div>
         <form data-lost-form method="POST" action="{{ route('lost-found.store') }}" enctype="multipart/form-data" class="mt-5 hidden rounded-2xl bg-white p-5 shadow-sm dark:bg-slate-900">@csrf
             <div class="grid gap-3 sm:grid-cols-2"><input name="title" aria-label="Item name" required maxlength="150" placeholder="Item title" class="rounded-xl border-slate-200 text-sm dark:border-slate-700 dark:bg-slate-800"><select name="status" aria-label="Lost, found or claimed" class="rounded-xl border-slate-200 text-sm dark:border-slate-700 dark:bg-slate-800"><option value="lost">Lost</option><option value="found">Found</option></select></div>
             <input name="location" aria-label="Where it was lost or found" placeholder="Location" class="mt-3 w-full rounded-xl border-slate-200 text-sm dark:border-slate-700 dark:bg-slate-800">

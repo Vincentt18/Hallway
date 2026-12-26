@@ -1,6 +1,8 @@
 import './bootstrap';
 
-import Alpine from 'alpinejs';
+import Alpine from '@alpinejs/csp';
+import { registerComponents } from './components';
+import './dom-actions';
 import './animations';
 import './feed';
 import './friends';
@@ -13,6 +15,7 @@ import './admin';
 import './reports';
 
 window.Alpine = Alpine;
+registerComponents(Alpine);
 
 const savedTheme = localStorage.getItem('schoolconnect-theme');
 if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
