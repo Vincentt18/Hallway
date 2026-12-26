@@ -35,7 +35,7 @@
     <form method="POST" action="{{ route('posts.comments.store',$post) }}" data-comment-form="{{ $post->id }}" class="mt-3 flex gap-2">
         @csrf
         <input type="hidden" name="parent_id" value="">
-        <input name="body" required maxlength="2000" placeholder="Write a comment..." class="min-w-0 flex-1 rounded-xl border-slate-200 text-sm dark:border-slate-700 dark:bg-slate-800">
+        <input name="body" aria-label="Write a comment" required maxlength="2000" placeholder="Write a comment..." class="min-w-0 flex-1 rounded-xl border-slate-200 text-sm dark:border-slate-700 dark:bg-slate-800">
         <button class="rounded-xl bg-slate-100 px-3 text-sm font-semibold dark:bg-slate-800">Send</button>
     </form>
 </article>

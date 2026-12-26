@@ -55,7 +55,15 @@ class FriendController extends Controller
             'addressee_id' => $user->id,
             'status' => 'pending',
         ]);
-        $user->notify(new FriendRequestNotification(request()->user()));
+        // At most one notification per sender per day, so request/cancel cycles can't flood the recipient.
+        $notifiedRecently = $user->notifications()
+            ->where('type', FriendRequestNotification::class)
+            ->where('data->sender_id', request()->user()->id)
+            ->where('created_at', '>=', now()->subDay())
+            ->exists();
+        if (! $notifiedRecently) {
+            $user->notify(new FriendRequestNotification(request()->user()));
+        }
 
         return response()->json(['ok' => true, 'status' => 'pending']);
     }

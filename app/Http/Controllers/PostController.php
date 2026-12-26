@@ -147,8 +147,17 @@ class PostController extends Controller
                 $liked = false;
             }
         }
+        // Notify only the first time someone likes a post, so like/unlike repeatedly can't flood the author.
         if ($liked && $post->user_id !== request()->user()->id) {
-            $post->author->notify(new PostActivityNotification(request()->user(), $post, 'like'));
+            $alreadyNotified = $post->author->notifications()
+                ->where('type', PostActivityNotification::class)
+                ->where('data->type', 'like')
+                ->where('data->post_id', $post->id)
+                ->where('data->actor_id', request()->user()->id)
+                ->exists();
+            if (! $alreadyNotified) {
+                $post->author->notify(new PostActivityNotification(request()->user(), $post, 'like'));
+            }
         }
 
         return response()->json(['ok' => true, 'liked' => $liked, 'count' => $post->likes()->count()]);

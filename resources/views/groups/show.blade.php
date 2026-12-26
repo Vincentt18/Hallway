@@ -11,22 +11,22 @@
                     <form method="POST" action="{{ route('posts.store') }}" enctype="multipart/form-data" class="mb-4 rounded-2xl bg-white p-4 shadow-sm dark:bg-slate-900">
                         @csrf
                         <input type="hidden" name="group_id" value="{{ $group->id }}">
-                        <textarea name="body" rows="3" maxlength="5000" required placeholder="Share an update with this group..." class="w-full resize-none rounded-xl border-slate-200 text-sm dark:border-slate-700 dark:bg-slate-800"></textarea>
+                        <textarea name="body" aria-label="Write a post in this group" rows="3" maxlength="5000" required placeholder="Share an update with this group..." class="w-full resize-none rounded-xl border-slate-200 text-sm dark:border-slate-700 dark:bg-slate-800"></textarea>
                         @if($group->is_private)
                             <input type="hidden" name="visibility" value="group">
                         @else
                             <label class="mt-3 flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300">
                                 <span>Audience</span>
-                                <select name="visibility" class="rounded-lg border-slate-200 text-xs dark:border-slate-700 dark:bg-slate-800">
+                                <select name="visibility" aria-label="Who can see this post" class="rounded-lg border-slate-200 text-xs dark:border-slate-700 dark:bg-slate-800">
                                     <option value="group">Group members</option>
                                     <option value="public">Everyone at school</option>
                                 </select>
                             </label>
                         @endif
                         <div class="mt-3 flex items-center justify-between border-t border-slate-100 pt-3 dark:border-slate-800">
-                            <label class="cursor-pointer rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 dark:text-slate-300">
+                            <label class="cursor-pointer rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 dark:text-slate-300 focus-within:ring-2 focus-within:ring-primary-500">
                                 Photo
-                                <input type="file" name="images[]" accept="image/jpeg,image/png,image/webp" multiple class="hidden">
+                                <input type="file" name="images[]" accept="image/jpeg,image/png,image/webp" multiple class="sr-only">
                             </label>
                             <button class="rounded-xl bg-primary-500 px-5 py-2 text-sm font-semibold text-white">Post to group</button>
                         </div>
@@ -60,7 +60,7 @@
                 </div>
                 <div class="rounded-2xl bg-white p-5 shadow-sm dark:bg-slate-900">
                     <h2 class="font-bold">Shared files</h2>
-                    <form method="POST" action="{{ route('groups.files.store',$group) }}" enctype="multipart/form-data" class="mt-3">@csrf<input type="file" name="file" required accept=".pdf,.docx,image/jpeg,image/png,image/webp" class="w-full text-xs"><button class="mt-2 rounded-lg bg-primary-500 px-3 py-2 text-xs font-bold text-white">Upload</button></form>
+                    <form method="POST" action="{{ route('groups.files.store',$group) }}" enctype="multipart/form-data" class="mt-3">@csrf<input type="file" name="file" aria-label="File to share with the group" required accept=".pdf,.docx,image/jpeg,image/png,image/webp" class="w-full text-xs"><button class="mt-2 rounded-lg bg-primary-500 px-3 py-2 text-xs font-bold text-white">Upload</button></form>
                     <div class="mt-3 space-y-2">@foreach($files as $file)<a href="{{ route('groups.files.download',$file) }}" class="block truncate text-sm text-primary-600">{{ $file->name }}</a>@endforeach</div>
                 </div>
             </aside>

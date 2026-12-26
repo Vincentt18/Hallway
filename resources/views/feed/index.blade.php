@@ -12,14 +12,14 @@
                 @csrf
                 <div class="flex gap-3">
                     <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary-100 text-sm font-bold text-primary-700">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span>
-                    <textarea name="body" rows="3" maxlength="5000" required placeholder="Share something with your school..." class="w-full resize-none rounded-xl border-slate-200 text-sm focus:border-primary-500 focus:ring-primary-500 dark:border-slate-700 dark:bg-slate-800"></textarea>
+                    <textarea name="body" aria-label="Write a post" rows="3" maxlength="5000" required placeholder="Share something with your school..." class="w-full resize-none rounded-xl border-slate-200 text-sm focus:border-primary-500 focus:ring-primary-500 dark:border-slate-700 dark:bg-slate-800"></textarea>
                 </div>
                 <div class="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3 dark:border-slate-800">
-                    <label class="cursor-pointer rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800">
+                    <label class="cursor-pointer rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800 focus-within:ring-2 focus-within:ring-primary-500">
                         Photos
-                        <input type="file" name="images[]" accept="image/jpeg,image/png,image/webp" multiple max="4" class="hidden">
+                        <input type="file" name="images[]" accept="image/jpeg,image/png,image/webp" multiple max="4" class="sr-only">
                     </label>
-                    <select name="visibility" class="rounded-lg border-slate-200 text-xs font-semibold dark:border-slate-700 dark:bg-slate-800">
+                    <select name="visibility" aria-label="Who can see this post" class="rounded-lg border-slate-200 text-xs font-semibold dark:border-slate-700 dark:bg-slate-800">
                         <option value="public">School</option>
                         <option value="friends">Friends</option>
                     </select>

@@ -84,12 +84,12 @@
 
                         <form method="POST" action="{{ route('admin.reports.update',$report) }}" class="grid gap-2">
                             @csrf @method('PATCH')
-                            <select name="status" class="rounded-lg border-slate-200 text-xs dark:border-slate-700 dark:bg-slate-800">
+                            <select name="status" aria-label="Report status" class="rounded-lg border-slate-200 text-xs dark:border-slate-700 dark:bg-slate-800">
                                 <option value="open" @selected($report->status==='open')>Open</option>
                                 <option value="dismissed" @selected($report->status==='dismissed')>Dismiss</option>
                                 <option value="resolved" @selected($report->status==='resolved')>Resolve</option>
                             </select>
-                            <select name="action" class="rounded-lg border-slate-200 text-xs dark:border-slate-700 dark:bg-slate-800">
+                            <select name="action" aria-label="Action to take" class="rounded-lg border-slate-200 text-xs dark:border-slate-700 dark:bg-slate-800">
                                 <option value="none">No action</option>
                                 @if($content && ! $deleted)
                                     <option value="delete_content">{{ $content instanceof \App\Models\User ? 'Delete account' : 'Delete content' }}</option>
