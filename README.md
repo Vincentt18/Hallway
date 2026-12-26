@@ -49,6 +49,12 @@ content. It is for local development only. The seeder refuses to run when
    `SESSION_ENCRYPT=true` for session data. Set `TRUSTED_PROXIES` to the exact
    proxy/load-balancer IPs or CIDRs, comma-separated; do not trust arbitrary
    clients.
+   New passwords must be at least 10 characters (12 for `app:create-admin`).
+   In production they are also checked against known data breaches using the
+   Have I Been Pwned range API: only the first five characters of the password's
+   SHA-1 hash leave the server. The server needs outbound HTTPS to
+   `api.pwnedpasswords.com`; if it can't connect, passwords are accepted. Set
+   `PASSWORD_BREACH_CHECK=false` to turn the check off.
 5. On the server, generate a unique key and migrate without demo data:
 
    ```bash

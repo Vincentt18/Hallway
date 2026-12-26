@@ -21,7 +21,8 @@
 
         <div>
             <x-input-label for="update_password_password" :value="__('New Password')" />
-            <x-text-input id="update_password_password" name="password" type="password" class="mt-1 block w-full" autocomplete="new-password" />
+            <x-text-input id="update_password_password" name="password" type="password" class="mt-1 block w-full" autocomplete="new-password" minlength="10" aria-describedby="update_password_password-hint" />
+            <p id="update_password_password-hint" class="mt-1 text-xs text-slate-500 dark:text-slate-400">At least 10 characters. A short phrase you can remember works well.</p>
             <x-input-error :messages="$errors->updatePassword->get('password')" class="mt-2" />
         </div>
 

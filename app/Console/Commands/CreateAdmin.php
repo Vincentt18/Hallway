@@ -21,6 +21,12 @@ class CreateAdmin extends Command
         $password = $this->secret('Password (minimum 12 characters)');
         $passwordConfirmation = $this->secret('Confirm password');
 
+        // Admins need longer passwords than the site-wide 10 characters; same leak check.
+        $passwordRule = Password::min(12)->max(72);
+        if (config('auth.password_breach_check')) {
+            $passwordRule->uncompromised();
+        }
+
         $validator = Validator::make([
             'name' => $name,
             'email' => $email,
@@ -29,7 +35,7 @@ class CreateAdmin extends Command
         ], [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'confirmed', Password::min(12)],
+            'password' => ['required', 'confirmed', $passwordRule],
         ]);
 
         if ($validator->fails()) {

@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -23,5 +24,14 @@ class AppServiceProvider extends ServiceProvider
         if (config('app.trusted_proxies') !== null) {
             TrustProxies::at(config('app.trusted_proxies'));
         }
+
+        // Used by registration, password reset and password change. Length is what makes
+        // a password strong; known-leaked passwords are refused when the breach check is on.
+        // The cap stops bcrypt from silently ignoring everything after 72 bytes.
+        Password::defaults(function () {
+            $rule = Password::min(10)->max(72);
+
+            return config('auth.password_breach_check') ? $rule->uncompromised() : $rule;
+        });
     }
 }

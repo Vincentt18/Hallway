@@ -5,6 +5,7 @@ use App\Http\Middleware\EnsureUserApproved;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Session\Middleware\AuthenticateSession;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -14,6 +15,9 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->append(\App\Http\Middleware\AddSecurityHeaders::class);
+        // Ends every other session (and "remember me" login) of a user whose password
+        // changes, so a password change or reset locks out anyone who had the old one.
+        $middleware->web(append: [AuthenticateSession::class]);
         $middleware->alias([
             'approved' => EnsureUserApproved::class,
             'role' => EnsureRole::class,

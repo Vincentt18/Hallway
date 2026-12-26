@@ -114,4 +114,18 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Leaked Password Check
+    |--------------------------------------------------------------------------
+    |
+    | Refuse new passwords that appear in known data breaches. Only the first
+    | five characters of the password's SHA-1 hash are sent to the Have I Been
+    | Pwned API, never the password. If the API can't be reached, the password
+    | is accepted. On by default in production.
+    |
+    */
+
+    'password_breach_check' => (bool) env('PASSWORD_BREACH_CHECK', env('APP_ENV') === 'production'),
+
 ];

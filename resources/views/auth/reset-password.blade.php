@@ -15,7 +15,8 @@
         <!-- Password -->
         <div class="mt-4">
             <x-input-label for="password" :value="__('Password')" />
-            <x-text-input id="password" class="block mt-1 w-full" type="password" name="password" required autocomplete="new-password" />
+            <x-text-input id="password" class="block mt-1 w-full" type="password" name="password" required autocomplete="new-password" minlength="10" aria-describedby="password-hint" />
+            <p id="password-hint" class="mt-1 text-xs text-slate-500 dark:text-slate-400">At least 10 characters. A short phrase you can remember works well.</p>
             <x-input-error :messages="$errors->get('password')" class="mt-2" />
         </div>
 
