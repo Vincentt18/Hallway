@@ -1,8 +1,8 @@
 <x-app-layout>
     <div class="mx-auto max-w-5xl">
-        <span class="text-xs font-bold text-primary-600">ADMINISTRATION</span>
+        <span class="text-xs font-bold text-primary-600 dark:text-primary-300">ADMINISTRATION</span>
         <h1 class="mt-1 text-2xl font-bold">Flagged wording</h1>
-        <p class="mt-1 text-sm text-slate-500">Posts and comments that used a word set to “warn”. They stay visible until you remove them.</p>
+        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Posts and comments that used a word set to “warn”. They stay visible until you remove them.</p>
 
         @if(session('status'))
             <div class="mt-4 rounded-xl bg-teal-50 px-4 py-3 text-sm text-teal-700">{{ session('status') }}</div>
@@ -31,18 +31,18 @@
                             <div class="flex flex-wrap items-center gap-2 text-xs">
                                 <span class="rounded-full bg-slate-100 px-2 py-0.5 font-bold dark:bg-slate-800">{{ $type }}</span>
                                 <span class="rounded-full bg-amber-100 px-2 py-0.5 font-bold text-amber-800">“{{ $flag->word }}”</span>
-                                <span class="text-slate-400">{{ $flag->created_at->diffForHumans() }}</span>
+                                <span class="text-slate-500 dark:text-slate-400">{{ $flag->created_at->diffForHumans() }}</span>
                             </div>
                             <p class="mt-2 text-sm font-semibold">
-                                <x-user-link :user="$flag->author" class="hover:text-primary-600" />
+                                <x-user-link :user="$flag->author" class="hover:text-primary-600 dark:hover:text-primary-300" />
                             </p>
                             @if($content)
                                 <p class="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-slate-700 dark:text-slate-200">{!! $highlighted !!}</p>
                             @else
-                                <p class="mt-2 text-sm italic text-slate-400">This content has already been deleted.</p>
+                                <p class="mt-2 text-sm italic text-slate-500 dark:text-slate-400">This content has already been deleted.</p>
                             @endif
                             @if($flag->status !== 'open')
-                                <p class="mt-3 text-xs text-slate-400">{{ ucfirst($flag->status) }} by {{ $flag->reviewer?->name ?? 'a former admin' }} {{ $flag->reviewed_at?->diffForHumans() }}</p>
+                                <p class="mt-3 text-xs text-slate-500 dark:text-slate-400">{{ ucfirst($flag->status) }} by {{ $flag->reviewer?->name ?? 'a former admin' }} {{ $flag->reviewed_at?->diffForHumans() }}</p>
                             @endif
                         </div>
 
@@ -61,7 +61,7 @@
                     </div>
                 </article>
             @empty
-                <div class="rounded-2xl bg-white p-8 text-center text-sm text-slate-500 dark:bg-slate-900">Nothing here.</div>
+                <div class="rounded-2xl bg-white p-8 text-center text-sm text-slate-500 dark:bg-slate-900 dark:text-slate-400">Nothing here.</div>
             @endforelse
         </div>
 

@@ -12,7 +12,7 @@
         </div>
         <div class="mt-4 grid gap-4 sm:grid-cols-2">
             <div><label for="type" class="text-sm font-semibold">Type</label><select id="type" name="type" class="mt-1 w-full rounded-xl border-slate-200 text-sm dark:border-slate-700 dark:bg-slate-800"><option value="club">Club</option><option value="class">Class</option><option value="general">General</option></select></div>
-            <label class="mt-6 flex items-center gap-2 text-sm font-semibold"><input type="checkbox" name="is_private" value="1" class="rounded text-primary-500"> Private group</label>
+            <label class="mt-6 flex items-center gap-2 text-sm font-semibold"><input type="checkbox" name="is_private" value="1" class="rounded text-primary-500 dark:text-primary-300"> Private group</label>
         </div>
         <button class="mt-6 rounded-xl bg-primary-500 px-5 py-3 text-sm font-bold text-white">Create group</button>
     </form>

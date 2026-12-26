@@ -1,6 +1,6 @@
 <x-app-layout>
     <div class="mx-auto max-w-5xl">
-        <span class="text-xs font-bold text-primary-600">ADMINISTRATION</span>
+        <span class="text-xs font-bold text-primary-600 dark:text-primary-300">ADMINISTRATION</span>
         <h1 class="mt-1 text-2xl font-bold">Reports</h1>
 
         @if(session('status'))
@@ -22,24 +22,24 @@
                     <div class="flex flex-wrap items-start justify-between gap-4">
                         <div class="min-w-0 flex-1">
                             <div class="flex flex-wrap items-center gap-2 text-xs">
-                                <span class="font-bold {{ $report->status === 'open' ? 'text-rose-600' : 'text-slate-400' }}">{{ ucfirst($report->status) }}</span>
+                                <span class="font-bold {{ $report->status === 'open' ? 'text-rose-600 dark:text-rose-400' : 'text-slate-500 dark:text-slate-400' }}">{{ ucfirst($report->status) }}</span>
                                 <span class="rounded-full bg-slate-100 px-2 py-0.5 font-bold dark:bg-slate-800">{{ $type }}</span>
-                                <span class="text-slate-400">{{ $report->created_at->diffForHumans() }}</span>
+                                <span class="text-slate-500 dark:text-slate-400">{{ $report->created_at->diffForHumans() }}</span>
                             </div>
                             <h2 class="mt-1 font-bold">{{ $report->reason }}</h2>
-                            <p class="mt-1 text-sm text-slate-500">{{ $report->details ?: 'No details provided.' }}</p>
-                            <p class="mt-1 text-xs text-slate-400">Reported by {{ $report->reporter?->name ?? 'a deleted user' }}</p>
+                            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{ $report->details ?: 'No details provided.' }}</p>
+                            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Reported by {{ $report->reporter?->name ?? 'a deleted user' }}</p>
 
                             {{-- What was reported --}}
                             <div class="mt-3 rounded-xl border border-slate-100 bg-slate-50 p-3 text-sm dark:border-slate-800 dark:bg-slate-800/50" data-reported-content>
                                 @if(! $content)
-                                    <p class="italic text-slate-400">This content has been permanently deleted.</p>
+                                    <p class="italic text-slate-500 dark:text-slate-400">This content has been permanently deleted.</p>
                                 @else
-                                    <p class="text-xs text-slate-500">
+                                    <p class="text-xs text-slate-500 dark:text-slate-400">
                                         @if($content instanceof \App\Models\User)
                                             User account
                                         @elseif($owner)
-                                            <a href="{{ route('profile.show', $owner) }}" class="font-semibold text-slate-700 hover:text-primary-600 dark:text-slate-200">{{ $owner->name }}</a>
+                                            <a href="{{ route('profile.show', $owner) }}" class="font-semibold text-slate-700 hover:text-primary-600 dark:text-slate-200 dark:hover:text-primary-300">{{ $owner->name }}</a>
                                         @else
                                             Deleted user
                                         @endif
@@ -60,9 +60,9 @@
                                             @if($content->trashed())
                                                 <span class="font-semibold">{{ $content->name }}</span>
                                             @else
-                                                <a href="{{ route('profile.show', $content) }}" class="font-semibold hover:text-primary-600">{{ $content->name }}</a>
+                                                <a href="{{ route('profile.show', $content) }}" class="font-semibold hover:text-primary-600 dark:hover:text-primary-300">{{ $content->name }}</a>
                                             @endif
-                                            <span class="text-xs text-slate-400">· {{ ucfirst($content->role) }} · {{ ucfirst($content->status) }}</span>
+                                            <span class="text-xs text-slate-500 dark:text-slate-400">· {{ ucfirst($content->role) }} · {{ ucfirst($content->status) }}</span>
                                         </p>
                                         @if($content->bio)<p class="mt-1 whitespace-pre-wrap break-words text-slate-600 dark:text-slate-300">{{ $content->bio }}</p>@endif
                                     @else
@@ -70,19 +70,19 @@
                                             <p class="mt-1 whitespace-pre-wrap break-words text-slate-700 dark:text-slate-200">{{ $content->body }}</p>
                                         @endif
                                         @if($content instanceof \App\Models\Post && $content->link)
-                                            <p class="mt-1 break-all text-xs text-slate-500">Link: {{ $content->link }}</p>
+                                            <p class="mt-1 break-all text-xs text-slate-500 dark:text-slate-400">Link: {{ $content->link }}</p>
                                         @endif
                                         @if($content instanceof \App\Models\Post && $content->images->isNotEmpty())
-                                            <p class="mt-1 text-xs text-slate-400">{{ $content->images->count() }} {{ Str::plural('image', $content->images->count()) }} attached</p>
+                                            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">{{ $content->images->count() }} {{ Str::plural('image', $content->images->count()) }} attached</p>
                                         @elseif($content instanceof \App\Models\Message && $content->image)
-                                            <p class="mt-1 text-xs text-slate-400">Image attached</p>
+                                            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Image attached</p>
                                         @endif
                                     @endif
                                 @endif
                             </div>
 
                             @if($report->status !== 'open' && $report->reviewer)
-                                <p class="mt-2 text-xs text-slate-400">Reviewed by {{ $report->reviewer->name }}</p>
+                                <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">Reviewed by {{ $report->reviewer->name }}</p>
                             @endif
                         </div>
 
@@ -109,7 +109,7 @@
                     </div>
                 </article>
             @empty
-                <div class="rounded-2xl bg-white p-8 text-center text-sm text-slate-500 dark:bg-slate-900">No reports.</div>
+                <div class="rounded-2xl bg-white p-8 text-center text-sm text-slate-500 dark:bg-slate-900 dark:text-slate-400">No reports.</div>
             @endforelse
         </div>
 

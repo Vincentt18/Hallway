@@ -90,7 +90,7 @@ class DatabaseSeeder extends Seeder
 
         $post = Post::create([
             'user_id' => $teachers->first()->id,
-            'body' => 'Welcome to SchoolConnect! Please review the school rules and make this community kind and safe.',
+            'body' => 'Welcome to Hallway! Please review the school rules and make this community kind and safe.',
             'visibility' => 'public',
             'is_announcement' => true,
             'is_pinned' => true,

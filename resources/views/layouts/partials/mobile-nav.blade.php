@@ -46,13 +46,13 @@
             <div class="mx-auto mb-3 h-1.5 w-10 rounded-full bg-slate-200 dark:bg-slate-700" aria-hidden="true"></div>
             <div class="mb-2 flex items-center justify-between">
                 <h2 id="mobile-menu-title" class="text-lg font-bold">Menu</h2>
-                <button type="button" x-on:click="close" class="grid h-10 w-10 place-items-center rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Close menu">
+                <button type="button" x-on:click="close" class="grid h-10 w-10 place-items-center rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 dark:text-slate-400" aria-label="Close menu">
                     <x-icon name="close" />
                 </button>
             </div>
 
             <a href="{{ route('profile.show', auth()->user()) }}" class="mb-4 flex items-center gap-3 rounded-2xl bg-slate-50 p-3 dark:bg-slate-800">
-                <span class="grid h-11 w-11 place-items-center rounded-full bg-primary-500 font-bold text-white">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span>
+                <x-avatar :user="auth()->user()" size="lg" />
                 <span class="min-w-0">
                     <span class="block truncate font-semibold">{{ auth()->user()->name }}</span>
                     <span class="block text-xs text-slate-500 dark:text-slate-400">View your profile</span>

@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>SchoolConnect</title>
+    <title>{{ config('app.name') }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -12,9 +12,8 @@
 <body class="font-sans text-slate-900 antialiased">
     <header class="relative overflow-hidden bg-white">
         <nav class="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
-            <a href="/" class="flex items-center gap-3 font-bold text-xl">
-                <span class="grid h-10 w-10 place-items-center rounded-xl bg-primary-500 text-white">S</span>
-                SchoolConnect
+            <a href="/" class="text-xl">
+                <x-brand size="lg" />
             </a>
             <div class="flex items-center gap-3">
                 <a href="{{ route('login') }}" class="rounded-xl px-4 py-2 text-sm font-semibold text-slate-600 hover:text-primary-600">Log in</a>
@@ -61,7 +60,7 @@
         </div>
     </section>
     <footer class="border-t border-slate-100 bg-white px-6 py-8 text-center text-sm text-slate-500">
-        © {{ date('Y') }} SchoolConnect. Built for safe school communities.
+        © {{ date('Y') }} {{ config('app.name') }}. Built for safe school communities.
     </footer>
 </body>
 </html>

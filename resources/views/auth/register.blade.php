@@ -44,15 +44,15 @@
             <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
         </div>
         <label class="mt-5 flex items-start gap-3 text-sm text-slate-600 dark:text-slate-300">
-            <input type="checkbox" name="terms" value="1" required class="mt-0.5 rounded border-slate-300 text-primary-500 focus:ring-primary-500">
-            <span>I accept the <a href="{{ route('terms') }}" class="font-semibold text-primary-600 hover:underline">Terms and School Rules</a>.</span>
+            <input type="checkbox" name="terms" value="1" required class="mt-0.5 rounded border-slate-300 text-primary-500 focus:ring-primary-500 dark:text-primary-300">
+            <span>I accept the <a href="{{ route('terms') }}" class="font-semibold text-primary-600 hover:underline dark:text-primary-300">Terms and School Rules</a>.</span>
         </label>
         <x-input-error :messages="$errors->get('terms')" class="mt-2" />
         <button type="submit" class="mt-6 w-full rounded-xl bg-primary-500 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-100 transition hover:bg-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2">
             Create account
         </button>
-        <p class="mt-5 text-center text-sm text-slate-500">
-            Already registered? <a href="{{ route('login') }}" class="font-semibold text-primary-600 hover:underline">Sign in</a>
+        <p class="mt-5 text-center text-sm text-slate-500 dark:text-slate-400">
+            Already registered? <a href="{{ route('login') }}" class="font-semibold text-primary-600 hover:underline dark:text-primary-300">Sign in</a>
         </p>
         </div>
     </form>

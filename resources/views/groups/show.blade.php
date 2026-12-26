@@ -1,7 +1,7 @@
 <x-app-layout>
     <div class="mx-auto max-w-5xl">
         <header class="rounded-2xl bg-gradient-to-r from-indigo-100 to-teal-100 p-6 dark:from-indigo-950 dark:to-teal-950">
-            <span class="text-xs font-bold text-primary-600">{{ ucfirst($group->type) }} · {{ $group->is_private ? 'Private' : 'Public' }}</span>
+            <span class="text-xs font-bold text-primary-600 dark:text-primary-300">{{ ucfirst($group->type) }} · {{ $group->is_private ? 'Private' : 'Public' }}</span>
             <h1 class="mt-2 text-2xl font-bold">{{ $group->name }}</h1>
             <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">{{ $group->description }}</p>
         </header>
@@ -34,13 +34,13 @@
                     </form>
                 @endif
                 <div class="space-y-4">
-                    @forelse($posts as $post)<x-post-card :post="$post" />@empty<div class="rounded-2xl bg-white p-8 text-center text-sm text-slate-500 dark:bg-slate-900">No posts yet.</div>@endforelse
+                    @forelse($posts as $post)<x-post-card :post="$post" />@empty<div class="rounded-2xl bg-white p-8 text-center text-sm text-slate-500 dark:bg-slate-900 dark:text-slate-400">No posts yet.</div>@endforelse
                 </div>
             </section>
             <aside class="space-y-4">
                 <div class="rounded-2xl bg-white p-5 shadow-sm dark:bg-slate-900">
                     <h2 class="font-bold">Members</h2>
-                    <div class="mt-3 space-y-2">@foreach($members as $member)<div class="text-sm">{{ $member->name }}</div>@endforeach</div>
+                    <div class="mt-3 space-y-2">@foreach($members as $member)<a href="{{ route('profile.show', $member) }}" class="flex items-center gap-2 text-sm hover:text-primary-600 dark:hover:text-primary-300"><x-avatar :user="$member" size="xs" /><span class="truncate">{{ $member->name }}</span></a>@endforeach</div>
                     @if(($membership->role ?? null) === 'owner' || ($membership->role ?? null) === 'moderator')
                         @if($pendingMembers->isNotEmpty())
                             <h3 class="mt-5 font-bold text-sm">Join requests</h3>
@@ -49,7 +49,7 @@
                                     <div class="flex items-center justify-between text-sm">
                                         <span>{{ $pending->name }}</span>
                                         <div class="flex gap-2">
-                                            <form method="POST" action="{{ route('groups.members.approve',[$group,$pending]) }}">@csrf @method('PATCH')<button class="text-xs font-bold text-primary-600">Approve</button></form>
+                                            <form method="POST" action="{{ route('groups.members.approve',[$group,$pending]) }}">@csrf @method('PATCH')<button class="text-xs font-bold text-primary-600 dark:text-primary-300">Approve</button></form>
                                             <form method="POST" action="{{ route('groups.members.reject',[$group,$pending]) }}">@csrf @method('DELETE')<button class="text-xs text-rose-500">Decline</button></form>
                                         </div>
                                     </div>
@@ -61,7 +61,7 @@
                 <div class="rounded-2xl bg-white p-5 shadow-sm dark:bg-slate-900">
                     <h2 class="font-bold">Shared files</h2>
                     <form method="POST" action="{{ route('groups.files.store',$group) }}" enctype="multipart/form-data" class="mt-3">@csrf<input type="file" name="file" aria-label="File to share with the group" required accept=".pdf,.docx,image/jpeg,image/png,image/webp" class="w-full text-xs"><button class="mt-2 rounded-lg bg-primary-500 px-3 py-2 text-xs font-bold text-white">Upload</button></form>
-                    <div class="mt-3 space-y-2">@foreach($files as $file)<a href="{{ route('groups.files.download',$file) }}" class="block truncate text-sm text-primary-600">{{ $file->name }}</a>@endforeach</div>
+                    <div class="mt-3 space-y-2">@foreach($files as $file)<a href="{{ route('groups.files.download',$file) }}" class="block truncate text-sm text-primary-600 dark:text-primary-300">{{ $file->name }}</a>@endforeach</div>
                 </div>
             </aside>
         </div>

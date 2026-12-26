@@ -13,6 +13,7 @@ use App\Models\SchoolRoster;
 use App\Models\Setting;
 use App\Models\User;
 use App\Notifications\ModerationWarningNotification;
+use App\Support\Branding;
 use App\Support\ImageSanitizer;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Http\RedirectResponse;
@@ -216,6 +217,8 @@ class AdminController extends Controller
         if ($request->hasFile('logo')) {
             Setting::updateOrCreate(['key' => 'logo'], ['value' => $images->store($request->file('logo'), 'settings', 'public', 'logo')]);
         }
+
+        Branding::forget();
 
         return back()->with('status', 'Site settings updated.');
     }

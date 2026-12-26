@@ -23,8 +23,8 @@ document.querySelectorAll('[data-like-post]').forEach((button) => {
         try {
             const postId = button.dataset.likePost;
             const data = await request(`/posts/${postId}/like`, { method: 'POST' });
-            button.classList.toggle('text-primary-600', data.liked);
-            button.classList.toggle('text-slate-500', !data.liked);
+            ['text-primary-600', 'dark:text-primary-300'].forEach((name) => button.classList.toggle(name, data.liked));
+            ['text-slate-500', 'dark:text-slate-400'].forEach((name) => button.classList.toggle(name, !data.liked));
             button.querySelector('[data-like-count]').textContent = data.count;
             heartPop(button);
         } catch (error) {
@@ -52,13 +52,11 @@ document.querySelectorAll('[data-comment-form]').forEach((form) => {
             });
             const comment = document.createElement('div');
             comment.className = 'rounded-xl bg-slate-50 px-3 py-2 text-sm dark:bg-slate-800';
-            const author = document.createElement('span');
-            author.className = 'font-semibold';
-            author.textContent = data.comment.author;
-            comment.append(author, document.createTextNode(` ${data.comment.body}`));
+            // Server-rendered (and escaped) by the same template as existing comments.
+            comment.innerHTML = data.html;
             if (data.warning) {
                 const note = document.createElement('p');
-                note.className = 'mt-1 text-xs text-amber-600';
+                note.className = 'mt-1 text-xs text-amber-700 dark:text-amber-400';
                 note.textContent = 'A moderator will review the wording.';
                 comment.append(note);
             }

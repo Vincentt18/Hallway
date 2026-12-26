@@ -40,6 +40,12 @@ class Conversation extends Model
             ?? ($this->isDirect() ? 'Deleted user' : ($this->title ?? 'Group chat'));
     }
 
+    /** The other person in a direct chat, or null for group chats and deleted accounts. */
+    public function otherParticipant(User $viewer): ?User
+    {
+        return $this->isDirect() ? $this->users->firstWhere('id', '!=', $viewer->id) : null;
+    }
+
     /** A direct chat with nobody left to talk to, because the other person was deleted. */
     public function isClosedFor(User $viewer): bool
     {

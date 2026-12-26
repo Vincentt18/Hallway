@@ -37,5 +37,5 @@
             <button type="submit" class="ms-3 rounded-xl bg-primary-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-600">Log in</button>
         </div>
     </form>
-    <p class="mt-6 text-center text-sm text-slate-500">New to SchoolConnect? <a href="{{ route('register') }}" class="font-semibold text-primary-600 hover:underline">Create an account</a></p>
+    <p class="mt-6 text-center text-sm text-slate-500 dark:text-slate-400">New to {{ config('app.name') }}? <a href="{{ route('register') }}" class="font-semibold text-primary-600 hover:underline dark:text-primary-300">Create an account</a></p>
 </x-guest-layout>

@@ -11,7 +11,7 @@
             @foreach($items as $item)
                 <article class="overflow-hidden rounded-2xl bg-white shadow-sm dark:bg-slate-900">
                     @if($item->photo)<img src="{{ Storage::url($item->photo) }}" alt="{{ $item->title }}" class="h-40 w-full object-cover">@else<div class="h-40 bg-slate-100 dark:bg-slate-800"></div>@endif
-                    <div class="p-4"><span class="rounded-full px-2 py-1 text-xs font-bold {{ $item->status==='lost'?'bg-rose-50 text-rose-600':'bg-teal-50 text-teal-700' }}">{{ ucfirst($item->status) }}</span><h2 class="mt-3 font-bold">{{ $item->title }}</h2><p class="mt-1 text-sm text-slate-500">{{ $item->description }}</p></div>
+                    <div class="p-4"><span class="rounded-full px-2 py-1 text-xs font-bold {{ $item->status==='lost'?'bg-rose-50 text-rose-600':'bg-teal-50 text-teal-700' }}">{{ ucfirst($item->status) }}</span><h2 class="mt-3 font-bold">{{ $item->title }}</h2><p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{ $item->description }}</p></div>
                 </article>
             @endforeach
         </div>

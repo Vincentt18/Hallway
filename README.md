@@ -1,6 +1,6 @@
-# SchoolConnect
+# Hallway
 
-Hallway (SchoolConnect) is a school-only social networking system built with Laravel 12, Blade, Tailwind CSS, Alpine.js, vanilla JavaScript, and GSAP.
+Hallway is a school-only social networking system built with Laravel 12, Blade, Tailwind CSS, Alpine.js, vanilla JavaScript, and GSAP.
 
 ## Requirements
 

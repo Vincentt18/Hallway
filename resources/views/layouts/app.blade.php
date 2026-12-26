@@ -6,7 +6,7 @@
         <meta name="csrf-token" content="{{ csrf_token() }}">
         <script nonce="{{ Vite::cspNonce() }}">window.SCHOOLCONNECT_USER_ID = {{ auth()->id() ?? 'null' }};</script>
 
-        <title>{{ config('app.name', 'SchoolConnect') }}</title>
+        <title>{{ config('app.name') }}</title>
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.googleapis.com">

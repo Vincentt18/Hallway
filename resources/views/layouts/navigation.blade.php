@@ -2,23 +2,22 @@
      bottom bar (phones), so they are not repeated here. --}}
 <header x-data="navigation" class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-950/95">
     <div class="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6 lg:px-8">
-        <a href="{{ route('dashboard') }}" class="flex items-center gap-2 font-bold text-slate-900 lg:w-56 dark:text-white">
-            <span class="grid h-9 w-9 place-items-center rounded-xl bg-primary-500 text-sm text-white">S</span>
-            <span class="hidden sm:inline">SchoolConnect</span>
+        <a href="{{ route('dashboard') }}" class="shrink-0 text-slate-900 lg:w-56 dark:text-white" aria-label="{{ config('app.name') }} home">
+            <x-brand />
         </a>
 
         <form action="{{ route('search') }}" method="GET" role="search" class="hidden flex-1 md:block">
             <label class="relative block max-w-md">
-                <span class="pointer-events-none absolute inset-y-0 left-3 grid place-items-center text-slate-400"><x-icon name="search" class="h-4 w-4" /></span>
+                <span class="pointer-events-none absolute inset-y-0 left-3 grid place-items-center text-slate-500 dark:text-slate-400"><x-icon name="search" class="h-4 w-4" /></span>
                 <input type="search" name="q" aria-label="Search" value="{{ request('q') }}" placeholder="Search people, groups, posts and events" class="h-10 w-full rounded-xl border-slate-200 bg-slate-50 pl-9 pr-3 text-sm dark:border-slate-700 dark:bg-slate-900">
             </label>
         </form>
 
         <div class="ml-auto flex items-center gap-1 sm:gap-2">
-            <a href="{{ route('search') }}" class="grid h-10 w-10 place-items-center rounded-xl text-slate-500 hover:bg-slate-100 md:hidden dark:hover:bg-slate-800" aria-label="Search">
+            <a href="{{ route('search') }}" class="grid h-10 w-10 place-items-center rounded-xl text-slate-500 hover:bg-slate-100 md:hidden dark:hover:bg-slate-800 dark:text-slate-400" aria-label="Search">
                 <x-icon name="search" />
             </a>
-            <button type="button" data-dark-toggle class="grid h-10 w-10 place-items-center rounded-xl text-slate-500 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:hover:bg-slate-800" aria-label="Toggle dark mode">
+            <button type="button" data-dark-toggle class="grid h-10 w-10 place-items-center rounded-xl text-slate-500 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:hover:bg-slate-800 dark:text-slate-400" aria-label="Toggle dark mode">
                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
             </button>
             <a href="{{ route('notifications.index') }}" data-notification-bell @if(request()->routeIs('notifications.*')) aria-current="page" @endif class="relative grid h-10 w-10 place-items-center rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 {{ request()->routeIs('notifications.*') ? 'text-primary-600 dark:text-white' : 'text-slate-500' }}" aria-label="Notifications">
@@ -28,7 +27,7 @@
                 @endif
             </a>
             <div class="relative">
-                <button type="button" @click="toggleProfile" class="grid h-10 w-10 place-items-center rounded-full bg-primary-500 text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 dark:focus:ring-offset-slate-950" aria-label="Open account menu" aria-haspopup="menu" x-bind:aria-expanded="profileOpen">{{ strtoupper(substr(Auth::user()->name, 0, 1)) }}</button>
+                <button type="button" @click="toggleProfile" class="rounded-full focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 dark:focus:ring-offset-slate-950" aria-label="Open account menu" aria-haspopup="menu" x-bind:aria-expanded="profileOpen"><x-avatar :user="Auth::user()" /></button>
                 <div x-show="profileOpen" @click.outside="closeProfile" x-cloak class="absolute right-0 mt-2 w-56 rounded-xl border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-900">
                     <div class="border-b border-slate-100 px-3 pb-2 pt-1 dark:border-slate-800">
                         <p class="truncate text-sm font-semibold">{{ Auth::user()->name }}</p>

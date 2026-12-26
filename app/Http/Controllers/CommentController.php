@@ -69,6 +69,11 @@ class CommentController extends Controller
             'ok' => true,
             'warning' => $warning,
             'comment' => ['id' => $comment->id, 'body' => $comment->body, 'author' => $comment->author->name],
+            // Rendered the same way as existing comments, avatar included.
+            'html' => view('posts.partials.comment-line', [
+                'comment' => $comment,
+                'replyTo' => $comment->parent_id ?? $comment->id,
+            ])->render(),
         ], 201);
     }
 

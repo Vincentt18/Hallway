@@ -2,10 +2,10 @@
 <article data-feed-item class="rounded-2xl bg-white p-4 shadow-sm dark:bg-slate-900">
     <header class="flex items-center justify-between">
         <div class="flex items-center gap-3">
-            <span class="grid h-10 w-10 place-items-center rounded-full bg-primary-100 text-sm font-bold text-primary-700">{{ strtoupper(substr($post->author->name, 0, 1)) }}</span>
+            <x-avatar :user="$post->author" />
             <div>
-                <x-user-link :user="$post->author" class="font-semibold text-sm hover:text-primary-600" />
-                <p class="text-xs text-slate-400">{{ $post->created_at->diffForHumans() }}</p>
+                <x-user-link :user="$post->author" class="font-semibold text-sm hover:text-primary-600 dark:hover:text-primary-300" />
+                <p class="text-xs text-slate-500 dark:text-slate-400">{{ $post->created_at->diffForHumans() }}</p>
             </div>
         </div>
         @if($pinned)<span class="rounded-full bg-primary-500 px-2 py-1 text-xs font-bold text-white">OFFICIAL</span>@endif
@@ -18,19 +18,19 @@
     @endif
     <div class="mt-4 flex items-center gap-5 border-t border-slate-100 pt-3 text-sm dark:border-slate-800">
         @php($liked=(bool) ($post->liked_by_me ?? false))
-        <button type="button" data-like-post="{{ $post->id }}" class="font-semibold {{ $liked ? 'text-primary-600' : 'text-slate-500' }}">♡ <span data-like-count>{{ $post->likes_count ?? 0 }}</span></button>
+        <button type="button" data-like-post="{{ $post->id }}" class="font-semibold {{ $liked ? 'text-primary-600 dark:text-primary-300' : 'text-slate-500 dark:text-slate-400' }}">♡ <span data-like-count>{{ $post->likes_count ?? 0 }}</span></button>
         @php($commentCount = $post->comments_count ?? $post->comments->count())
-        <span class="text-slate-500">{{ $commentCount }} {{ Str::plural('comment', $commentCount) }}</span>
-        @can('update',$post)<button type="button" data-edit-post="{{ $post->id }}" data-post-body="{{ e($post->body) }}" data-post-visibility="{{ $post->visibility }}" data-post-group="{{ $post->group_id }}" class="ml-auto text-xs text-primary-600">Edit</button>@endcan
+        <span class="text-slate-500 dark:text-slate-400">{{ $commentCount }} {{ Str::plural('comment', $commentCount) }}</span>
+        @can('update',$post)<button type="button" data-edit-post="{{ $post->id }}" data-post-body="{{ e($post->body) }}" data-post-visibility="{{ $post->visibility }}" data-post-group="{{ $post->group_id }}" class="ml-auto text-xs text-primary-600 dark:text-primary-300">Edit</button>@endcan
         @can('delete',$post)<button type="button" data-delete-post="{{ $post->id }}" class="text-xs text-rose-500">Delete</button>@endcan
-        <button type="button" data-report="post" data-report-id="{{ $post->id }}" class="text-xs text-slate-400">Report</button>
+        <button type="button" data-report="post" data-report-id="{{ $post->id }}" class="text-xs text-slate-500 dark:text-slate-400">Report</button>
     </div>
     <div class="mt-3 space-y-2" data-comments="{{ $post->id }}">
         @include('posts.partials.comments', ['comments' => $post->comments])
     </div>
     @if(($post->top_level_comments_count ?? 0) > $post->comments->count())
         <button type="button" data-load-comments="{{ route('posts.comments.index', $post) }}" data-comments-target="{{ $post->id }}"
-                class="mt-2 text-xs font-semibold text-primary-600 hover:underline">View all {{ $commentCount }} comments</button>
+                class="mt-2 text-xs font-semibold text-primary-600 hover:underline dark:text-primary-300">View all {{ $commentCount }} comments</button>
     @endif
     <form method="POST" action="{{ route('posts.comments.store',$post) }}" data-comment-form="{{ $post->id }}" class="mt-3 flex gap-2">
         @csrf

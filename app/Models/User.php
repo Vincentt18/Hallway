@@ -111,6 +111,26 @@ class User extends Authenticatable implements MustVerifyEmail
         return $placeholder;
     }
 
+    /**
+     * Up to two initials for avatars: the first and last word of the name, skipping titles
+     * such as "Mrs." and suffixes such as "Jr" or "PhD".
+     */
+    public function initials(): string
+    {
+        $words = collect(preg_split('/\s+/u', trim((string) $this->name), -1, PREG_SPLIT_NO_EMPTY))
+            ->reject(fn (string $word) => str_ends_with($word, '.')
+                || in_array(strtolower($word), ['jr', 'sr', 'ii', 'iii', 'iv', 'phd', 'md', 'dds', 'dvm'], true))
+            ->values();
+
+        if ($words->isEmpty()) {
+            return '?';
+        }
+        $first = mb_substr($words->first(), 0, 1);
+        $last = $words->count() > 1 ? mb_substr($words->last(), 0, 1) : '';
+
+        return mb_strtoupper($first.$last);
+    }
+
     /** True for the "Deleted user" stand-in: never link to it, notify it or act on it. */
     public function isDeletedPlaceholder(): bool
     {

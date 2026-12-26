@@ -13,13 +13,13 @@
                 @endforeach
             </div>
             @if($conversation->isClosedFor(auth()->user()))
-                <p class="border-t border-slate-100 p-4 text-center text-sm text-slate-500 dark:border-slate-800">This account has been deleted. You can't reply to this conversation.</p>
+                <p class="border-t border-slate-100 p-4 text-center text-sm text-slate-500 dark:border-slate-800 dark:text-slate-400">This account has been deleted. You can't reply to this conversation.</p>
             @else
             <form method="POST" action="{{ route('messages.store',$conversation) }}" enctype="multipart/form-data" data-chat-form class="flex gap-2 border-t border-slate-100 p-3 dark:border-slate-800">
                 @csrf
                 <input type="text" name="body" placeholder="Write a message..." class="min-w-0 flex-1 rounded-xl border-slate-200 text-sm dark:border-slate-700 dark:bg-slate-800">
                 <input type="file" name="image" accept="image/jpeg,image/png,image/webp" class="peer sr-only" id="chat-image" aria-label="Attach image">
-                <label for="chat-image" class="grid w-10 place-items-center rounded-xl text-slate-500 hover:bg-slate-100 peer-focus-visible:ring-2 peer-focus-visible:ring-primary-500" aria-hidden="true">+</label>
+                <label for="chat-image" class="grid w-10 place-items-center rounded-xl text-slate-500 hover:bg-slate-100 peer-focus-visible:ring-2 peer-focus-visible:ring-primary-500 dark:text-slate-400" aria-hidden="true">+</label>
                 <button class="rounded-xl bg-primary-500 px-4 text-sm font-bold text-white">Send</button>
             </form>
             @endif

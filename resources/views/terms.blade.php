@@ -1,5 +1,5 @@
 <x-guest-layout>
-    <h1 class="text-2xl font-bold">SchoolConnect Terms and Rules</h1>
+    <h1 class="text-2xl font-bold">{{ config('app.name') }} Terms and Rules</h1>
     <ul class="mt-5 space-y-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
         <li>Use respectful, age-appropriate language and protect everyone's privacy.</li>
         <li>Do not share personal information, harassment, threats, or harmful content.</li>

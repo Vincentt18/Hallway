@@ -17,11 +17,19 @@ export default {
                 sans: ['Inter', 'Poppins', ...defaultTheme.fontFamily.sans],
             },
             colors: {
+                // Full scale: light tints for chips and backgrounds, 300 for text on dark
+                // backgrounds (readable on slate-900), 500-700 for buttons and light-mode text.
                 primary: {
                     50: '#EEF2FF',
+                    100: '#E0E7FF',
+                    200: '#C7D2FE',
+                    300: '#A5B4FC',
+                    400: '#818CF8',
                     500: '#4F46E5',
                     600: '#4338CA',
                     700: '#3730A3',
+                    800: '#312E81',
+                    900: '#1E1B4B',
                 },
                 accent: '#14B8A6',
                 canvas: '#F5F7FB',
