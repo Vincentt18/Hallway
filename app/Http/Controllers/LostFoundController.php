@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\LostFound\StoreLostFoundRequest;
 use App\Models\LostFoundItem;
+use App\Support\ImageSanitizer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -19,13 +20,13 @@ class LostFoundController extends Controller
         return view('lost-found.index', compact('items'));
     }
 
-    public function store(StoreLostFoundRequest $request): RedirectResponse
+    public function store(StoreLostFoundRequest $request, ImageSanitizer $images): RedirectResponse
     {
         LostFoundItem::create([
             ...$request->safe()->except('photo'),
             'user_id' => $request->user()->id,
             'photo' => $request->hasFile('photo')
-                ? $request->file('photo')->store('lost-found', 'public')
+                ? $images->store($request->file('photo'), 'lost-found', 'public', 'photo')
                 : null,
         ]);
 

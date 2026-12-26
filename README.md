@@ -4,7 +4,7 @@ Hallway (SchoolConnect) is a school-only social networking system built with Lar
 
 ## Requirements
 
-- PHP 8.2+
+- PHP 8.2+ with the GD extension (JPEG, PNG and WebP support) and the EXIF extension
 - Composer
 - MySQL 8+ or SQLite for local development
 - Node.js 20+
@@ -85,6 +85,15 @@ content. It is for local development only. The seeder refuses to run when
      ```
 
      Run `php artisan queue:restart` after every deploy so workers load the new code.
+   - **Scheduler.** Old notifications, activity logs, expired password reset
+     links and failed jobs are cleaned up daily (see `routes/console.php`). This
+     only runs if cron calls the scheduler every minute:
+
+     ```cron
+     * * * * * cd /var/www/hallway && php artisan schedule:run >> /dev/null 2>&1
+     ```
+
+     Preview what the clean-up would delete with `php artisan app:prune --dry-run`.
    - **Backups.** Back up the MySQL database and `storage/app` (private group files,
      chat images and private post images live there) at least daily, keep copies
      off the server, and test a restore once before launch.
@@ -104,6 +113,14 @@ move legacy private post images, chat images, and group files with:
 ```bash
 php artisan media:secure-private --dry-run
 php artisan media:secure-private
+```
+
+Uploaded photos are re-saved without metadata (such as the GPS location where a
+phone photo was taken). To clean photos that were uploaded before this was added:
+
+```bash
+php artisan media:strip-metadata --dry-run
+php artisan media:strip-metadata
 ```
 
 For a production asset build:

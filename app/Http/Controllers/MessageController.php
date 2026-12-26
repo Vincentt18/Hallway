@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Message\SendMessageRequest;
 use App\Models\Conversation;
 use App\Models\Message;
+use App\Support\ImageSanitizer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -37,7 +38,7 @@ class MessageController extends Controller
         ]);
     }
 
-    public function store(SendMessageRequest $request, Conversation $conversation): JsonResponse
+    public function store(SendMessageRequest $request, Conversation $conversation, ImageSanitizer $images): JsonResponse
     {
         $this->ensureMember($request, $conversation);
         abort_if($conversation->isClosedFor($request->user()), 422, 'This account has been deleted.');
@@ -46,7 +47,7 @@ class MessageController extends Controller
             'sender_id' => $request->user()->id,
             'body' => trim((string) $request->validated('body')),
             'image' => $request->hasFile('image')
-                ? $request->file('image')->store('messages', 'local')
+                ? $images->store($request->file('image'), 'messages', 'local', 'image')
                 : null,
         ]);
 

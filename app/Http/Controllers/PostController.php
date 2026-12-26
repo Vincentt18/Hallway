@@ -9,6 +9,7 @@ use App\Models\Post;
 use App\Models\PostImage;
 use App\Models\SchoolGroup;
 use App\Notifications\PostActivityNotification;
+use App\Support\ImageSanitizer;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -42,7 +43,7 @@ class PostController extends Controller
                 : 'Post updated.');
     }
 
-    public function store(StorePostRequest $request): JsonResponse|RedirectResponse
+    public function store(StorePostRequest $request, ImageSanitizer $images): JsonResponse|RedirectResponse
     {
         $body = trim((string) $request->validated('body'));
         $groupId = $request->validated('group_id');
@@ -67,6 +68,20 @@ class PostController extends Controller
         }
         $warning = $word && $word->severity === 'warn';
 
+        // Clean and store the photos before the post exists, so a photo that can't be read
+        // leaves no half-made post behind.
+        $private = $visibility !== 'public' || $groupId !== null;
+        $disk = $private ? 'local' : 'public';
+        $paths = [];
+        try {
+            foreach ((array) $request->file('images', []) as $index => $image) {
+                $paths[] = $images->store($image, $private ? 'posts-private' : 'posts', $disk, "images.{$index}");
+            }
+        } catch (ValidationException $exception) {
+            Storage::disk($disk)->delete($paths);
+            throw $exception;
+        }
+
         $post = Post::create([
             'user_id' => $request->user()->id,
             'group_id' => $request->validated('group_id'),
@@ -78,14 +93,8 @@ class PostController extends Controller
             'is_pinned' => $request->boolean('is_announcement') &&
                 $request->user()->role !== 'student',
         ]);
-        foreach ((array) $request->file('images', []) as $index => $image) {
-            $private = $visibility !== 'public' || $groupId !== null;
-            $post->images()->create([
-                'path' => $private
-                    ? $image->store('posts-private', 'local')
-                    : $image->store('posts', 'public'),
-                'sort_order' => $index,
-            ]);
+        foreach ($paths as $index => $path) {
+            $post->images()->create(['path' => $path, 'sort_order' => $index]);
         }
         if ($warning) {
             ContentFlag::raise($post, $request->user(), $word->word);

@@ -7,6 +7,7 @@ use App\Models\GroupFile;
 use App\Models\GroupMember;
 use App\Models\SchoolGroup;
 use App\Models\User;
+use App\Support\ImageSanitizer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -136,7 +137,7 @@ class SchoolGroupController extends Controller
         return back()->with('status', 'Join request declined.');
     }
 
-    public function upload(Request $request, SchoolGroup $group): RedirectResponse
+    public function upload(Request $request, SchoolGroup $group, ImageSanitizer $images): RedirectResponse
     {
         $membership = $group->members()->wherePivot('user_id', $request->user()->id)->wherePivot('status', 'approved')->first();
         abort_unless($membership, 403);
@@ -144,12 +145,16 @@ class SchoolGroupController extends Controller
             'file' => ['required', 'file', 'mimes:pdf,docx,jpg,jpeg,png,webp', 'max:10240'],
         ]);
         $file = $validated['file'];
+        // Photos shared as files keep their full size but lose their location data.
+        $path = in_array($file->getMimeType(), ['image/jpeg', 'image/png', 'image/webp'], true)
+            ? $images->store($file, 'group-files', 'local', 'file', maxDimension: null)
+            : $file->store('group-files', 'local');
         $group->files()->create([
             'uploaded_by' => $request->user()->id,
             'name' => $file->getClientOriginalName(),
-            'path' => $file->store('group-files', 'local'),
+            'path' => $path,
             'mime_type' => $file->getClientMimeType(),
-            'size' => $file->getSize(),
+            'size' => Storage::disk('local')->size($path),
         ]);
 
         return back()->with('status', 'File uploaded.');

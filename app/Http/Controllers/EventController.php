@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Event\StoreEventRequest;
 use App\Models\Event;
 use App\Models\EventRsvp;
+use App\Support\ImageSanitizer;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -34,14 +35,14 @@ class EventController extends Controller
         return view('events.create');
     }
 
-    public function store(StoreEventRequest $request): RedirectResponse
+    public function store(StoreEventRequest $request, ImageSanitizer $images): RedirectResponse
     {
         abort_unless(in_array($request->user()->role, ['admin', 'teacher'], true), 403);
         $event = Event::create([
             ...$request->safe()->except('cover'),
             'creator_id' => $request->user()->id,
             'cover' => $request->hasFile('cover')
-                ? $request->file('cover')->store('events', 'public')
+                ? $images->store($request->file('cover'), 'events', 'public', 'cover')
                 : null,
         ]);
 

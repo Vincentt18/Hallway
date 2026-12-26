@@ -13,6 +13,7 @@ use App\Models\SchoolRoster;
 use App\Models\Setting;
 use App\Models\User;
 use App\Notifications\ModerationWarningNotification;
+use App\Support\ImageSanitizer;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -202,7 +203,7 @@ class AdminController extends Controller
         return view('admin.settings', compact('settings'));
     }
 
-    public function updateSettings(Request $request): RedirectResponse
+    public function updateSettings(Request $request, ImageSanitizer $images): RedirectResponse
     {
         $validated = $request->validate([
             'school_name' => ['required', 'string', 'max:150'],
@@ -213,7 +214,7 @@ class AdminController extends Controller
             Setting::updateOrCreate(['key' => $key], ['value' => $validated[$key]]);
         }
         if ($request->hasFile('logo')) {
-            Setting::updateOrCreate(['key' => 'logo'], ['value' => $request->file('logo')->store('settings', 'public')]);
+            Setting::updateOrCreate(['key' => 'logo'], ['value' => $images->store($request->file('logo'), 'settings', 'public', 'logo')]);
         }
 
         return back()->with('status', 'Site settings updated.');

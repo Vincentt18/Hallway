@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\ProfileUpdateRequest;
 use App\Models\GroupFile;
 use App\Models\Message;
+use App\Support\ImageSanitizer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -27,20 +28,22 @@ class ProfileController extends Controller
     /**
      * Update the user's profile information.
      */
-    public function update(ProfileUpdateRequest $request): RedirectResponse
+    public function update(ProfileUpdateRequest $request, ImageSanitizer $images): RedirectResponse
     {
         $request->user()->fill($request->validated());
         if ($request->hasFile('avatar')) {
-            if ($request->user()->avatar) {
-                Storage::disk('public')->delete($request->user()->avatar);
+            $old = $request->user()->avatar;
+            $request->user()->avatar = $images->store($request->file('avatar'), 'avatars', 'public', 'avatar');
+            if ($old) {
+                Storage::disk('public')->delete($old);
             }
-            $request->user()->avatar = $request->file('avatar')->store('avatars', 'public');
         }
         if ($request->hasFile('cover')) {
-            if ($request->user()->cover) {
-                Storage::disk('public')->delete($request->user()->cover);
+            $old = $request->user()->cover;
+            $request->user()->cover = $images->store($request->file('cover'), 'covers', 'public', 'cover');
+            if ($old) {
+                Storage::disk('public')->delete($old);
             }
-            $request->user()->cover = $request->file('cover')->store('covers', 'public');
         }
 
         if ($request->user()->isDirty('email')) {
