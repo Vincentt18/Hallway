@@ -20,8 +20,33 @@ class Report extends Model
         return $this->belongsTo(User::class, 'reporter_id');
     }
 
+    public function reviewer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'reviewed_by');
+    }
+
+    /**
+     * Includes soft-deleted posts, comments and users, so moderators can still see
+     * what was reported and act on its author after the content is gone.
+     */
     public function reportable(): MorphTo
     {
-        return $this->morphTo();
+        return $this->morphTo()->withTrashed();
+    }
+
+    /**
+     * The person responsible for the reported content: the user themselves, a message's
+     * sender, or a post's or comment's author.
+     */
+    public function contentOwner(): ?User
+    {
+        $content = $this->reportable;
+
+        return match (true) {
+            $content === null => null,
+            $content instanceof User => $content,
+            $content instanceof Message => $content->sender,
+            default => $content->author ?? null,
+        };
     }
 }

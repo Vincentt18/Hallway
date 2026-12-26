@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
+use App\Models\Comment;
 use App\Models\ContentFlag;
+use App\Models\Message;
 use App\Models\Post;
 use App\Models\Report;
 use App\Models\SchoolGroup;
@@ -11,6 +13,7 @@ use App\Models\SchoolRoster;
 use App\Models\Setting;
 use App\Models\User;
 use App\Notifications\ModerationWarningNotification;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -114,7 +117,15 @@ class AdminController extends Controller
 
     public function reports(): View
     {
-        $reports = Report::with(['reporter', 'reportable'])->latest()->paginate(20);
+        $reports = Report::with([
+            'reporter',
+            'reviewer',
+            'reportable' => fn (MorphTo $morph) => $morph->morphWith([
+                Post::class => ['author', 'images', 'group'],
+                Comment::class => ['author', 'post.author'],
+                Message::class => ['sender'],
+            ]),
+        ])->latest()->paginate(20);
 
         return view('admin.reports', compact('reports'));
     }
@@ -126,9 +137,13 @@ class AdminController extends Controller
             'action' => ['nullable', 'in:none,delete_content,warn,suspend,ban'],
         ]);
         $action = $validated['action'] ?? 'none';
-        $owner = $report->reportable instanceof User
-            ? $report->reportable
-            : ($report->reportable->user ?? $report->reportable->author ?? null);
+        $owner = $report->contentOwner();
+        if (in_array($action, ['warn', 'suspend', 'ban'], true) && ! $owner) {
+            // Say so instead of marking the report reviewed while nobody was actually acted on.
+            return back()->withErrors([
+                'action' => 'Could not find who is responsible for this content (their account may be deleted), so no one was warned, suspended or banned.',
+            ]);
+        }
         if ($owner && in_array($action, ['suspend', 'ban'], true)) {
             $this->guardReportStatusChange($request, $owner);
         }
@@ -138,10 +153,10 @@ class AdminController extends Controller
             'reviewed_by' => $request->user()->id,
         ]);
 
-        if (($validated['action'] ?? 'none') === 'delete_content' && $report->reportable) {
-            if (method_exists($report->reportable, 'delete')) {
-                $report->reportable->delete();
-            }
+        $content = $report->reportable;
+        $alreadyDeleted = $content && method_exists($content, 'trashed') && $content->trashed();
+        if ($action === 'delete_content' && $content && ! $alreadyDeleted) {
+            $content->delete();
         }
         if ($owner && in_array($action, ['warn', 'suspend', 'ban'], true)) {
             if ($action === 'warn') {
