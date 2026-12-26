@@ -14,6 +14,16 @@ export function registerComponents(Alpine) {
         closeProfile() { this.profileOpen = false; },
     }));
 
+    // Phone "Menu" sheet. Locks page scrolling while open.
+    Alpine.data('mobileMenu', () => ({
+        open: false,
+        init() {
+            this.$watch('open', (value) => document.body.classList.toggle('overflow-hidden', value));
+        },
+        toggle() { this.open = !this.open; },
+        close() { this.open = false; },
+    }));
+
     // "Saved." messages that fade out after two seconds.
     Alpine.data('flash', () => ({
         show: true,

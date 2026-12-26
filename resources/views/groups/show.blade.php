@@ -8,7 +8,7 @@
         <div class="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_280px]">
             <section>
                 @if($canPost)
-                    <form method="POST" action="{{ route('posts.store') }}" enctype="multipart/form-data" class="mb-4 rounded-2xl bg-white p-4 shadow-sm dark:bg-slate-900">
+                    <form method="POST" action="{{ route('posts.store') }}" enctype="multipart/form-data" data-post-form class="mb-4 rounded-2xl bg-white p-4 shadow-sm dark:bg-slate-900">
                         @csrf
                         <input type="hidden" name="group_id" value="{{ $group->id }}">
                         <textarea name="body" aria-label="Write a post in this group" rows="3" maxlength="5000" required placeholder="Share an update with this group..." class="w-full resize-none rounded-xl border-slate-200 text-sm dark:border-slate-700 dark:bg-slate-800"></textarea>

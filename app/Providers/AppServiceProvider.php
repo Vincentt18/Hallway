@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use App\View\Composers\NavigationComposer;
 use Illuminate\Http\Middleware\TrustProxies;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -24,6 +26,9 @@ class AppServiceProvider extends ServiceProvider
         if (config('app.trusted_proxies') !== null) {
             TrustProxies::at(config('app.trusted_proxies'));
         }
+
+        // Sidebar, phone bottom bar and phone menu share one list of sections.
+        View::composer('layouts.app', NavigationComposer::class);
 
         // Used by registration, password reset and password change. Length is what makes
         // a password strong; known-leaked passwords are refused when the breach check is on.

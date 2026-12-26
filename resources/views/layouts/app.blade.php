@@ -2,7 +2,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
         <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <meta name="csrf-token" content="{{ csrf_token() }}">
         <script nonce="{{ Vite::cspNonce() }}">window.SCHOOLCONNECT_USER_ID = {{ auth()->id() ?? 'null' }};</script>
 
@@ -17,18 +17,17 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="font-sans antialiased bg-canvas text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+        <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:shadow-lg dark:focus:bg-slate-900">Skip to content</a>
         <div class="min-h-screen">
             @include('layouts.navigation')
-            <main class="mx-auto max-w-7xl px-3 pb-24 pt-4 sm:px-6 lg:px-8 lg:pb-8" data-page-enter>
-                {{ $slot }}
-            </main>
-            <nav class="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-slate-200 bg-white/95 px-2 py-2 backdrop-blur md:hidden dark:border-slate-800 dark:bg-slate-950/95" aria-label="Mobile navigation">
-                <a href="{{ route('dashboard') }}" class="flex flex-col items-center gap-1 text-xs font-semibold text-primary-600"><span class="text-lg">⌂</span>Home</a>
-                <a href="{{ route('groups.index') }}" class="flex flex-col items-center gap-1 text-xs text-slate-500"><span class="text-lg">◫</span>Groups</a>
-                <button type="button" data-scroll-to="[data-post-form]" class="-mt-7 mx-auto grid h-14 w-14 place-items-center rounded-full bg-primary-500 text-3xl text-white shadow-xl" aria-label="Create post">+</button>
-                <a href="{{ route('messages.index') }}" class="flex flex-col items-center gap-1 text-xs text-slate-500"><span class="text-lg">◌</span>Messages</a>
-                <a href="{{ route('profile.edit') }}" class="flex flex-col items-center gap-1 text-xs text-slate-500"><span class="text-lg">♙</span>Profile</a>
-            </nav>
+            <div class="mx-auto flex max-w-7xl gap-6 px-3 sm:px-6 lg:px-8">
+                @include('layouts.partials.sidebar')
+                {{-- Bottom padding keeps page endings clear of the phone bottom bar. --}}
+                <main id="main" class="min-w-0 flex-1 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-4 lg:pb-10" data-page-enter>
+                    {{ $slot }}
+                </main>
+            </div>
+            @include('layouts.partials.mobile-nav')
         </div>
     </body>
 </html>

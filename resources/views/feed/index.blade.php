@@ -1,13 +1,6 @@
 <x-app-layout>
-    <div class="grid gap-6 lg:grid-cols-[220px_minmax(0,620px)_280px]">
-        <aside class="hidden lg:block">
-            <div class="sticky top-20 space-y-2 rounded-2xl bg-white p-3 shadow-sm dark:bg-slate-900">
-                @foreach ([['Home','⌂',route('dashboard')],['Friends','♙',route('friends.index')],['Groups','◫',route('groups.index')],['Events','□',route('events.index')],['Messages','◌',route('messages.index')]] as $item)
-                    <a href="{{ $item[2] }}" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800"><span class="text-lg">{{ $item[1] }}</span>{{ $item[0] }}</a>
-                @endforeach
-            </div>
-        </aside>
-        <section class="min-w-0">
+    <div class="mx-auto grid max-w-[940px] gap-6 xl:grid-cols-[minmax(0,1fr)_280px]">
+        <section class="mx-auto w-full min-w-0 max-w-[640px]">
             <form method="POST" action="{{ route('posts.store') }}" enctype="multipart/form-data" class="rounded-2xl bg-white p-4 shadow-sm dark:bg-slate-900" data-post-form>
                 @csrf
                 <div class="flex gap-3">
@@ -44,7 +37,7 @@
             </div>
             <div class="mt-6">{{ $posts->links() }}</div>
         </section>
-        <aside class="hidden lg:block">
+        <aside class="hidden xl:block">
             <div class="sticky top-20 rounded-2xl bg-white p-5 shadow-sm dark:bg-slate-900">
                 <h2 class="font-bold">Upcoming</h2>
                 <p class="mt-3 text-sm text-slate-500">No upcoming events yet.</p>

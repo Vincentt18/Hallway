@@ -1,40 +1,49 @@
-<nav x-data="navigation" class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-950/95">
-    <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <a href="{{ route('dashboard') }}" class="flex items-center gap-2 font-bold text-slate-900 dark:text-white">
+{{-- Top bar: logo, search and account. Sections live in the sidebar (desktop) and the
+     bottom bar (phones), so they are not repeated here. --}}
+<header x-data="navigation" class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-950/95">
+    <div class="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6 lg:px-8">
+        <a href="{{ route('dashboard') }}" class="flex items-center gap-2 font-bold text-slate-900 lg:w-56 dark:text-white">
             <span class="grid h-9 w-9 place-items-center rounded-xl bg-primary-500 text-sm text-white">S</span>
             <span class="hidden sm:inline">SchoolConnect</span>
         </a>
-        <div class="hidden md:flex items-center gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-900">
-            <a href="{{ route('dashboard') }}" class="rounded-lg px-4 py-2 text-sm font-semibold {{ request()->routeIs('dashboard') ? 'bg-white text-primary-600 shadow-sm dark:bg-slate-800' : 'text-slate-500 hover:text-slate-900 dark:text-slate-400' }}">Home</a>
-            <a href="{{ route('profile.edit') }}" class="rounded-lg px-4 py-2 text-sm font-semibold text-slate-500 hover:text-slate-900 dark:text-slate-400">Profile</a>
-            <a href="{{ route('friends.index') }}" class="rounded-lg px-4 py-2 text-sm font-semibold text-slate-500 hover:text-slate-900 dark:text-slate-400">Friends</a>
-            <a href="{{ route('messages.index') }}" class="rounded-lg px-4 py-2 text-sm font-semibold text-slate-500 hover:text-slate-900 dark:text-slate-400">Messages</a>
-        </div>
-        <form action="{{ route('search') }}" method="GET" class="hidden lg:block">
-            <input type="search" name="q" aria-label="Search" value="{{ request('q') }}" placeholder="Search" class="h-10 w-44 rounded-xl border-slate-200 bg-slate-50 px-3 text-sm dark:border-slate-700 dark:bg-slate-900">
+
+        <form action="{{ route('search') }}" method="GET" role="search" class="hidden flex-1 md:block">
+            <label class="relative block max-w-md">
+                <span class="pointer-events-none absolute inset-y-0 left-3 grid place-items-center text-slate-400"><x-icon name="search" class="h-4 w-4" /></span>
+                <input type="search" name="q" aria-label="Search" value="{{ request('q') }}" placeholder="Search people, groups, posts and events" class="h-10 w-full rounded-xl border-slate-200 bg-slate-50 pl-9 pr-3 text-sm dark:border-slate-700 dark:bg-slate-900">
+            </label>
         </form>
-        <div class="flex items-center gap-2">
+
+        <div class="ml-auto flex items-center gap-1 sm:gap-2">
+            <a href="{{ route('search') }}" class="grid h-10 w-10 place-items-center rounded-xl text-slate-500 hover:bg-slate-100 md:hidden dark:hover:bg-slate-800" aria-label="Search">
+                <x-icon name="search" />
+            </a>
             <button type="button" data-dark-toggle class="grid h-10 w-10 place-items-center rounded-xl text-slate-500 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:hover:bg-slate-800" aria-label="Toggle dark mode">
-                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
             </button>
-            <a href="{{ route('notifications.index') }}" data-notification-bell class="relative grid h-10 w-10 place-items-center rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Notifications">
-                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 00-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+            <a href="{{ route('notifications.index') }}" data-notification-bell @if(request()->routeIs('notifications.*')) aria-current="page" @endif class="relative grid h-10 w-10 place-items-center rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 {{ request()->routeIs('notifications.*') ? 'text-primary-600 dark:text-white' : 'text-slate-500' }}" aria-label="Notifications">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8a6 6 0 00-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
                 @if(auth()->user()->unreadNotifications()->exists())
-                    <span class="absolute right-2 top-2 h-2 w-2 rounded-full bg-rose-500"></span>
+                    <span class="absolute right-2 top-2 h-2 w-2 rounded-full bg-rose-500"><span class="sr-only">Unread notifications</span></span>
                 @endif
             </a>
             <div class="relative">
-                <button @click="toggleProfile" class="grid h-10 w-10 place-items-center rounded-full bg-primary-100 text-sm font-bold text-primary-700" aria-label="Open profile menu">{{ strtoupper(substr(Auth::user()->name, 0, 1)) }}</button>
-                <div x-show="profileOpen" @click.outside="closeProfile" x-cloak class="absolute right-0 mt-2 w-48 rounded-xl border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-900">
-                    <a href="{{ route('profile.edit') }}" class="block rounded-lg px-3 py-2 text-sm hover:bg-slate-50 dark:hover:bg-slate-800">Profile settings</a>
+                <button type="button" @click="toggleProfile" class="grid h-10 w-10 place-items-center rounded-full bg-primary-500 text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 dark:focus:ring-offset-slate-950" aria-label="Open account menu" aria-haspopup="menu" x-bind:aria-expanded="profileOpen">{{ strtoupper(substr(Auth::user()->name, 0, 1)) }}</button>
+                <div x-show="profileOpen" @click.outside="closeProfile" x-cloak class="absolute right-0 mt-2 w-56 rounded-xl border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-900">
+                    <div class="border-b border-slate-100 px-3 pb-2 pt-1 dark:border-slate-800">
+                        <p class="truncate text-sm font-semibold">{{ Auth::user()->name }}</p>
+                        <p class="truncate text-xs text-slate-500 dark:text-slate-400">{{ ucfirst(Auth::user()->role) }}</p>
+                    </div>
+                    <a href="{{ route('profile.show', Auth::user()) }}" class="mt-1 flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-slate-50 dark:hover:bg-slate-800"><x-icon name="user" class="h-4 w-4" />My profile</a>
+                    <a href="{{ route('profile.edit') }}" class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-slate-50 dark:hover:bg-slate-800"><x-icon name="settings" class="h-4 w-4" />Settings</a>
                     @if(Auth::user()->isAdmin())
-                        <a href="{{ route('admin.dashboard') }}" class="block rounded-lg px-3 py-2 text-sm hover:bg-slate-50 dark:hover:bg-slate-800">Admin panel</a>
+                        <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-slate-50 dark:hover:bg-slate-800"><x-icon name="dashboard" class="h-4 w-4" />Admin panel</a>
                     @endif
                     <form method="POST" action="{{ route('logout') }}">@csrf
-                        <button class="block w-full rounded-lg px-3 py-2 text-left text-sm text-rose-600 hover:bg-rose-50 dark:hover:bg-slate-800">Log out</button>
+                        <button class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-slate-800"><x-icon name="logout" class="h-4 w-4" />Log out</button>
                     </form>
                 </div>
             </div>
         </div>
     </div>
-</nav>
+</header>

@@ -18,10 +18,11 @@ document.addEventListener('change', (event) => {
 });
 
 document.addEventListener('click', (event) => {
-    // <button data-scroll-to="selector">: scroll that element into view.
-    const scroll = event.target.closest?.('[data-scroll-to]');
-    if (scroll) {
-        document.querySelector(scroll.dataset.scrollTo)?.scrollIntoView({ behavior: 'smooth' });
+    // The "+" (create post) button: on a page with a post form, jump to it and start
+    // typing; elsewhere the link opens the feed's form (see #compose below).
+    const compose = event.target.closest?.('[data-compose]');
+    if (compose && focusPostForm()) {
+        event.preventDefault();
     }
 
     // <button data-toggle-target="selector">: show or hide that element.
@@ -30,3 +31,15 @@ document.addEventListener('click', (event) => {
         document.querySelector(toggle.dataset.toggleTarget)?.classList.toggle('hidden');
     }
 });
+
+function focusPostForm() {
+    const form = document.querySelector('[data-post-form]');
+    if (!form) return false;
+    form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    form.querySelector('textarea')?.focus({ preventScroll: true });
+    return true;
+}
+
+if (window.location.hash === '#compose') {
+    window.addEventListener('load', focusPostForm);
+}
