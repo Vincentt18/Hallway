@@ -42,6 +42,7 @@
                 @endif
                 <div class="space-y-4">
                     @forelse($posts as $post)<x-post-card :post="$post" />@empty<div class="rounded-2xl bg-white p-8 text-center text-sm text-slate-500 dark:bg-slate-900 dark:text-slate-400">No posts yet.</div>@endforelse
+                    @if($posts->hasPages())<div class="mt-6">{{ $posts->links() }}</div>@endif
                 </div>
             </section>
             <aside class="space-y-4">

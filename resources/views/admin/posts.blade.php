@@ -1,3 +1,25 @@
-<x-app-layout :title="'Manage posts'">
-    <div class="mx-auto max-w-5xl"><h1 class="text-2xl font-bold">Posts</h1><div class="mt-5 space-y-3">@foreach($posts as $post)<article class="flex items-start justify-between gap-4 rounded-2xl bg-white p-5 shadow-sm dark:bg-slate-900"><div><p class="text-sm font-semibold">{{ $post->author->name }}</p><p class="mt-2 text-sm text-slate-500 dark:text-slate-400">{{ Str::limit($post->body, 220) }}</p></div><form method="POST" action="{{ route('admin.posts.delete',$post) }}" data-confirm="Delete this post?">@csrf @method('DELETE')<button class="text-xs text-rose-500">Delete</button></form></article>@endforeach</div></div>
+<x-app-layout>
+    <x-page title="Posts" description="Every post on the site, newest first. Open one to see it in context.">
+        <div class="mt-5 space-y-3">
+            @forelse($posts as $post)
+                <article class="flex items-start justify-between gap-4 rounded-2xl bg-white p-5 shadow-sm dark:bg-slate-900">
+                    <div class="min-w-0">
+                        <p class="text-sm"><span class="font-semibold">{{ $post->author->name }}</span>
+                            <span class="text-slate-500 dark:text-slate-400">· {{ $post->created_at->diffForHumans() }}@if($post->group) · in {{ $post->group->name }}@endif</span></p>
+                        <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">{{ Str::limit($post->body, 220) ?: '(photo only)' }}</p>
+                        <a href="{{ route('posts.show', $post) }}" class="mt-2 inline-block text-xs font-semibold text-primary-700 hover:underline dark:text-primary-300">Open post</a>
+                    </div>
+                    <form method="POST" action="{{ route('admin.posts.delete',$post) }}" data-confirm="Delete this post?">
+                        @csrf @method('DELETE')
+                        <button class="rounded-lg px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-slate-800">Delete</button>
+                    </form>
+                </article>
+            @empty
+                <div class="rounded-2xl bg-white shadow-sm dark:bg-slate-900">
+                    <x-empty-state icon="posts" title="No posts yet" />
+                </div>
+            @endforelse
+        </div>
+        @if($posts->hasPages())<div class="mt-6">{{ $posts->links() }}</div>@endif
+    </x-page>
 </x-app-layout>

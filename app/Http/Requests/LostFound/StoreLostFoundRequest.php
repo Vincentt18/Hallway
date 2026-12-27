@@ -26,8 +26,26 @@ class StoreLostFoundRequest extends FormRequest
             'title' => ['required', 'string', 'max:150'],
             'description' => ['required', 'string', 'max:3000'],
             'location' => ['nullable', 'string', 'max:255'],
-            'status' => ['required', 'in:lost,found,claimed'],
+            'happened_on' => ['nullable', 'date', 'before_or_equal:today', 'after:'.now()->subYear()->toDateString()],
+            // A new post is either lost or found; "claimed" is for resolving one later.
+            'status' => ['required', $this->isMethod('post') ? 'in:lost,found' : 'in:lost,found,claimed'],
             'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'remove_photo' => ['nullable', 'boolean'],
         ];
+    }
+
+    /** @return array<string, string> */
+    public function messages(): array
+    {
+        return [
+            'happened_on.before_or_equal' => "The date can't be in the future.",
+            'happened_on.after' => 'Choose a date within the last year.',
+        ];
+    }
+
+    /** @return array<string, string> */
+    public function attributes(): array
+    {
+        return ['title' => 'item name', 'happened_on' => 'date'];
     }
 }

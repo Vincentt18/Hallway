@@ -195,7 +195,7 @@ class AdminController extends Controller
 
     public function posts(): View
     {
-        $posts = Post::with(['author', 'comments'])->latest()->paginate(20);
+        $posts = Post::with(['author', 'group'])->latest()->paginate(20);
 
         return view('admin.posts', compact('posts'));
     }

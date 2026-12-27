@@ -124,8 +124,8 @@ test('everyday form fields have accessible labels', function () {
     $this->actingAs($this->bully)
         ->get(route('lost-found.index'))
         ->assertOk()
-        ->assertSee('aria-label="Item name"', false)
-        ->assertSee('aria-label="Description of the item"', false);
+        ->assertSee('<label for="lf-title"', false)
+        ->assertSee('<label for="lf-description"', false);
 });
 
 test('file pickers are reachable by keyboard', function () {

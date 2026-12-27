@@ -144,6 +144,9 @@ Route::middleware(['auth', 'approved', 'verified'])->group(function () {
     Route::get('/lost-found', [LostFoundController::class, 'index'])->name('lost-found.index');
     Route::post('/lost-found', [LostFoundController::class, 'store'])->middleware('throttle:10,1,uploads')->name('lost-found.store');
     Route::patch('/lost-found/{item}/status', [LostFoundController::class, 'updateStatus'])->name('lost-found.status');
+    Route::get('/lost-found/{item}/edit', [LostFoundController::class, 'edit'])->name('lost-found.edit');
+    Route::patch('/lost-found/{item}', [LostFoundController::class, 'update'])->middleware('throttle:10,1,uploads')->name('lost-found.update');
+    Route::delete('/lost-found/{item}', [LostFoundController::class, 'destroy'])->name('lost-found.destroy');
 
     Route::get('/suggestions', [SuggestionController::class, 'index'])->name('suggestions.index');
     Route::post('/suggestions', [SuggestionController::class, 'store'])->middleware('throttle:10,1,suggestions')->name('suggestions.store');
