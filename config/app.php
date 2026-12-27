@@ -15,9 +15,13 @@ return [
 
     'name' => env('APP_NAME', 'Hallway'),
 
-    'trusted_proxies' => env('TRUSTED_PROXIES')
-        ? array_values(array_filter(array_map('trim', explode(',', env('TRUSTED_PROXIES')))))
-        : null,
+    // Proxies whose X-Forwarded-* headers are trusted: a comma-separated list, or * for any
+    // (only where visitors can reach the app through the proxy alone, such as Vercel).
+    'trusted_proxies' => match (true) {
+        ! env('TRUSTED_PROXIES') => null,
+        trim((string) env('TRUSTED_PROXIES')) === '*' => '*',
+        default => array_values(array_filter(array_map('trim', explode(',', (string) env('TRUSTED_PROXIES'))))),
+    },
 
     /*
     |--------------------------------------------------------------------------

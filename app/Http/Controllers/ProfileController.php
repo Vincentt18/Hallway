@@ -3,8 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
-use App\Models\GroupFile;
-use App\Models\Message;
 use App\Support\GroupHandover;
 use App\Support\ImageSanitizer;
 use App\Support\Media;
@@ -74,29 +72,7 @@ class ProfileController extends Controller
 
         Auth::logout();
 
-        if ($user->avatar) {
-            Storage::disk(Media::publicDisk())->delete($user->avatar);
-        }
-        if ($user->cover) {
-            Storage::disk(Media::publicDisk())->delete($user->cover);
-        }
-        foreach ($user->posts()->with('images')->get() as $post) {
-            foreach ($post->images as $image) {
-                $disk = str_starts_with($image->path, 'posts-private/') ? Media::privateDisk() : Media::publicDisk();
-                Storage::disk($disk)->delete($image->path);
-            }
-        }
-        foreach (Message::where('sender_id', $user->id)->get() as $message) {
-            if ($message->image) {
-                Storage::disk(Media::publicDisk())->delete($message->image);
-            }
-            if ($message->image) {
-                Storage::disk(Media::privateDisk())->delete($message->image);
-            }
-        }
-        foreach (GroupFile::where('uploaded_by', $user->id)->get() as $file) {
-            Storage::disk(Media::privateDisk())->delete($file->path);
-        }
+        // Their photos and files are deleted with the account (MediaCleanup).
         // Groups they own go to another teacher in the group (or an administrator) instead of
         // being deleted for every member along with the account.
         GroupHandover::handOverAll($user);

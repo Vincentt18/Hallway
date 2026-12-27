@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Support\MediaCleanup;
 use App\View\Composers\NavigationComposer;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Support\Facades\View;
@@ -26,6 +27,9 @@ class AppServiceProvider extends ServiceProvider
         if (config('app.trusted_proxies') !== null) {
             TrustProxies::at(config('app.trusted_proxies'));
         }
+
+        // Deleting content also deletes its photos and files.
+        MediaCleanup::register();
 
         // Sidebar, phone bottom bar and phone menu share one list of sections.
         View::composer('layouts.app', NavigationComposer::class);

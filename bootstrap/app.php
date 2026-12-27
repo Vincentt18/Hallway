@@ -20,12 +20,6 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->append(AddSecurityHeaders::class);
-        // Behind a host's proxy (Vercel, a load balancer), trust its X-Forwarded-* headers so
-        // links use https and rate limits see the visitor's address. TRUSTED_PROXIES=* or a
-        // comma-separated list; unset on a plain server.
-        if ($proxies = env('TRUSTED_PROXIES')) {
-            $middleware->trustProxies(at: $proxies === '*' ? '*' : array_map('trim', explode(',', $proxies)));
-        }
         // Ends every other session (and "remember me" login) of a user whose password
         // changes, so a password change or reset locks out anyone who had the old one.
         $middleware->web(append: [AuthenticateSession::class]);

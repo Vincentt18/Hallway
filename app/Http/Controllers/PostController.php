@@ -129,11 +129,7 @@ class PostController extends Controller
     public function destroy(Post $post): JsonResponse|RedirectResponse
     {
         $this->authorize('delete', $post);
-        foreach ($post->images as $image) {
-            $disk = str_starts_with($image->path, 'posts-private/') ? Media::privateDisk() : Media::publicDisk();
-            Storage::disk($disk)->delete($image->path);
-        }
-        $post->delete();
+        $post->delete(); // its photos go with it (MediaCleanup)
 
         return request()->expectsJson()
             ? response()->json(['ok' => true])

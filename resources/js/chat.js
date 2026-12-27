@@ -158,17 +158,60 @@ if (chatForm && chatMessages) {
         }
     });
 
-    window.setInterval(async () => {
-        if (document.hidden) return;
+    // Checking for new messages. Quick while the chat is busy, slower and slower while it's
+    // quiet (every request costs something on hosts such as Vercel), quick again as soon as
+    // anyone writes, and paused while the tab is hidden.
+    const FAST_MS = 4_000;
+    const SLOW_MS = 30_000;
+    let delay = FAST_MS;
+    let timer = null;
+    let polling = false;
+    let stopped = false;
+
+    const schedule = () => {
+        window.clearTimeout(timer);
+        if (!stopped && !document.hidden) timer = window.setTimeout(poll, delay);
+    };
+    const speedUp = () => {
+        if (delay === FAST_MS) return;
+        delay = FAST_MS;
+        schedule();
+    };
+
+    async function poll() {
+        if (polling || stopped || document.hidden) return;
+        polling = true;
         try {
             const response = await fetch(`/messages/${conversationId}/fetch?after=${lastId}`, {
                 headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
             });
-            if (!response.ok) return;
-            const data = await response.json();
-            data.messages.forEach(appendMessage);
+            // Signed out or no longer in this chat: stop asking.
+            if (response.redirected || [401, 403, 404, 419].includes(response.status)) {
+                stopped = true;
+                return;
+            }
+            const messages = response.ok ? (await response.json()).messages : [];
+            messages.forEach(appendMessage);
+            delay = messages.length ? FAST_MS : Math.min(Math.round(delay * 1.5), SLOW_MS);
         } catch (_) {
-            // Polling failures are retried on the next interval.
+            // Offline for a moment: wait longer before the next try.
+            delay = Math.min(delay * 2, SLOW_MS);
+        } finally {
+            polling = false;
+            schedule();
         }
-    }, 4000);
+    }
+
+    // Typing or sending means a reply is likely soon.
+    input?.addEventListener('input', speedUp);
+    chatForm.addEventListener('submit', speedUp);
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+            window.clearTimeout(timer);
+            return;
+        }
+        delay = FAST_MS;
+        poll();
+    });
+    schedule();
 }

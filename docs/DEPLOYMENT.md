@@ -527,6 +527,9 @@ Go through this list in a private browser window:
 - [ ] Open a page that doesn't exist, e.g. `/nope`: you see Hallway's friendly 404 page,
       not a technical error.
 - [ ] `php artisan app:prune --dry-run` runs and lists what the clean-up would remove.
+- [ ] `php artisan media:clean-orphans --dry-run` runs and lists uploaded files that no longer
+      belong to anything (after moving from an older version, this can be a lot; it deletes
+      them every night).
 - [ ] Tomorrow: `ls ~/backups` shows a new database and files backup.
 
 If something fails, the log is in `storage/logs/laravel-YYYY-MM-DD.log`:

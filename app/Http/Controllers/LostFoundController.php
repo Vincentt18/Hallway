@@ -94,9 +94,7 @@ class LostFoundController extends Controller
     public function destroy(Request $request, LostFoundItem $item): RedirectResponse
     {
         abort_unless($item->canBeManagedBy($request->user()), 403);
-        $this->deletePhoto($item);
-        $item->update(['photo' => null]);
-        $item->delete();
+        $item->delete(); // its photo goes with it (MediaCleanup)
         ActivityLog::create([
             'user_id' => $request->user()->id,
             'action' => 'deleted_lost_found_item',

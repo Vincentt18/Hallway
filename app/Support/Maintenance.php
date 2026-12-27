@@ -17,5 +17,6 @@ class Maintenance
         'app:prune' => [[], '03:00', 'Old notifications and activity logs'],
         'auth:clear-resets' => [[], '03:10', 'Expired password reset links'],
         'queue:prune-failed' => [['--hours' => 720], '03:20', 'Failed background jobs older than 30 days'],
+        'media:clean-orphans' => [[], '03:30', 'Uploaded files that no longer belong to anything'],
     ];
 }

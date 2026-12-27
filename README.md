@@ -107,7 +107,8 @@ S3-compatible storage instead, follow [docs/DEPLOY-VERCEL.md](docs/DEPLOY-VERCEL
      * * * * * cd /var/www/hallway && php artisan schedule:run >> /dev/null 2>&1
      ```
 
-     Preview what the clean-up would delete with `php artisan app:prune --dry-run`.
+     Preview what the clean-up would delete with `php artisan app:prune --dry-run`, and
+     which unused uploaded files it would remove with `php artisan media:clean-orphans --dry-run`.
    - **Backups.** Back up the MySQL database and `storage/app` (private group files,
      chat images and private post images live there) at least daily, keep copies
      off the server, and test a restore once before launch.

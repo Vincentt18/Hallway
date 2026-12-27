@@ -295,8 +295,7 @@ class SchoolGroupController extends Controller
         $group = SchoolGroup::findOrFail($file->group_id);
         abort_unless($file->canBeDeletedBy($request->user(), $group), 403);
 
-        Storage::disk(Media::privateDisk())->delete($file->path);
-        $file->delete();
+        $file->delete(); // and from storage (MediaCleanup)
         ActivityLog::create([
             'user_id' => $request->user()->id,
             'action' => 'deleted_group_file',
