@@ -78,6 +78,12 @@ document.querySelectorAll('[data-delete-post]').forEach((button) => {
         if (!window.confirm('Delete this post?')) return;
         try {
             await request(`/posts/${button.dataset.deletePost}`, { method: 'DELETE' });
+            // On the post's own page there is nothing left to show: go back to the feed.
+            const page = button.closest('[data-post-page]');
+            if (page) {
+                window.location.assign(page.dataset.postPage);
+                return;
+            }
             button.closest('article')?.remove();
         } catch (error) {
             window.alert(error.message);

@@ -79,6 +79,7 @@ Route::middleware(['auth', 'approved', 'verified'])->group(function () {
 Route::middleware(['auth', 'approved', 'verified'])->group(function () {
     Route::post('/reports', [ReportController::class, 'store'])->middleware('throttle:10,1,reports')->name('reports.store');
     Route::post('/posts', [PostController::class, 'store'])->middleware('throttle:10,1,posts')->name('posts.store');
+    Route::get('/posts/{post}', [PostController::class, 'show'])->name('posts.show');
     Route::patch('/posts/{post}', [PostController::class, 'update'])->name('posts.update');
     Route::get('/post-images/{image}', [PostController::class, 'image'])->name('posts.image');
     Route::delete('/posts/{post}', [PostController::class, 'destroy'])->name('posts.destroy');
@@ -95,6 +96,7 @@ Route::middleware(['auth', 'approved', 'verified'])->group(function () {
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::get('/notifications/dropdown', [NotificationController::class, 'dropdown'])->name('notifications.dropdown');
     Route::post('/notifications/{notification}/read', [NotificationController::class, 'read'])->name('notifications.read');
+    Route::get('/notifications/{notification}/open', [NotificationController::class, 'open'])->name('notifications.open');
     Route::post('/notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
     Route::get('/search', SearchController::class)->name('search');
 

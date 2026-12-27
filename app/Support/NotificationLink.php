@@ -1,0 +1,70 @@
+<?php
+
+namespace App\Support;
+
+use App\Models\Event;
+use App\Models\Post;
+use App\Models\User;
+use Illuminate\Notifications\DatabaseNotification;
+
+/**
+ * Where a notification takes you, and how it looks in the list. Worked out from what each
+ * notification already stores (its type and the id of the post or event), so notifications
+ * sent before this existed get links too.
+ */
+class NotificationLink
+{
+    /** The icon (see components/icon.blade.php) for each kind of notification. */
+    private const ICONS = [
+        'like' => 'heart',
+        'comment' => 'comment',
+        'friend_request' => 'friends',
+        'event_updated' => 'events',
+        'event_cancelled' => 'events',
+        'group_deleted' => 'groups',
+        'suggestion_response' => 'suggestions',
+        'warning' => 'reports',
+    ];
+
+    public static function icon(DatabaseNotification $notification): string
+    {
+        return self::ICONS[data_get($notification->data, 'type')] ?? 'bell';
+    }
+
+    /** The page this notification is about, or null when there is none. */
+    public static function target(DatabaseNotification $notification): ?string
+    {
+        $data = $notification->data;
+
+        return match (data_get($data, 'type')) {
+            'like' => data_get($data, 'post_id') ? route('posts.show', data_get($data, 'post_id')) : null,
+            'comment' => data_get($data, 'post_id') ? route('posts.show', data_get($data, 'post_id')).'#comments' : null,
+            'friend_request' => route('friends.index'),
+            'event_updated' => data_get($data, 'event_id') ? route('events.show', data_get($data, 'event_id')) : null,
+            'event_cancelled' => route('events.index'),
+            'group_deleted' => route('groups.index'),
+            'suggestion_response' => route('suggestions.index'),
+            'warning' => route('terms'),
+            default => null,
+        };
+    }
+
+    /**
+     * Why the target can't be opened any more (it was deleted, or the viewer can no longer
+     * see it), or null when it's fine. Checked when the notification is opened.
+     */
+    public static function unavailable(DatabaseNotification $notification, User $viewer): ?string
+    {
+        $data = $notification->data;
+
+        return match (data_get($data, 'type')) {
+            'like', 'comment' => Post::visibleTo($viewer)->whereKey(data_get($data, 'post_id'))->exists()
+                ? null
+                : 'That post is no longer available.',
+            'event_updated' => Event::whereKey(data_get($data, 'event_id'))->exists()
+                ? null
+                : 'That event has been cancelled or removed.',
+            default => null,
+        };
+    }
+}

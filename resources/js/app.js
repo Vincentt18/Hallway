@@ -6,7 +6,6 @@ import './dom-actions';
 import './animations';
 import './feed';
 import './friends';
-import './notifications';
 import './chat';
 import './groups';
 import './events';

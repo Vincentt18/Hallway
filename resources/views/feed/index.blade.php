@@ -47,11 +47,16 @@
             </nav>
 
             <div class="mt-4 space-y-4" id="feed">
-                @foreach($pinned as $post)
-                    <x-post-card :post="$post" pinned />
-                @endforeach
-                @foreach($posts as $post)
-                    <x-post-card :post="$post" />
+                @php
+                    $cards = $pinned->map(fn ($post) => [$post, true])->concat($posts->getCollection()->map(fn ($post) => [$post, false]));
+                    // Phones and tablets get the side column two posts in, on the first page only.
+                    $showStrip = $posts->onFirstPage();
+                @endphp
+                @foreach($cards as [$post, $isPinned])
+                    <x-post-card :post="$post" :pinned="$isPinned" />
+                    @if($showStrip && $loop->iteration === 2)
+                        @include('feed.partials.around-school')
+                    @endif
                 @endforeach
                 @if($pinned->isEmpty() && $posts->isEmpty())
                     <div class="rounded-2xl bg-white shadow-sm dark:bg-slate-900">
@@ -81,6 +86,9 @@
                                 </x-empty-state>
                         @endswitch
                     </div>
+                @endif
+                @if($showStrip && $cards->count() < 2)
+                    @include('feed.partials.around-school')
                 @endif
             </div>
             <div class="mt-6">{{ $posts->links() }}</div>

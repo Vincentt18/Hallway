@@ -16,9 +16,23 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
 
 class PostController extends Controller
 {
+    /** One post on its own page, with all of its comments: where notifications about it lead. */
+    public function show(Request $request, Post $post): View
+    {
+        $viewer = $request->user();
+        $post = Post::forCards($viewer)
+            ->visibleTo($viewer)
+            ->with(['group', 'comments' => fn ($comments) => $comments->threads()])
+            ->whereKey($post->id)
+            ->firstOrFail();
+
+        return view('posts.show', compact('post'));
+    }
+
     public function update(StorePostRequest $request, Post $post): JsonResponse|RedirectResponse
     {
         $this->authorize('update', $post);

@@ -12,7 +12,7 @@
             <x-avatar :user="$post->author" />
             <div class="min-w-0">
                 <x-user-link :user="$post->author" class="font-semibold text-sm hover:text-primary-600 dark:hover:text-primary-300" />
-                <p class="text-xs text-slate-500 dark:text-slate-400">{{ $post->created_at->diffForHumans() }}@if($post->visibility === 'friends') · Friends only @endif</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400"><a href="{{ route('posts.show', $post) }}" class="hover:underline" title="{{ $post->created_at->format('M j, Y g:i A') }}">{{ $post->created_at->diffForHumans() }}</a>@if($post->visibility === 'friends') · Friends only @endif</p>
             </div>
         </div>
         <div class="flex shrink-0 items-center gap-1">
