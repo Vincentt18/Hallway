@@ -42,4 +42,9 @@
         'activity' => '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
     ];
 @endphp
-<svg {{ $attributes->merge(['class' => 'h-5 w-5 shrink-0']) }} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $paths[$name] ?? '' !!}</svg>
+@php
+    // The default size only applies when the caller doesn't set one: with both "h-5" and
+    // "h-4" in the class list, the stylesheet's order would decide and "h-5" would win.
+    $sized = preg_match('/(^|\s)(h|w|size)-/', (string) $attributes->get('class', ''));
+@endphp
+<svg {{ $attributes->merge(['class' => ($sized ? '' : 'h-5 w-5 ').'shrink-0']) }} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $paths[$name] ?? '' !!}</svg>

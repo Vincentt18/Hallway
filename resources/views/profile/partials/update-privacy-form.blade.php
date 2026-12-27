@@ -4,7 +4,7 @@
             'legend' => 'Who can see my profile',
             'options' => [
                 'everyone' => ['Everyone at school', 'Anyone signed in can open your profile and see your bio.'],
-                'friends' => ['Friends only', 'Only your friends can open your profile.'],
+                'friends' => ['Friends only', 'Only your friends can open your profile. Others can still send you a friend request.'],
                 'only_me' => ['Only me', 'Nobody else can open your profile.'],
             ],
         ],

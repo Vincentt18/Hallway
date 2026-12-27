@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Event;
+use App\Models\Friendship;
 use App\Models\Post;
 use App\Models\SchoolGroup;
 use App\Models\User;
@@ -59,6 +60,19 @@ class SearchController extends Controller
                 ->latest('starts_at')->limit(20)->get();
         }
 
-        return view('search.index', compact('query', 'users', 'groups', 'posts', 'events'));
+        // Each person's friend status in one query instead of one per result.
+        $viewer = $request->user();
+        $ids = $users->pluck('id');
+        $friendStatuses = Friendship::where(fn ($q) => $q
+            ->where(fn ($q) => $q->where('requester_id', $viewer->id)->whereIn('addressee_id', $ids))
+            ->orWhere(fn ($q) => $q->where('addressee_id', $viewer->id)->whereIn('requester_id', $ids)))
+            ->get()
+            ->keyBy(fn (Friendship $f) => $f->requester_id === $viewer->id ? $f->addressee_id : $f->requester_id);
+        $friendStatuses = $users->mapWithKeys(fn (User $user) => [$user->id => [
+            'status' => $viewer->friendStatusFrom($user, $friendStatuses->get($user->id)),
+            'friendship' => $friendStatuses->get($user->id),
+        ]])->all();
+
+        return view('search.index', compact('query', 'users', 'groups', 'posts', 'events', 'friendStatuses'));
     }
 }

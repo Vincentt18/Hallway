@@ -191,4 +191,41 @@ class User extends Authenticatable implements MustVerifyEmail
             })
             ->exists();
     }
+
+    /** The friendship row between this user and $other, whichever of them sent it. */
+    public function friendshipWith(User $other): ?Friendship
+    {
+        return Friendship::where(fn ($query) => $query
+            ->where(fn ($query) => $query->where('requester_id', $this->id)->where('addressee_id', $other->id))
+            ->orWhere(fn ($query) => $query->where('requester_id', $other->id)->where('addressee_id', $this->id)))
+            ->first();
+    }
+
+    /**
+     * Where this user stands with $other, as this user should see it:
+     * self, friends, requested (sent, waiting), incoming (theirs, waiting) or none.
+     *
+     * A declined request still looks "requested" to whoever sent it, so nobody is told
+     * they were turned down; the person who declined sees "none" and may send their own.
+     */
+    public function friendStatusWith(User $other): string
+    {
+        return $this->id === $other->id ? 'self' : $this->friendStatusFrom($other, $this->friendshipWith($other));
+    }
+
+    /** As friendStatusWith(), from a friendship row already loaded (null when there is none). */
+    public function friendStatusFrom(User $other, ?Friendship $friendship): string
+    {
+        if ($this->id === $other->id) {
+            return 'self';
+        }
+
+        return match (true) {
+            $friendship === null => 'none',
+            $friendship->status === 'accepted' => 'friends',
+            $friendship->requester_id === $this->id => 'requested',
+            $friendship->status === 'pending' => 'incoming',
+            default => 'none',
+        };
+    }
 }

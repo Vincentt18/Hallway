@@ -7,6 +7,7 @@
                 <h1 class="mt-3 text-2xl font-bold">{{ $user->name }}</h1>
                 @if(auth()->id() !== $user->id)
                     <div class="mt-3 flex flex-wrap items-center gap-2">
+                        <x-friend-button :user="$user" />
                         @if($user->canBeMessagedBy(auth()->user()))
                             <x-message-button :user="$user" class="bg-primary-500 text-white hover:bg-primary-600" />
                         @endif

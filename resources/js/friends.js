@@ -9,28 +9,40 @@ async function friendRequest(url, method = 'POST') {
     return response.json();
 }
 
-document.querySelectorAll('[data-send-friend]').forEach((button) => {
-    button.addEventListener('click', async () => {
-        button.disabled = true;
-        try {
-            await friendRequest(`/friends/${button.dataset.sendFriend}`);
-            button.textContent = 'Request sent';
-        } catch (error) {
-            window.alert(error.message);
-            button.disabled = false;
-        }
-    });
-});
+// The friend button (resources/views/components/friend-button.blade.php): every action
+// returns the button's new markup, which replaces the old one in place.
+document.addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-friend-action]');
+    if (!button) return;
+    const wrapper = button.closest('[data-friend-button]');
+    const userId = button.dataset.user;
+    const full = wrapper?.dataset.full ? '?full=1' : '';
+    const requests = {
+        send: () => friendRequest(`/friends/${userId}${full}`),
+        cancel: () => friendRequest(`/friends/${userId}${full}`, 'DELETE'),
+        accept: () => friendRequest(`/friendships/${button.dataset.friendship}/accepted${full}`, 'PATCH'),
+        decline: () => friendRequest(`/friendships/${button.dataset.friendship}/declined${full}`, 'PATCH'),
+    };
+    const action = requests[button.dataset.friendAction];
+    if (!action) return;
 
-document.querySelectorAll('[data-friend-response]').forEach((button) => {
-    button.addEventListener('click', async () => {
-        try {
-            await friendRequest(`/friendships/${button.dataset.friendResponse}/${button.dataset.status}`, 'PATCH');
-            button.closest('.flex.items-center.justify-between')?.remove();
-        } catch (error) {
-            window.alert(error.message);
+    wrapper?.querySelectorAll('button').forEach((each) => { each.disabled = true; });
+    try {
+        const data = await action();
+        if (wrapper && data.html) {
+            const template = document.createElement('template');
+            template.innerHTML = data.html.trim();
+            const replacement = template.content.firstElementChild;
+            if (replacement) {
+                replacement.className = `${replacement.className} ${[...wrapper.classList].filter((name) => !replacement.classList.contains(name)).join(' ')}`.trim();
+                wrapper.replaceWith(replacement);
+                replacement.querySelector('button')?.focus();
+            }
         }
-    });
+    } catch (error) {
+        window.alert(error.message);
+        wrapper?.querySelectorAll('button').forEach((each) => { each.disabled = false; });
+    }
 });
 
 document.querySelectorAll('[data-remove-friend]').forEach((button) => {

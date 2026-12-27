@@ -5,6 +5,7 @@ use App\Models\Setting;
 use App\Models\User;
 use App\Support\Branding;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\ComponentAttributeBag;
 
@@ -160,4 +161,12 @@ test('branding falls back to the app name when settings are empty', function () 
     expect(Branding::schoolName())->toBeNull()
         ->and(Branding::logoUrl())->toBeNull()
         ->and(Branding::initial())->toBe(mb_strtoupper(mb_substr(config('app.name'), 0, 1)));
+});
+
+test('icons use the size they are given instead of also carrying the default size', function () {
+    $sized = Blade::render('<x-icon name="plus" class="h-4 w-4" />');
+    $default = Blade::render('<x-icon name="plus" class="text-rose-500" />');
+
+    expect($sized)->toContain('class="shrink-0 h-4 w-4"')->not->toContain('h-5')
+        ->and($default)->toContain('h-5 w-5');
 });
