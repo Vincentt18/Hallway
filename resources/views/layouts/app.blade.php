@@ -11,6 +11,7 @@
         <script nonce="{{ Vite::cspNonce() }}">window.SCHOOLCONNECT_USER_ID = {{ auth()->id() ?? 'null' }};</script>
 
         <title>{{ collect([$title ?? View::shared('pageTitle'), config('app.name')])->filter()->implode(' · ') }}</title>
+        @include('layouts.partials.favicon')
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.googleapis.com">

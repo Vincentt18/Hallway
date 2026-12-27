@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $code }} · {{ config('app.name') }}</title>
+    @include('layouts.partials.favicon')
     @vite(['resources/css/app.css'])
 </head>
 <body class="min-h-screen bg-canvas font-sans text-slate-900">
