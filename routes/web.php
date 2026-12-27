@@ -90,6 +90,7 @@ Route::middleware(['auth', 'approved', 'verified'])->group(function () {
     Route::post('/posts/{post}/like', [PostController::class, 'toggleLike'])->middleware('throttle:60,1,likes')->name('posts.like');
     Route::get('/posts/{post}/comments', [CommentController::class, 'index'])->name('posts.comments.index');
     Route::post('/posts/{post}/comments', [CommentController::class, 'store'])->middleware('throttle:30,1,comments')->name('posts.comments.store');
+    Route::patch('/comments/{comment}', [CommentController::class, 'update'])->middleware('throttle:30,1,comments')->name('comments.update');
     Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
 
     Route::get('/friends', [FriendController::class, 'index'])->name('friends.index');

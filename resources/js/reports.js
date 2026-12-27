@@ -1,7 +1,16 @@
 import { reportDialog, showToast } from './dialog';
 
 const csrf = document.querySelector('meta[name="csrf-token"]')?.content;
-const NAMES = { post: 'this post', comment: 'this comment', user: 'this person', message: 'this message' };
+const NAMES = {
+    post: 'this post',
+    comment: 'this comment',
+    user: 'this person',
+    message: 'this message',
+    lost_found: 'this Lost & found post',
+    event: 'this event',
+    group: 'this group',
+    group_file: 'this file',
+};
 
 // Listens on the whole page, so Report buttons added later also work: comments loaded by
 // "View all comments" and chat messages that arrive live. Only report buttons count

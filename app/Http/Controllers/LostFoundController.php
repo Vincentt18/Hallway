@@ -6,6 +6,7 @@ use App\Http\Requests\LostFound\StoreLostFoundRequest;
 use App\Models\ActivityLog;
 use App\Models\LostFoundItem;
 use App\Support\ImageSanitizer;
+use App\Support\Like;
 use App\Support\Media;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,7 +24,12 @@ class LostFoundController extends Controller
         $counts = LostFoundItem::selectRaw('status, COUNT(*) as total')->groupBy('status')->pluck('total', 'status');
         $counts['all'] = ($counts['lost'] ?? 0) + ($counts['found'] ?? 0);
 
+        $search = trim((string) $request->string('q'));
         $items = LostFoundItem::with('user')
+            ->when($search !== '', fn ($query) => $query->where(fn ($q) => Like::contains(
+                Like::contains(Like::contains($q, 'title', $search), 'description', $search, 'or'),
+                'location', $search, 'or',
+            )))
             ->when($filter === 'all', fn ($query) => $query->where('status', '!=', 'claimed'))
             ->when($filter !== 'all', fn ($query) => $query->where('status', $filter))
             ->when($filter === 'claimed', fn ($query) => $query->orderByDesc('claimed_at'))
@@ -31,7 +37,7 @@ class LostFoundController extends Controller
             ->paginate(12)
             ->withQueryString();
 
-        return view('lost-found.index', compact('items', 'filter', 'counts'));
+        return view('lost-found.index', compact('items', 'filter', 'counts', 'search'));
     }
 
     public function store(StoreLostFoundRequest $request, ImageSanitizer $images): RedirectResponse

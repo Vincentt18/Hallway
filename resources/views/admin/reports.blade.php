@@ -11,7 +11,11 @@
             @forelse($reports as $report)
                 @php
                     $content = $report->reportable;
-                    $type = class_basename($report->reportable_type);
+                    $type = [
+                        'LostFoundItem' => 'Lost & found',
+                        'SchoolGroup' => 'Group',
+                        'GroupFile' => 'Group file',
+                    ][class_basename($report->reportable_type)] ?? class_basename($report->reportable_type);
                     $deleted = $content && method_exists($content, 'trashed') && $content->trashed();
                     $owner = $report->contentOwner();
                 @endphp
@@ -46,6 +50,14 @@
                                             · comment on {{ $content->post->author?->name ?? 'a deleted user' }}’s post
                                         @elseif($content instanceof \App\Models\Message)
                                             · private message
+                                        @elseif($content instanceof \App\Models\LostFoundItem)
+                                            · Lost & found post
+                                        @elseif($content instanceof \App\Models\Event)
+                                            · organised this event
+                                        @elseif($content instanceof \App\Models\SchoolGroup)
+                                            · owns this group
+                                        @elseif($content instanceof \App\Models\GroupFile)
+                                            · shared a file in {{ $content->group?->name ?? 'a deleted group' }}
                                         @endif
                                         @if($deleted)
                                             <span class="ml-1 rounded-full bg-rose-100 px-2 py-0.5 font-bold text-rose-700">Deleted</span>
@@ -62,6 +74,27 @@
                                             <span class="text-xs text-slate-500 dark:text-slate-400">· {{ ucfirst($content->role) }} · {{ ucfirst($content->status) }}</span>
                                         </p>
                                         @if($content->bio)<p class="mt-1 whitespace-pre-wrap break-words text-slate-600 dark:text-slate-300">{{ $content->bio }}</p>@endif
+                                    @elseif($content instanceof \App\Models\LostFoundItem || $content instanceof \App\Models\Event || $content instanceof \App\Models\SchoolGroup || $content instanceof \App\Models\GroupFile)
+                                        @php
+                                            $name = $content->title ?? $content->name;
+                                            $link = $deleted ? null : match (true) {
+                                                $content instanceof \App\Models\LostFoundItem => route('lost-found.index', ['status' => $content->status]).'#item-'.$content->id,
+                                                $content instanceof \App\Models\Event => route('events.show', $content),
+                                                $content instanceof \App\Models\SchoolGroup => route('groups.show', $content),
+                                                default => route('groups.files.download', $content),
+                                            };
+                                        @endphp
+                                        <p class="mt-1 font-semibold">
+                                            @if($link)<a href="{{ $link }}" class="hover:text-primary-600 dark:hover:text-primary-300">{{ $name }}</a>@else{{ $name }}@endif
+                                        </p>
+                                        @if($content->description ?? null)
+                                            <p class="mt-1 line-clamp-6 whitespace-pre-wrap break-words text-slate-700 dark:text-slate-200">{{ $content->description }}</p>
+                                        @endif
+                                        @if($content instanceof \App\Models\GroupFile)
+                                            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">{{ Number::fileSize($content->size) }} · {{ $content->mime_type }}</p>
+                                        @elseif(($content->photo ?? $content->cover ?? null))
+                                            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Photo attached</p>
+                                        @endif
                                     @else
                                         @if($content->body)
                                             <p class="mt-1 whitespace-pre-wrap break-words text-slate-700 dark:text-slate-200">{{ $content->body }}</p>

@@ -18,7 +18,7 @@
                     <form method="POST" action="{{ route('posts.store') }}" enctype="multipart/form-data" data-post-form class="mb-4 rounded-2xl bg-white p-4 shadow-sm dark:bg-slate-900">
                         @csrf
                         <input type="hidden" name="group_id" value="{{ $group->id }}">
-                        <textarea name="body" aria-label="Write a post in this group" rows="3" maxlength="5000" required placeholder="Share an update with this group..." class="w-full resize-none rounded-xl border-slate-200 text-sm dark:border-slate-700 dark:bg-slate-800"></textarea>
+                        <input type="hidden" name="_draft" value="post-group-{{ $group->id }}"><textarea name="body" data-draft="post-group-{{ $group->id }}" aria-label="Write a post in this group" rows="3" maxlength="5000" required placeholder="Share an update with this group..." class="w-full resize-none rounded-xl border-slate-200 text-sm dark:border-slate-700 dark:bg-slate-800"></textarea>
                         @if($group->is_private)
                             <input type="hidden" name="visibility" value="group">
                         @else
@@ -48,7 +48,7 @@
             <aside class="space-y-4">
                 <div class="rounded-2xl bg-white p-5 shadow-sm dark:bg-slate-900">
                     <h2 class="font-bold">Members</h2>
-                    <p class="mt-1 text-xs text-slate-600 dark:text-slate-300">Owned by {{ $group->owner->name }}</p>
+                    <p class="mt-1 text-xs text-slate-600 dark:text-slate-300">Owned by {{ $group->owner->name }}<x-report-button type="group" :id="$group->id" :owner="$group->owner_id" label="Report group" class="ml-2" /></p>
                     <div class="mt-3 space-y-2">
                         @foreach($members as $member)
                             <a href="{{ route('profile.show', $member) }}" class="flex items-center gap-2 text-sm hover:text-primary-600 dark:hover:text-primary-300">
@@ -105,6 +105,9 @@
                                         @endif
                                         <span class="block truncate text-xs text-slate-500 dark:text-slate-400">{{ $file->uploader->name }} · {{ Number::fileSize($file->size) }} · {{ $file->created_at->diffForHumans() }}</span>
                                     </div>
+                                    @if($canPost)
+                                        <x-report-button type="group_file" :id="$file->id" :owner="$file->uploaded_by" class="shrink-0 rounded-lg px-2 py-1" aria-label="Report {{ $file->name }}" />
+                                    @endif
                                     @if($canManageFiles || $file->uploaded_by === auth()->id())
                                         <form method="POST" action="{{ route('groups.files.destroy', $file) }}" data-confirm="Delete {{ $file->name }}? Nobody in the group will be able to download it any more.">
                                             @csrf @method('DELETE')

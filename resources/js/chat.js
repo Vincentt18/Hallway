@@ -1,4 +1,5 @@
 import { alertDialog, showToast } from './dialog';
+import { clearDraft } from './drafts';
 
 const csrf = document.querySelector('meta[name="csrf-token"]')?.content;
 
@@ -148,6 +149,7 @@ if (chatForm && chatMessages) {
             const data = await sendChat(chatForm);
             appendMessage(data.message);
             chatForm.reset();
+            if (input?.dataset.draft) clearDraft(input.dataset.draft);
             showAttachment();
             resizeInput();
         } catch (error) {

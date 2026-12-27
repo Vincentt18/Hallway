@@ -89,7 +89,7 @@
                                 <x-icon name="photo" class="h-5 w-5" />
                                 <input type="file" name="image" accept="image/jpeg,image/png,image/webp" class="sr-only" id="chat-image" aria-label="Attach image" data-chat-image>
                             </label>
-                            <textarea name="body" rows="1" maxlength="5000" placeholder="Write a message..." aria-label="Message" data-chat-input
+                            <textarea name="body" rows="1" maxlength="5000" placeholder="Write a message..." aria-label="Message" data-chat-input data-draft="chat-{{ $conversation->id }}" data-draft-quiet
                                       class="max-h-32 min-h-10 min-w-0 flex-1 resize-none rounded-xl border-slate-200 py-2 text-sm focus:border-primary-500 focus:ring-primary-500 dark:border-slate-700 dark:bg-slate-800"></textarea>
                             <button type="submit" class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary-500 text-white hover:bg-primary-600 disabled:opacity-50" aria-label="Send">
                                 <x-icon name="send" class="h-5 w-5" />

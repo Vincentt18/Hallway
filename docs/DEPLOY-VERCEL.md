@@ -161,6 +161,7 @@ MAIL_PORT=587
 MAIL_USERNAME=your-smtp-username
 MAIL_PASSWORD=your-smtp-password
 MAIL_FROM_ADDRESS=no-reply@hallway.example.edu
+MAIL_DAILY_LIMIT=300                   # your email plan's daily limit (Brevo free: 300)
 
 SESSION_ENCRYPT=true
 CRON_SECRET=a-long-random-string       # see below
@@ -172,6 +173,11 @@ CRON_SECRET=a-long-random-string       # see below
 - **`CRON_SECRET`:** any long random string, for example from
   `php -r "echo bin2hex(random_bytes(32));"`. Vercel sends it to `/cron/maintenance`
   automatically; without it the nightly clean-up does nothing.
+- **`MAIL_DAILY_LIMIT`:** how many emails your email service sends a day. The admin
+  dashboard counts every email Hallway sends and warns at 80%. Once the limit is reached,
+  new students are told their verification email will come tomorrow (they tap *Resend*)
+  instead of signing-up failing. Open registration one class or grade at a time to spread
+  sign-ups out.
 - **`MYSQL_ATTR_SSL_CA`:** the path above is the CA bundle inside Vercel's servers. Use it
   exactly as written.
 - **Don't add `APP_DEBUG=true`.** An error page would then show your settings, including

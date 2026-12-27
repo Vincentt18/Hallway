@@ -17,7 +17,7 @@
             @if($event->location)
                 <p class="mt-2 flex items-center gap-1.5 text-sm text-slate-500 dark:text-slate-400"><x-icon name="pin" class="h-4 w-4" />{{ $event->location }}</p>
             @endif
-            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Organised by {{ $event->creator->name }} · {{ $event->rsvps_count }} {{ Str::plural('response', $event->rsvps_count) }}</p>
+            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Organised by {{ $event->creator->name }} · {{ $event->rsvps_count }} {{ Str::plural('response', $event->rsvps_count) }}<x-report-button type="event" :id="$event->id" :owner="$event->creator_id" label="Report event" class="ml-2" /></p>
             @if($event->description)
                 <p class="mt-5 whitespace-pre-line leading-7 text-slate-600 dark:text-slate-300">{{ $event->description }}</p>
             @endif

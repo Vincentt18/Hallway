@@ -2,9 +2,12 @@
 
 namespace App\Providers;
 
+use App\Support\MailBudget;
 use App\Support\MediaCleanup;
 use App\View\Composers\NavigationComposer;
 use Illuminate\Http\Middleware\TrustProxies;
+use Illuminate\Mail\Events\MessageSent;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -27,6 +30,9 @@ class AppServiceProvider extends ServiceProvider
         if (config('app.trusted_proxies') !== null) {
             TrustProxies::at(config('app.trusted_proxies'));
         }
+
+        // Count every email sent, to stay under the email service's daily limit.
+        Event::listen(MessageSent::class, fn (MessageSent $event) => MailBudget::record($event->data['__laravel_notification'] ?? null));
 
         // Deleting content also deletes its photos and files.
         MediaCleanup::register();

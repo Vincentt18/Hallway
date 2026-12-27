@@ -6,7 +6,7 @@
                 @csrf
                 <div class="flex items-start gap-3">
                     <x-avatar :user="auth()->user()" />
-                    <textarea name="body" aria-label="Write a post" rows="3" maxlength="5000" required placeholder="Share something with your school..." class="w-full resize-y rounded-xl border-slate-200 text-sm focus:border-primary-500 focus:ring-primary-500 dark:border-slate-700 dark:bg-slate-800">{{ old('body') }}</textarea>
+                    <input type="hidden" name="_draft" value="post-home"><textarea name="body" data-draft="post-home" aria-label="Write a post" rows="3" maxlength="5000" required placeholder="Share something with your school..." class="w-full resize-y rounded-xl border-slate-200 text-sm focus:border-primary-500 focus:ring-primary-500 dark:border-slate-700 dark:bg-slate-800">{{ old('body') }}</textarea>
                 </div>
                 {{-- Thumbnails of the chosen photos (filled in by feed.js). --}}
                 <div data-photo-preview class="mt-3 hidden grid-cols-4 gap-2 pl-[52px]"></div>

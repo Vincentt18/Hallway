@@ -77,6 +77,49 @@ class CommentController extends Controller
         ], 201);
     }
 
+    /**
+     * Lets the author fix a comment in the first few minutes after posting. The comment is
+     * marked "edited", and the same language rules apply as when posting.
+     */
+    public function update(Request $request, Comment $comment): JsonResponse
+    {
+        abort_unless(
+            $comment->post && Post::visibleTo($request->user())->whereKey($comment->post_id)->exists(),
+            403,
+        );
+        abort_unless(
+            $comment->canBeEditedBy($request->user()),
+            403,
+            'Comments can only be edited in the first '.Comment::EDIT_MINUTES.' minutes after posting.',
+        );
+        $body = trim((string) $request->validate(['body' => ['required', 'string', 'max:2000']])['body']);
+        if ($body === '') {
+            throw ValidationException::withMessages(['body' => 'A comment cannot be empty.']);
+        }
+        $word = BannedWord::detect($body);
+        if ($word && $word->severity === 'block') {
+            throw ValidationException::withMessages(['body' => 'This comment contains language that is not allowed.']);
+        }
+
+        if ($body !== $comment->body) {
+            $comment->update(['body' => $body, 'edited_at' => now()]);
+        }
+        $warning = $word && $word->severity === 'warn';
+        if ($warning) {
+            ContentFlag::raise($comment, $request->user(), $word->word);
+        }
+        $comment->load('author');
+
+        return response()->json([
+            'ok' => true,
+            'warning' => $warning,
+            'html' => view('posts.partials.comment-line', [
+                'comment' => $comment,
+                'replyTo' => $comment->parent_id ?? $comment->id,
+            ])->render(),
+        ]);
+    }
+
     public function destroy(Comment $comment): JsonResponse
     {
         $this->authorize('delete', $comment);

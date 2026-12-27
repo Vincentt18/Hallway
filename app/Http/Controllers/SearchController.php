@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Event;
 use App\Models\Friendship;
+use App\Models\LostFoundItem;
+use App\Models\Poll;
 use App\Models\Post;
 use App\Models\SchoolGroup;
 use App\Models\User;
@@ -21,6 +23,8 @@ class SearchController extends Controller
         $groups = collect();
         $posts = collect();
         $events = collect();
+        $lostFound = collect();
+        $polls = collect();
 
         if ($query !== '') {
             // Student IDs are school records: only staff can find people by them. Students
@@ -60,6 +64,16 @@ class SearchController extends Controller
                 ->get();
             $events = Event::where(fn ($q) => Like::contains(Like::contains($q, 'title', $query), 'location', $query, 'or'))
                 ->latest('starts_at')->limit(20)->get();
+            $lostFound = LostFoundItem::where(fn ($q) => Like::contains(
+                Like::contains(Like::contains($q, 'title', $query), 'description', $query, 'or'),
+                'location', $query, 'or',
+            ))
+                // Still-missing things first; claimed ones are back with their owner.
+                ->orderByRaw("CASE WHEN status = 'claimed' THEN 1 ELSE 0 END")
+                ->latest()->limit(6)->get();
+            $polls = Poll::where(fn ($q) => Like::contains($q, 'question', $query)
+                ->orWhereHas('options', fn ($options) => Like::contains($options, 'label', $query)))
+                ->latest()->limit(6)->get();
         }
 
         // Each person's friend status in one query instead of one per result.
@@ -75,6 +89,6 @@ class SearchController extends Controller
             'friendship' => $friendStatuses->get($user->id),
         ]])->all();
 
-        return view('search.index', compact('query', 'users', 'groups', 'posts', 'events', 'friendStatuses'));
+        return view('search.index', compact('query', 'users', 'groups', 'posts', 'events', 'lostFound', 'polls', 'friendStatuses'));
     }
 }

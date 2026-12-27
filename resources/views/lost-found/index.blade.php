@@ -22,9 +22,12 @@
             </div>
         </form>
 
-        <nav class="mt-5 flex gap-2 overflow-x-auto pb-1" aria-label="Show items">
+        <x-list-search class="mt-5" :action="route('lost-found.index')" :value="$search" :keep="['status' => $filter === 'all' ? null : $filter]"
+            label="Search Lost & Found" placeholder="Search items, descriptions and places" />
+
+        <nav class="mt-4 flex gap-2 overflow-x-auto pb-1" aria-label="Show items">
             @foreach(\App\Http\Controllers\LostFoundController::FILTERS as $key => $label)
-                <a href="{{ route('lost-found.index', $key === 'all' ? [] : ['status' => $key]) }}" @if($filter === $key) aria-current="page" @endif
+                <a href="{{ route('lost-found.index', array_filter(['status' => $key === 'all' ? null : $key, 'q' => $search])) }}" @if($filter === $key) aria-current="page" @endif
                    class="shrink-0 rounded-full px-4 py-2 text-sm font-semibold {{ $filter === $key ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900' : 'bg-white text-slate-700 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800' }}">
                     {{ $label }} <span class="{{ $filter === $key ? 'opacity-80' : 'text-slate-500 dark:text-slate-400' }}">{{ $counts[$key] ?? 0 }}</span>
                 </a>
@@ -34,7 +37,7 @@
         <div class="mt-4 grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
             @forelse($items as $item)
                 @php($canManage = $item->canBeManagedBy(auth()->user()))
-                <article class="flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm dark:bg-slate-900" data-lost-item="{{ $item->id }}">
+                <article id="item-{{ $item->id }}" class="flex scroll-mt-24 flex-col overflow-hidden rounded-2xl bg-white shadow-sm target:ring-2 target:ring-primary-500 dark:bg-slate-900" data-lost-item="{{ $item->id }}">
                     @if($item->photo)
                         <img src="{{ \App\Support\Media::url($item->photo) }}" alt="Photo of {{ $item->title }}" class="h-44 w-full object-cover {{ $item->isClaimed() ? 'opacity-60' : '' }}">
                     @else
@@ -78,6 +81,7 @@
                             <p class="min-w-0 flex-1 truncate text-xs text-slate-500 dark:text-slate-400">
                                 {{ $item->user_id === auth()->id() ? 'You' : $item->user->name }} · {{ $item->created_at->diffForHumans() }}
                             </p>
+                            <x-report-button type="lost_found" :id="$item->id" :owner="$item->user_id" class="shrink-0" />
                         </div>
 
                         @if($canManage)
@@ -100,7 +104,11 @@
                 </article>
             @empty
                 <div class="rounded-2xl bg-white shadow-sm sm:col-span-2 lg:col-span-3 dark:bg-slate-900">
-                    @if($filter === 'all')
+                    @if($search !== '')
+                        <x-empty-state icon="search" :title="'Nothing matches “'.$search.'”'">
+                            <x-slot:description>Try another word, or check the other tabs: claimed items are listed separately.</x-slot:description>
+                        </x-empty-state>
+                    @elseif($filter === 'all')
                         <x-empty-state icon="lost-found" title="Nothing lost or found right now">
                             <x-slot:description>Lost something, or found something that isn't yours? Post it so its owner can find it.</x-slot:description>
                             <button type="button" data-toggle-target="[data-lost-form]" class="rounded-xl bg-primary-500 px-4 py-2 text-sm font-semibold text-white">Post an item</button>

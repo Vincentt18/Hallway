@@ -3,8 +3,10 @@
 namespace App\Models;
 
 use App\Support\Blocks;
+use App\Support\MailBudget;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -13,6 +15,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Collection;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class User extends Authenticatable implements MustVerifyEmail
 {
@@ -62,6 +65,7 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return [
             'email_verified_at' => 'datetime',
+            'last_active_at' => 'datetime',
             'password' => 'hashed',
             'last_seen_at' => 'datetime',
         ];
@@ -245,5 +249,36 @@ class User extends Authenticatable implements MustVerifyEmail
             $friendship->status === 'pending' => 'incoming',
             default => 'none',
         };
+    }
+
+    /**
+     * Sends the verification email, unless today's email allowance is used up or the email
+     * service refuses it. Signing up and "Resend" then still work, and the verify page says
+     * what happened (session "verification_email": sent, deferred or failed).
+     */
+    public function sendEmailVerificationNotification(): void
+    {
+        $result = $this->trySendingVerificationEmail();
+        if (app()->bound('session') && app('session')->isStarted()) {
+            session()->put('verification_email', $result);
+        }
+    }
+
+    /** @return 'sent'|'deferred'|'failed' */
+    public function trySendingVerificationEmail(): string
+    {
+        if (MailBudget::exhausted()) {
+            return 'deferred';
+        }
+
+        try {
+            $this->notify(new VerifyEmail);
+        } catch (TransportExceptionInterface $exception) {
+            report($exception);
+
+            return 'failed';
+        }
+
+        return 'sent';
     }
 }

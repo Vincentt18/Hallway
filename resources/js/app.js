@@ -3,6 +3,7 @@ import './bootstrap';
 import Alpine from '@alpinejs/csp';
 import { registerComponents } from './components';
 import './dom-actions';
+import './drafts';
 import './badges';
 import './animations';
 import './feed';

@@ -40,7 +40,7 @@ test('the sign-up chart has a bar for each of the last 30 days, quiet days inclu
 
     $html = $this->actingAs($this->admin)->get(route('admin.dashboard'))->assertOk()->getContent();
 
-    expect(substr_count($html, ' new</title></rect>'))->toBe(30)
+    expect(preg_match_all('/ new accounts?<\/title><\/rect>/', $html))->toBe(30)
         ->and($html)->toContain('fill-slate-200')       // a day nobody joined
         ->and($html)->toContain('fill-primary-500')     // a day someone did
         ->and($html)->toContain('<span class="font-bold text-slate-900 dark:text-white">4</span> joined')

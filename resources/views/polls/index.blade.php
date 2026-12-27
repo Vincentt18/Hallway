@@ -15,6 +15,7 @@
                 </div>
             </form>
         @endif
+        <x-list-search class="mt-5" :action="route('polls.index')" :value="$search" label="Search polls" placeholder="Search questions and answers" />
         <div class="mt-5 space-y-4">
             @php($lastSection = null)
             @forelse($polls as $poll)
@@ -27,7 +28,7 @@
                     <h2 @class(['text-sm font-bold uppercase tracking-wide text-slate-600 dark:text-slate-300', 'pt-3' => $lastSection !== null])>{{ $section === 'Open' ? 'Open polls' : 'Closed polls' }}</h2>
                     @php($lastSection = $section)
                 @endif
-                <article class="rounded-2xl bg-white p-5 shadow-sm dark:bg-slate-900" data-poll="{{ $poll->id }}">
+                <article id="poll-{{ $poll->id }}" class="scroll-mt-24 rounded-2xl bg-white p-5 shadow-sm target:ring-2 target:ring-primary-500 dark:bg-slate-900" data-poll="{{ $poll->id }}">
                     <div class="flex items-start justify-between gap-3">
                         <div class="min-w-0">
                             <h3 class="font-bold">{{ $poll->question }}</h3>
@@ -120,9 +121,15 @@
                 </article>
             @empty
                 <div class="rounded-2xl bg-white shadow-sm dark:bg-slate-900">
+                    @if($search !== '')
+                    <x-empty-state icon="search" :title="'No polls match “'.$search.'”'">
+                        <x-slot:description>Try another word from the question or one of its answers.</x-slot:description>
+                    </x-empty-state>
+                    @else
                     <x-empty-state icon="polls" title="No polls yet">
                         <x-slot:description>{{ in_array(auth()->user()->role, ['teacher', 'admin']) ? 'Ask your school a question with the form above.' : 'When teachers ask the school a question, you can vote here.' }}</x-slot:description>
                     </x-empty-state>
+                    @endif
                 </div>
             @endforelse
         </div>

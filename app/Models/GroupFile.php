@@ -19,6 +19,11 @@ class GroupFile extends Model
         return $this->belongsTo(User::class, 'uploaded_by')->withDefault(User::deletedPlaceholder(...));
     }
 
+    public function group(): BelongsTo
+    {
+        return $this->belongsTo(SchoolGroup::class, 'group_id');
+    }
+
     /**
      * The uploader can remove their own file; the group's owner, its moderators and
      * administrators can remove any file in it.

@@ -4,9 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Report\StoreReportRequest;
 use App\Models\Comment;
+use App\Models\Event;
+use App\Models\GroupFile;
+use App\Models\LostFoundItem;
 use App\Models\Message;
 use App\Models\Post;
 use App\Models\Report;
+use App\Models\SchoolGroup;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
@@ -18,11 +22,16 @@ class ReportController extends Controller
         'comment' => Comment::class,
         'user' => User::class,
         'message' => Message::class,
+        'lost_found' => LostFoundItem::class,
+        'event' => Event::class,
+        'group' => SchoolGroup::class,
+        'group_file' => GroupFile::class,
     ];
 
     /**
      * Sends something to the administrators' Reports page. People can only report what they
-     * can see (a chat message only from inside that chat), never their own content, and a
+     * can see (a chat message only from inside that chat, a group file only as a member of
+     * the group), never their own content, and a
      * second report of the same thing while the first is still open isn't added again.
      */
     public function store(StoreReportRequest $request): JsonResponse
@@ -62,7 +71,10 @@ class ReportController extends Controller
             $item instanceof Message => $item->conversation?->users()->whereKey($reporter->id)->exists() ?? false,
             $item instanceof Comment => $item->post && Post::visibleTo($reporter)->whereKey($item->post_id)->exists(),
             $item instanceof Post => Post::visibleTo($reporter)->whereKey($item->id)->exists(),
-            default => true,
+            // Shared files are only listed for the group's approved members.
+            $item instanceof GroupFile => $reporter->groups()
+                ->wherePivot('group_id', $item->group_id)->wherePivot('status', 'approved')->exists(),
+            default => true, // Lost & found items, events and groups are listed for everyone
         };
     }
 
@@ -71,6 +83,9 @@ class ReportController extends Controller
         return match (true) {
             $item instanceof User => $item->id,
             $item instanceof Message => $item->sender_id,
+            $item instanceof Event => $item->creator_id,
+            $item instanceof SchoolGroup => $item->owner_id,
+            $item instanceof GroupFile => $item->uploaded_by,
             default => $item->user_id,
         };
     }

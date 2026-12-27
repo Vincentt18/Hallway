@@ -9,7 +9,7 @@
         <form action="{{ route('search') }}" method="GET" role="search" class="hidden flex-1 md:block">
             <label class="relative block max-w-md">
                 <span class="pointer-events-none absolute inset-y-0 left-3 grid place-items-center text-slate-500 dark:text-slate-400"><x-icon name="search" class="h-4 w-4" /></span>
-                <input type="search" name="q" aria-label="Search" value="{{ request('q') }}" placeholder="Search people, groups, posts and events" class="h-10 w-full rounded-xl border-slate-200 bg-slate-50 pl-9 pr-3 text-sm dark:border-slate-700 dark:bg-slate-900">
+                <input type="search" name="q" aria-label="Search" value="{{ request('q') }}" placeholder="Search people, posts, groups, lost items and more" class="h-10 w-full rounded-xl border-slate-200 bg-slate-50 pl-9 pr-3 text-sm dark:border-slate-700 dark:bg-slate-900">
             </label>
         </form>
 

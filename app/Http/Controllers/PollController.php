@@ -6,6 +6,7 @@ use App\Models\ActivityLog;
 use App\Models\Poll;
 use App\Models\PollOption;
 use App\Models\PollVote;
+use App\Support\Like;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -14,18 +15,22 @@ use Illuminate\View\View;
 
 class PollController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
+        $search = trim((string) $request->string('q'));
         $polls = Poll::with(['creator', 'options' => fn ($query) => $query->withCount('votes')])
             ->withCount('votes')
+            ->when($search !== '', fn ($query) => $query->where(fn ($q) => Like::contains($q, 'question', $search)
+                ->orWhereHas('options', fn ($options) => Like::contains($options, 'label', $search))))
             // Open polls first (the ones people can still vote in), then closed ones; newest
             // first within each.
             ->orderByRaw('CASE WHEN closes_at IS NOT NULL AND closes_at <= ? THEN 1 ELSE 0 END', [now()])
             ->latest()
-            ->paginate(12);
+            ->paginate(12)
+            ->withQueryString();
         $votes = PollVote::where('user_id', request()->user()->id)->pluck('poll_option_id', 'poll_id');
 
-        return view('polls.index', compact('polls', 'votes'));
+        return view('polls.index', compact('polls', 'votes', 'search'));
     }
 
     public function vote(Request $request, Poll $poll): JsonResponse

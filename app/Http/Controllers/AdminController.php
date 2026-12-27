@@ -5,6 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\ActivityLog;
 use App\Models\Comment;
 use App\Models\ContentFlag;
+use App\Models\Event;
+use App\Models\GroupFile;
+use App\Models\LostFoundItem;
 use App\Models\Message;
 use App\Models\Post;
 use App\Models\Report;
@@ -18,6 +21,7 @@ use App\Notifications\ReportOutcomeNotification;
 use App\Support\Branding;
 use App\Support\GroupHandover;
 use App\Support\ImageSanitizer;
+use App\Support\MailBudget;
 use App\Support\Media;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Http\RedirectResponse;
@@ -38,6 +42,16 @@ class AdminController extends Controller
             'open_flags' => ContentFlag::where('status', 'open')->count(),
             'new_suggestions' => Suggestion::where('status', 'new')->count(),
             'groups' => SchoolGroup::count(),
+            // Students who opened Hallway in the last 7 days.
+            'active_week' => User::where('role', 'student')->where('last_active_at', '>=', now()->subDays(7))->count(),
+            'emails_today' => MailBudget::sentToday(),
+        ];
+        $mail = [
+            'limit' => MailBudget::limit(),
+            'sent' => $stats['emails_today'],
+            'verification' => MailBudget::sentToday('verification'),
+            'warning' => MailBudget::nearlyExhausted(),
+            'exhausted' => MailBudget::exhausted(),
         ];
         // One entry per day for the last 30 days, including days nobody signed up, so the chart
         // shows quiet days as gaps rather than skipping them.
@@ -49,9 +63,17 @@ class AdminController extends Controller
             'date' => $day = today()->subDays($daysAgo),
             'count' => (int) ($perDay[$day->toDateString()] ?? 0),
         ]);
+        $postsByDay = Post::selectRaw('DATE(created_at) as date, COUNT(*) as count')
+            ->where('created_at', '>=', today()->subDays(29))
+            ->groupBy('date')
+            ->pluck('count', 'date');
+        $postsPerDay = collect(range(29, 0))->map(fn (int $daysAgo) => [
+            'date' => $day = today()->subDays($daysAgo),
+            'count' => (int) ($postsByDay[$day->toDateString()] ?? 0),
+        ]);
         $reports = Report::with(['reporter', 'reportable'])->where('status', 'open')->latest()->limit(6)->get();
 
-        return view('admin.dashboard', compact('stats', 'newUsers', 'reports'));
+        return view('admin.dashboard', compact('stats', 'newUsers', 'postsPerDay', 'mail', 'reports'));
     }
 
     public function users(Request $request): View
@@ -139,6 +161,10 @@ class AdminController extends Controller
                 Post::class => ['author', 'images', 'group'],
                 Comment::class => ['author', 'post.author'],
                 Message::class => ['sender'],
+                LostFoundItem::class => ['user'],
+                Event::class => ['creator'],
+                SchoolGroup::class => ['owner'],
+                GroupFile::class => ['uploader', 'group'],
             ]),
         ])->latest()->paginate(20);
 
@@ -174,6 +200,10 @@ class AdminController extends Controller
                 'Comment' => 'comment',
                 'Message' => 'message',
                 'User' => 'profile',
+                'LostFoundItem' => 'Lost & found post',
+                'Event' => 'event',
+                'SchoolGroup' => 'group',
+                'GroupFile' => 'group file',
                 default => 'post',
             };
             $report->reporter->notify(new ReportOutcomeNotification($validated['status'], $what));

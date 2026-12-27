@@ -36,7 +36,8 @@ class Report extends Model
 
     /**
      * The person responsible for the reported content: the user themselves, a message's
-     * sender, or a post's or comment's author.
+     * sender, a post's or comment's author, whoever posted a Lost & found item, created an
+     * event, owns a group or shared a file.
      */
     public function contentOwner(): ?User
     {
@@ -46,6 +47,10 @@ class Report extends Model
             $content === null => null,
             $content instanceof User => $content,
             $content instanceof Message => $content->sender,
+            $content instanceof LostFoundItem => $content->user,
+            $content instanceof Event => $content->creator,
+            $content instanceof SchoolGroup => $content->owner,
+            $content instanceof GroupFile => $content->uploader,
             default => $content->author ?? null,
         };
 

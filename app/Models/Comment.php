@@ -16,7 +16,23 @@ class Comment extends Model
     /** @use HasFactory<CommentFactory> */
     use HasFactory, SoftDeletes;
 
-    protected $fillable = ['post_id', 'user_id', 'parent_id', 'body'];
+    /** How long after posting its author can still edit a comment. */
+    public const EDIT_MINUTES = 15;
+
+    protected $fillable = ['post_id', 'user_id', 'parent_id', 'body', 'edited_at'];
+
+    protected function casts(): array
+    {
+        return ['edited_at' => 'datetime'];
+    }
+
+    /** Its author can fix it for the first few minutes, while few people have read it. */
+    public function canBeEditedBy(User $user): bool
+    {
+        return $this->user_id === $user->id
+            && $this->created_at !== null
+            && $this->created_at->gt(now()->subMinutes(self::EDIT_MINUTES));
+    }
 
     public function post(): BelongsTo
     {

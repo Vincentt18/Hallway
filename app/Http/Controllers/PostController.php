@@ -119,6 +119,12 @@ class PostController extends Controller
             ? redirect()->route('groups.show', $group)
             : redirect()->route('dashboard');
 
+        // The browser keeps an unsent draft of the post box until the post is saved.
+        $draft = preg_replace('/[^a-z0-9-]/', '', (string) $request->input('_draft'));
+        if ($draft !== '') {
+            $redirect->with('cleared_draft', $draft);
+        }
+
         return $request->expectsJson()
             ? response()->json(['ok' => true, 'post_id' => $post->id, 'warning' => $warning], 201)
             : $redirect->with('status', $warning

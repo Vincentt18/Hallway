@@ -280,8 +280,9 @@ class SchoolGroupController extends Controller
 
     public function downloadFile(Request $request, GroupFile $file)
     {
-        $group = $file->group_id ? $request->user()->groups()->wherePivot('group_id', $file->group_id)->wherePivot('status', 'approved')->exists() : false;
-        abort_unless($group, 403);
+        // Members download the group's files; administrators can also open one that was reported.
+        $member = $file->group_id && $request->user()->groups()->wherePivot('group_id', $file->group_id)->wherePivot('status', 'approved')->exists();
+        abort_unless($member || $request->user()->role === 'admin', 403);
 
         return Media::respond(Media::privateDisk(), $file->path, $file->name);
     }

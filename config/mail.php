@@ -113,4 +113,17 @@ return [
         'name' => env('MAIL_FROM_NAME', 'Example'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Daily Sending Limit
+    |--------------------------------------------------------------------------
+    |
+    | How many emails the email service accepts a day (Brevo's free plan: 300).
+    | The admin dashboard warns near it, and verification emails wait for the
+    | next day once it's reached. 0 means no limit.
+    |
+    */
+
+    'daily_limit' => (int) env('MAIL_DAILY_LIMIT', 300),
+
 ];

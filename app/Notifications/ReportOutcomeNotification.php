@@ -13,7 +13,7 @@ class ReportOutcomeNotification extends Notification
 {
     use Queueable;
 
-    /** @param string $what "post", "comment", "message" or "profile" */
+    /** @param string $what what was reported, such as "post", "event" or "group file" */
     public function __construct(private string $outcome, private string $what) {}
 
     public function via(object $notifiable): array
@@ -23,13 +23,15 @@ class ReportOutcomeNotification extends Notification
 
     public function toArray(object $notifiable): array
     {
+        $what = (preg_match('/^[aeiou]/i', $this->what) ? 'an ' : 'a ').$this->what;
+
         return [
             'type' => 'report_outcome',
             'outcome' => $this->outcome,
             'title' => 'Your report was reviewed',
             'message' => $this->outcome === 'resolved'
-                ? "Thanks for reporting a {$this->what}. A school administrator looked into it and took action."
-                : "Thanks for reporting a {$this->what}. A school administrator reviewed it and found it doesn't break the school rules. If it keeps happening, you can report it again or block the person.",
+                ? "Thanks for reporting {$what}. A school administrator looked into it and took action."
+                : "Thanks for reporting {$what}. A school administrator reviewed it and found it doesn't break the school rules. If it keeps happening, you can report it again or block the person.",
         ];
     }
 }

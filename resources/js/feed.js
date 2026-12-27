@@ -151,6 +151,40 @@ document.addEventListener('click', (event) => {
     if (reply) openCommentForm(reply.closest('article'), reply.dataset.replyComment);
 });
 
+// Edit on your own comment, for its first few minutes. Delegated, so it also works on
+// comments added later (your new comment, "View all comments").
+document.addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-edit-comment]');
+    if (!button) return;
+    const line = button.closest('[data-comment]');
+    if (Date.now() > Number(button.dataset.editUntil || 0)) {
+        button.remove();
+        alertDialog({ title: 'Too late to edit', message: 'Comments can only be edited in the first 15 minutes after posting.' });
+        return;
+    }
+    const body = await promptDialog({
+        title: 'Edit comment',
+        label: 'Comment',
+        value: line?.querySelector('[data-comment-body]')?.textContent || '',
+        multiline: true,
+        maxLength: 2000,
+        confirmLabel: 'Save changes',
+    });
+    if (body === null) return;
+    try {
+        const data = await request(`/comments/${button.dataset.editComment}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams({ body }),
+        });
+        // Rendered and escaped by the same Blade partial as the rest of the comments.
+        if (line) line.outerHTML = data.html;
+        showToast(data.warning ? 'Comment saved. A moderator will review the wording.' : 'Comment saved.');
+    } catch (error) {
+        showToast(error.message, 'error');
+    }
+});
+
 // Photo picker on the post form: at most 4 photos, shown as thumbnails before posting.
 const MAX_PHOTOS = 4;
 document.querySelectorAll('[data-photo-input]').forEach((input) => {
