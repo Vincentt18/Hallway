@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AdminSuggestionController;
 use App\Http\Controllers\BannedWordController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\ContentFlagController;
@@ -61,6 +62,8 @@ Route::middleware(['auth', 'approved', 'verified', 'role:admin'])->prefix('admin
     Route::get('/banned-words', [BannedWordController::class, 'index'])->name('banned-words');
     Route::post('/banned-words', [BannedWordController::class, 'store'])->name('banned-words.store');
     Route::delete('/banned-words/{word}', [BannedWordController::class, 'destroy'])->name('banned-words.delete');
+    Route::get('/suggestions', [AdminSuggestionController::class, 'index'])->name('suggestions');
+    Route::patch('/suggestions/{suggestion}', [AdminSuggestionController::class, 'update'])->name('suggestions.update');
     Route::get('/activity-logs', [ActivityLogController::class, 'index'])->name('activity-logs');
     Route::get('/settings', [AdminController::class, 'settings'])->name('settings');
     Route::patch('/settings', [AdminController::class, 'updateSettings'])->name('settings.update');

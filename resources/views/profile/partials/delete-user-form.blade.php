@@ -2,8 +2,9 @@
     <header>
         <h2 class="text-lg font-bold text-rose-700 dark:text-rose-300">Delete account</h2>
         <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">
-            This can't be undone. Your account, photos, chat pictures and shared files are removed for good.
-            Posts, comments and messages you wrote stay, credited to "Deleted user".
+            This can't be undone. Your account is removed for good, along with everything you added:
+            posts, comments, messages, photos, shared files and suggestions. Groups you own are deleted
+            for all their members, and so are events and polls you created.
         </p>
     </header>
 

@@ -86,6 +86,11 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(Friendship::class, 'addressee_id');
     }
 
+    public function suggestions(): HasMany
+    {
+        return $this->hasMany(Suggestion::class);
+    }
+
     public function groups(): BelongsToMany
     {
         return $this->belongsToMany(SchoolGroup::class, 'group_members', 'user_id', 'group_id')

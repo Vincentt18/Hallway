@@ -5,6 +5,7 @@ namespace App\View\Composers;
 use App\Models\ContentFlag;
 use App\Models\Message;
 use App\Models\Report;
+use App\Models\Suggestion;
 use App\Models\User;
 use Illuminate\View\View;
 
@@ -56,6 +57,7 @@ class NavigationComposer
                 $item('Users', 'users', 'admin.users', 'admin.users', User::where('status', 'pending')->count()),
                 $item('Reports', 'reports', 'admin.reports', 'admin.reports', Report::where('status', 'open')->count()),
                 $item('Review queue', 'review', 'admin.flags', 'admin.flags', ContentFlag::where('status', 'open')->count()),
+                $item('Suggestions', 'suggestions', 'admin.suggestions', 'admin.suggestions', Suggestion::where('status', 'new')->count()),
                 $item('Posts', 'posts', 'admin.posts', 'admin.posts'),
                 $item('Groups', 'groups', 'admin.groups', 'admin.groups'),
                 $item('Events', 'events', 'admin.events', 'admin.events'),

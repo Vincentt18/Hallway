@@ -11,6 +11,7 @@ use App\Models\Report;
 use App\Models\SchoolGroup;
 use App\Models\SchoolRoster;
 use App\Models\Setting;
+use App\Models\Suggestion;
 use App\Models\User;
 use App\Notifications\ModerationWarningNotification;
 use App\Support\Branding;
@@ -31,6 +32,7 @@ class AdminController extends Controller
             'posts_today' => Post::whereDate('created_at', today())->count(),
             'open_reports' => Report::where('status', 'open')->count(),
             'open_flags' => ContentFlag::where('status', 'open')->count(),
+            'new_suggestions' => Suggestion::where('status', 'new')->count(),
             'groups' => SchoolGroup::count(),
         ];
         $newUsers = User::selectRaw('DATE(created_at) as date, COUNT(*) as count')

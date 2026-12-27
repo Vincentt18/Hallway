@@ -10,9 +10,12 @@ use Illuminate\View\View;
 
 class SuggestionController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        return view('suggestions.index');
+        // The student's own suggestions, so they can see what happened to each one.
+        $suggestions = $request->user()->suggestions()->with('responder')->latest()->limit(20)->get();
+
+        return view('suggestions.index', compact('suggestions'));
     }
 
     public function store(Request $request): RedirectResponse
@@ -29,6 +32,6 @@ class SuggestionController extends Controller
             'subject_id' => $suggestion->id,
         ]);
 
-        return back()->with('status', 'Suggestion submitted.');
+        return back()->with('status', 'Thanks! Your suggestion was sent to the school.');
     }
 }
