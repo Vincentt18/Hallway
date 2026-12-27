@@ -78,6 +78,13 @@ class DatabaseSeeder extends Seeder
             'type' => 'club',
             'is_private' => false,
         ]);
+        // The owner is a member too, as when a teacher creates a group in the app.
+        GroupMember::create([
+            'group_id' => $group->id,
+            'user_id' => $group->owner_id,
+            'role' => 'owner',
+            'status' => 'approved',
+        ]);
 
         foreach ($students->take(12) as $student) {
             GroupMember::create([

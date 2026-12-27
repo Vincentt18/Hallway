@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Support\Facades\Notification;
@@ -10,7 +11,7 @@ test('demo seeder refuses to create sample data in production', function () {
     $application->detectEnvironment(fn () => 'production');
 
     try {
-        (new DatabaseSeeder())->run();
+        (new DatabaseSeeder)->run();
 
         $this->assertDatabaseCount('users', 0);
         $this->assertDatabaseCount('school_rosters', 0);
@@ -61,7 +62,7 @@ test('administrator creation marks the admin verified so they cannot be locked o
         ->expectsOutputToContain('You can sign in now')
         ->assertExitCode(0);
 
-    $admin = \App\Models\User::where('email', 'production-admin@example.test')->firstOrFail();
+    $admin = User::where('email', 'production-admin@example.test')->firstOrFail();
 
     expect($admin->role)->toBe('admin')
         ->and($admin->status)->toBe('approved')

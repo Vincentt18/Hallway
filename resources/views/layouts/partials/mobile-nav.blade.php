@@ -22,15 +22,13 @@
             @php($item = $navigation['bar']['messages'])
             <a href="{{ $item['url'] }}" @if($item['active']) aria-current="page" @endif class="relative flex flex-col items-center gap-0.5 text-[11px] font-semibold {{ $tab($item['active']) }}">
                 <x-icon :name="$item['icon']" class="h-6 w-6" />{{ $item['label'] }}
-                @if($item['badge'])
-                    <span class="absolute -top-1 left-1/2 ml-2 min-w-4 rounded-full bg-rose-500 px-1 text-center text-[10px] font-bold leading-4 text-white">{{ $item['badge'] > 9 ? '9+' : $item['badge'] }}<span class="sr-only"> unread</span></span>
-                @endif
+                <span data-badge="messages" data-badge-max="9" @class(['absolute -top-1 left-1/2 ml-2 min-w-4 rounded-full bg-rose-500 px-1 text-center text-[10px] font-bold leading-4 text-white', 'hidden' => ! $item['badge']])><span data-badge-count>{{ $item['badge'] ? ($item['badge'] > 9 ? '9+' : $item['badge']) : '' }}</span><span class="sr-only" data-badge-sr="unread">{{ $item['badge'] ? ' unread' : '' }}</span></span>
             </a>
 
             <button type="button" x-on:click="toggle" class="relative flex flex-col items-center gap-0.5 text-[11px] font-semibold {{ $tab($navigation['menuActive']) }}" aria-haspopup="dialog" aria-controls="mobile-menu" x-bind:aria-expanded="open">
                 <x-icon name="menu" class="h-6 w-6" />Menu
-                @if($navigation['adminBadge'])
-                    <span class="absolute -top-0.5 left-1/2 ml-2 h-2.5 w-2.5 rounded-full bg-rose-500"><span class="sr-only">Items need review</span></span>
+                @if(auth()->user()->isAdmin())
+                    <span data-badge="admin-total" @class(['absolute -top-0.5 left-1/2 ml-2 h-2.5 w-2.5 rounded-full bg-rose-500', 'hidden' => ! $navigation['adminBadge']])><span class="sr-only">Items need review</span></span>
                 @endif
             </button>
         </div>

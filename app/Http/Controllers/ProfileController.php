@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\ProfileUpdateRequest;
 use App\Models\GroupFile;
 use App\Models\Message;
+use App\Support\GroupHandover;
 use App\Support\ImageSanitizer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -95,6 +96,9 @@ class ProfileController extends Controller
         foreach (GroupFile::where('uploaded_by', $user->id)->get() as $file) {
             Storage::disk('local')->delete($file->path);
         }
+        // Groups they own go to another teacher in the group (or an administrator) instead of
+        // being deleted for every member along with the account.
+        GroupHandover::handOverAll($user);
         $user->forceDelete();
 
         $request->session()->invalidate();

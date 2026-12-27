@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Conversation;
+use App\Models\Friendship;
 use App\Models\GroupFile;
 use App\Models\GroupMember;
 use App\Models\Message;
@@ -8,15 +9,15 @@ use App\Models\Post;
 use App\Models\PostImage;
 use App\Models\SchoolGroup;
 use App\Models\User;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 test('friends-only post images are served privately to accepted friends only', function () {
     Storage::fake('local');
     $author = User::factory()->create();
     $friend = User::factory()->create();
     $stranger = User::factory()->create();
-    \App\Models\Friendship::create([
+    Friendship::create([
         'requester_id' => $author->id,
         'addressee_id' => $friend->id,
         'status' => 'accepted',

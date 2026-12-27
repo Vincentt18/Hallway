@@ -47,7 +47,27 @@
             <aside class="space-y-4">
                 <div class="rounded-2xl bg-white p-5 shadow-sm dark:bg-slate-900">
                     <h2 class="font-bold">Members</h2>
-                    <div class="mt-3 space-y-2">@foreach($members as $member)<a href="{{ route('profile.show', $member) }}" class="flex items-center gap-2 text-sm hover:text-primary-600 dark:hover:text-primary-300"><x-avatar :user="$member" size="xs" /><span class="truncate">{{ $member->name }}</span></a>@endforeach</div>
+                    <p class="mt-1 text-xs text-slate-600 dark:text-slate-300">Owned by {{ $group->owner->name }}</p>
+                    <div class="mt-3 space-y-2">
+                        @foreach($members as $member)
+                            <a href="{{ route('profile.show', $member) }}" class="flex items-center gap-2 text-sm hover:text-primary-600 dark:hover:text-primary-300">
+                                <x-avatar :user="$member" size="xs" /><span class="min-w-0 flex-1 truncate">{{ $member->name }}</span>
+                                @if($member->id === $group->owner_id)<span class="shrink-0 rounded-full bg-primary-50 px-2 py-0.5 text-[11px] font-bold text-primary-700 dark:bg-primary-500/20 dark:text-primary-200">Owner</span>@endif
+                            </a>
+                        @endforeach
+                    </div>
+                    @if($membership && $membership->status === 'approved')
+                        <div class="mt-4 border-t border-slate-100 pt-4 dark:border-slate-800">
+                            @if($group->owner_id === auth()->id())
+                                <p class="text-xs text-slate-500 dark:text-slate-400">You own this group. To leave it, first hand it to another teacher in <a href="{{ route('groups.edit', $group) }}" class="font-semibold text-primary-700 hover:underline dark:text-primary-300">Edit group</a>.</p>
+                            @else
+                                <form method="POST" action="{{ route('groups.leave', $group) }}" data-confirm="Leave {{ $group->name }}?{{ $group->is_private ? ' It is private, so you will need to ask again to rejoin.' : '' }}">
+                                    @csrf @method('DELETE')
+                                    <button class="rounded-lg px-3 py-1.5 text-sm font-semibold text-rose-700 hover:bg-rose-50 dark:text-rose-300 dark:hover:bg-rose-500/10">Leave group</button>
+                                </form>
+                            @endif
+                        </div>
+                    @endif
                     @if(($membership->role ?? null) === 'owner' || ($membership->role ?? null) === 'moderator')
                         @if($pendingMembers->isNotEmpty())
                             <h3 class="mt-5 font-bold text-sm">Join requests</h3>

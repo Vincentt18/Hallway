@@ -9,6 +9,7 @@ use App\Models\GroupMember;
 use App\Models\SchoolGroup;
 use App\Models\User;
 use App\Notifications\GroupDeletedNotification;
+use App\Support\GroupHandover;
 use App\Support\ImageSanitizer;
 use App\Support\Like;
 use Illuminate\Http\JsonResponse;
@@ -102,8 +103,27 @@ class SchoolGroupController extends Controller
     {
         abort_unless($group->canBeManagedBy($request->user()), 403);
         $group->loadCount(['members', 'posts', 'files']);
+        $candidates = GroupHandover::candidates($group);
 
-        return view('groups.edit', compact('group'));
+        return view('groups.edit', compact('group', 'candidates'));
+    }
+
+    /** Hand the group to another teacher or administrator in it. */
+    public function transfer(Request $request, SchoolGroup $group): RedirectResponse
+    {
+        abort_unless($group->canBeManagedBy($request->user()), 403);
+        $candidates = GroupHandover::candidates($group);
+        $validated = $request->validate([
+            'new_owner_id' => ['required', 'integer', function (string $attribute, mixed $value, \Closure $fail) use ($candidates) {
+                if (! $candidates->contains('id', (int) $value)) {
+                    $fail('Choose a teacher or administrator who is a member of this group.');
+                }
+            }],
+        ]);
+        $newOwner = $candidates->firstWhere('id', (int) $validated['new_owner_id']);
+        GroupHandover::transfer($group, $newOwner, $request->user());
+
+        return redirect()->route('groups.show', $group)->with('status', $newOwner->name.' now owns this group.');
     }
 
     public function update(StoreGroupRequest $request, SchoolGroup $group): RedirectResponse
@@ -162,12 +182,20 @@ class SchoolGroupController extends Controller
         return response()->json(['ok' => true, 'status' => $status]);
     }
 
-    public function leave(Request $request, SchoolGroup $group): JsonResponse
+    public function leave(Request $request, SchoolGroup $group): JsonResponse|RedirectResponse
     {
-        abort_if($request->user()->id === $group->owner_id, 422);
+        if ($request->user()->id === $group->owner_id) {
+            $message = 'You own this group. Hand it to another teacher in Edit group before you leave.';
+
+            return $request->expectsJson()
+                ? response()->json(['ok' => false, 'message' => $message], 422)
+                : back()->with('error', $message);
+        }
         $group->members()->detach($request->user()->id);
 
-        return response()->json(['ok' => true]);
+        return $request->expectsJson()
+            ? response()->json(['ok' => true])
+            : redirect()->route('groups.index')->with('status', 'You left "'.$group->name.'".');
     }
 
     public function approveMember(Request $request, SchoolGroup $group, User $member): RedirectResponse

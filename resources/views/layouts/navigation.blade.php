@@ -22,9 +22,7 @@
             </button>
             <a href="{{ route('notifications.index') }}" data-notification-bell @if(request()->routeIs('notifications.*')) aria-current="page" @endif class="relative grid h-10 w-10 place-items-center rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 {{ request()->routeIs('notifications.*') ? 'text-primary-600 dark:text-white' : 'text-slate-500' }}" aria-label="Notifications">
                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8a6 6 0 00-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
-                @if(auth()->user()->unreadNotifications()->exists())
-                    <span class="absolute right-2 top-2 h-2 w-2 rounded-full bg-rose-500"><span class="sr-only">Unread notifications</span></span>
-                @endif
+                <span data-badge="notifications" @class(['absolute right-2 top-2 h-2 w-2 rounded-full bg-rose-500', 'hidden' => ! $navigation['counts']['notifications']])><span class="sr-only">Unread notifications</span></span>
             </a>
             <div class="relative">
                 <button type="button" @click="toggleProfile" class="rounded-full focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 dark:focus:ring-offset-slate-950" aria-label="Open account menu" aria-haspopup="menu" x-bind:aria-expanded="profileOpen"><x-avatar :user="Auth::user()" /></button>

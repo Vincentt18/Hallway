@@ -4,6 +4,10 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <meta name="csrf-token" content="{{ csrf_token() }}">
+        @isset($navigation)
+            {{-- Starting counts for resources/js/badges.js, which keeps them current. --}}
+            <meta name="badge-counts" content="{{ json_encode($navigation['counts']) }}">
+        @endisset
         <script nonce="{{ Vite::cspNonce() }}">window.SCHOOLCONNECT_USER_ID = {{ auth()->id() ?? 'null' }};</script>
 
         <title>{{ config('app.name') }}</title>

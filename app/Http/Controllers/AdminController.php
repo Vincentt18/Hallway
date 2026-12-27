@@ -15,6 +15,7 @@ use App\Models\Suggestion;
 use App\Models\User;
 use App\Notifications\ModerationWarningNotification;
 use App\Support\Branding;
+use App\Support\GroupHandover;
 use App\Support\ImageSanitizer;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Http\RedirectResponse;
@@ -108,6 +109,8 @@ class AdminController extends Controller
         if ($user->role === 'admin') {
             abort_if(User::where('role', 'admin')->where('status', 'approved')->count() <= 1, 422, 'Cannot delete the last administrator.');
         }
+        // Their groups stay, with a new owner who can still look after them.
+        GroupHandover::handOverAll($user, $request->user());
         $user->delete();
         ActivityLog::create([
             'user_id' => $request->user()->id,

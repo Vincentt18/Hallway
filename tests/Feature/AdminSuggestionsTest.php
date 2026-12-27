@@ -147,6 +147,7 @@ test('admins see the number of new suggestions in the menu and on the dashboard'
 
 test('the delete-account warning says what is actually removed', function () {
     $this->actingAs($this->student)->get(route('profile.edit'))
-        ->assertSee('Groups you own are deleted')
+        ->assertSee('Groups you own are kept for their members')
+        ->assertDontSee('Groups you own are deleted')
         ->assertDontSee('credited to "Deleted user"', false);
 });

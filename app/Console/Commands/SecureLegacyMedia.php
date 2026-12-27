@@ -151,8 +151,7 @@ class SecureLegacyMedia extends Command
         FilesystemAdapter $destinationDisk,
         string $source,
         string $destination,
-    ): void
-    {
+    ): void {
         $stream = $sourceDisk->readStream($source);
         if (! is_resource($stream)) {
             throw new RuntimeException("Unable to read legacy media [{$source}].");

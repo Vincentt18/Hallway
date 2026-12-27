@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\Event;
 use App\Models\Post;
+use App\Models\SchoolGroup;
 use App\Models\User;
 use Illuminate\Notifications\DatabaseNotification;
 
@@ -22,6 +23,7 @@ class NotificationLink
         'event_updated' => 'events',
         'event_cancelled' => 'events',
         'group_deleted' => 'groups',
+        'group_owner' => 'groups',
         'suggestion_response' => 'suggestions',
         'warning' => 'reports',
     ];
@@ -43,6 +45,7 @@ class NotificationLink
             'event_updated' => data_get($data, 'event_id') ? route('events.show', data_get($data, 'event_id')) : null,
             'event_cancelled' => route('events.index'),
             'group_deleted' => route('groups.index'),
+            'group_owner' => data_get($data, 'group_id') ? route('groups.show', data_get($data, 'group_id')) : null,
             'suggestion_response' => route('suggestions.index'),
             'warning' => route('terms'),
             default => null,
@@ -64,6 +67,9 @@ class NotificationLink
             'event_updated' => Event::whereKey(data_get($data, 'event_id'))->exists()
                 ? null
                 : 'That event has been cancelled or removed.',
+            'group_owner' => SchoolGroup::whereKey(data_get($data, 'group_id'))->exists()
+                ? null
+                : 'That group has been deleted.',
             default => null,
         };
     }

@@ -28,18 +28,21 @@ class NavigationComposer
     /** @return array<string, mixed> */
     private function build(User $user): array
     {
-        $item = fn (string $label, string $icon, string $route, string $active, ?int $badge = null) => [
+        $counts = self::counts($user);
+        // $key names the count (see counts()) so resources/js/badges.js can keep it up to date.
+        $item = fn (string $label, string $icon, string $route, string $active, ?string $key = null) => [
             'label' => $label,
             'icon' => $icon,
             'url' => route($route),
             'active' => request()->routeIs($active),
-            'badge' => $badge ?: null,
+            'badge' => $key ? ($counts[$key] ?: null) : null,
+            'key' => $key,
         ];
 
         $sections = [
             'Main' => [
                 $item('Home', 'home', 'dashboard', 'dashboard'),
-                $item('Messages', 'messages', 'messages.index', 'messages.*', $this->unreadConversations($user)),
+                $item('Messages', 'messages', 'messages.index', 'messages.*', 'messages'),
                 $item('Groups', 'groups', 'groups.index', 'groups.*'),
                 $item('Events', 'events', 'events.index', 'events.*'),
                 $item('Friends', 'friends', 'friends.index', 'friends.*'),
@@ -54,10 +57,10 @@ class NavigationComposer
         if ($user->isAdmin()) {
             $sections['Admin'] = [
                 $item('Overview', 'dashboard', 'admin.dashboard', 'admin.dashboard'),
-                $item('Users', 'users', 'admin.users', 'admin.users', User::where('status', 'pending')->count()),
-                $item('Reports', 'reports', 'admin.reports', 'admin.reports', Report::where('status', 'open')->count()),
-                $item('Review queue', 'review', 'admin.flags', 'admin.flags', ContentFlag::where('status', 'open')->count()),
-                $item('Suggestions', 'suggestions', 'admin.suggestions', 'admin.suggestions', Suggestion::where('status', 'new')->count()),
+                $item('Users', 'users', 'admin.users', 'admin.users', 'admin-users'),
+                $item('Reports', 'reports', 'admin.reports', 'admin.reports', 'admin-reports'),
+                $item('Review queue', 'review', 'admin.flags', 'admin.flags', 'admin-flags'),
+                $item('Suggestions', 'suggestions', 'admin.suggestions', 'admin.suggestions', 'admin-suggestions'),
                 $item('Posts', 'posts', 'admin.posts', 'admin.posts'),
                 $item('Groups', 'groups', 'admin.groups', 'admin.groups'),
                 $item('Events', 'events', 'admin.events', 'admin.events'),
@@ -78,12 +81,40 @@ class NavigationComposer
                 'messages' => $messages,
             ],
             'menuActive' => ! request()->routeIs('dashboard', 'groups.*', 'messages.*'),
-            'adminBadge' => $user->isAdmin() ? collect($sections['Admin'])->sum('badge') : 0,
+            'adminBadge' => $counts['admin-total'],
+            'counts' => $counts,
         ];
     }
 
+    /**
+     * Every badge count for this user, by key. Used for the page and by the /badges endpoint
+     * that keeps them current while a page stays open.
+     *
+     * @return array<string, int>
+     */
+    public static function counts(User $user): array
+    {
+        $counts = [
+            'messages' => self::unreadConversations($user),
+            'notifications' => $user->unreadNotifications()->count(),
+            'admin-users' => 0,
+            'admin-reports' => 0,
+            'admin-flags' => 0,
+            'admin-suggestions' => 0,
+        ];
+        if ($user->isAdmin()) {
+            $counts['admin-users'] = User::where('status', 'pending')->count();
+            $counts['admin-reports'] = Report::where('status', 'open')->count();
+            $counts['admin-flags'] = ContentFlag::where('status', 'open')->count();
+            $counts['admin-suggestions'] = Suggestion::where('status', 'new')->count();
+        }
+        $counts['admin-total'] = $counts['admin-users'] + $counts['admin-reports'] + $counts['admin-flags'] + $counts['admin-suggestions'];
+
+        return $counts;
+    }
+
     /** Conversations with at least one message the user hasn't read yet. */
-    private function unreadConversations(User $user): int
+    private static function unreadConversations(User $user): int
     {
         return Message::query()
             ->join('conversation_user', function ($join) use ($user) {

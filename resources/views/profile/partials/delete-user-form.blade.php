@@ -3,8 +3,9 @@
         <h2 class="text-lg font-bold text-rose-700 dark:text-rose-300">Delete account</h2>
         <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">
             This can't be undone. Your account is removed for good, along with everything you added:
-            posts, comments, messages, photos, shared files and suggestions. Groups you own are deleted
-            for all their members, and so are events and polls you created.
+            posts, comments, messages, photos, shared files and suggestions, and the events and polls
+            you created. Groups you own are kept for their members: each one goes to another teacher
+            in the group, or to a school administrator.
         </p>
     </header>
 

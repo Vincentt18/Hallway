@@ -3,6 +3,7 @@
 use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AdminSuggestionController;
+use App\Http\Controllers\BadgeController;
 use App\Http\Controllers\BannedWordController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\ContentFlagController;
@@ -93,6 +94,7 @@ Route::middleware(['auth', 'approved', 'verified'])->group(function () {
     Route::patch('/friendships/{friendship}/{status}', [FriendController::class, 'respond'])->name('friendships.respond');
     Route::delete('/friends/{user}', [FriendController::class, 'remove'])->middleware('throttle:10,1,friend-requests')->name('friends.remove');
 
+    Route::get('/badges', BadgeController::class)->middleware('throttle:30,1,badges')->name('badges');
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::get('/notifications/dropdown', [NotificationController::class, 'dropdown'])->name('notifications.dropdown');
     Route::post('/notifications/{notification}/read', [NotificationController::class, 'read'])->name('notifications.read');
@@ -116,6 +118,7 @@ Route::middleware(['auth', 'approved', 'verified'])->group(function () {
     Route::delete('/groups/{group}', [SchoolGroupController::class, 'destroy'])->name('groups.destroy');
     Route::post('/groups/{group}/join', [SchoolGroupController::class, 'join'])->middleware('throttle:20,1,group-joins')->name('groups.join');
     Route::delete('/groups/{group}/leave', [SchoolGroupController::class, 'leave'])->name('groups.leave');
+    Route::post('/groups/{group}/transfer', [SchoolGroupController::class, 'transfer'])->name('groups.transfer');
     Route::patch('/groups/{group}/members/{member}/approve', [SchoolGroupController::class, 'approveMember'])->name('groups.members.approve');
     Route::delete('/groups/{group}/members/{member}', [SchoolGroupController::class, 'rejectMember'])->name('groups.members.reject');
     Route::post('/groups/{group}/files', [SchoolGroupController::class, 'upload'])->middleware('throttle:10,1,uploads')->name('groups.files.store');
