@@ -18,7 +18,11 @@ document.addEventListener('click', async (event) => {
     if (!button) return;
     const wrapper = button.closest('[data-friend-button]');
     const userId = button.dataset.user;
-    const full = wrapper?.dataset.full ? '?full=1' : '';
+    // The new button must keep the old one's shape: full width, or compact ("Add").
+    const options = new URLSearchParams();
+    if (wrapper?.dataset.full) options.set('full', '1');
+    if (wrapper?.dataset.compact) options.set('compact', '1');
+    const full = options.toString() ? `?${options}` : '';
     const requests = {
         send: () => friendRequest(`/friends/${userId}${full}`),
         cancel: () => friendRequest(`/friends/${userId}${full}`, 'DELETE'),

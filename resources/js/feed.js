@@ -34,6 +34,15 @@ document.querySelectorAll('[data-like-post]').forEach((button) => {
     });
 });
 
+// The "3 comments" label under a post, kept right when comments are added or deleted.
+function changeCommentCount(article, by) {
+    const label = article?.querySelector('[data-comment-count]');
+    if (!label) return;
+    const count = Math.max(0, Number(label.dataset.commentCount || 0) + by);
+    label.dataset.commentCount = count;
+    label.textContent = count ? `${count} comment${count === 1 ? '' : 's'}` : 'Comment';
+}
+
 document.querySelectorAll('[data-comment-form]').forEach((form) => {
     form.addEventListener('submit', async (event) => {
         event.preventDefault();
@@ -63,6 +72,7 @@ document.querySelectorAll('[data-comment-form]').forEach((form) => {
             }
             container.classList.add('mt-2');
             container.appendChild(comment);
+            changeCommentCount(form.closest('article'), 1);
             input.value = '';
             form.querySelector('[name="parent_id"]').value = '';
             input.placeholder = 'Write a comment...';
@@ -180,6 +190,34 @@ document.addEventListener('click', async (event) => {
         // Rendered and escaped by the same Blade partial as the rest of the comments.
         if (line) line.outerHTML = data.html;
         showToast(data.warning ? 'Comment saved. A moderator will review the wording.' : 'Comment saved.');
+    } catch (error) {
+        showToast(error.message, 'error');
+    }
+});
+
+// Delete on your own comment (admins: on any). Delegated, like Edit.
+document.addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-delete-comment]');
+    if (!button) return;
+    const line = button.closest('[data-comment]');
+    // A top-level comment sits alone in its box, with its replies; a reply is indented under it.
+    const box = line?.parentElement;
+    const isReply = box?.classList.contains('ml-9');
+    const hasReplies = !isReply && box?.querySelectorAll('[data-comment]').length > 1;
+    const ok = await confirmDialog({
+        title: 'Delete this comment?',
+        message: hasReplies ? 'It will be removed for everyone, along with its replies.' : 'It will be removed for everyone.',
+        confirmLabel: 'Delete',
+        danger: true,
+    });
+    if (!ok) return;
+    try {
+        const data = await request(`/comments/${button.dataset.deleteComment}`, { method: 'DELETE' });
+        const article = button.closest('article');
+        // A comment you just wrote has no reply box around it, so remove its own box.
+        (isReply ? box : line?.closest('.rounded-xl') || line)?.remove();
+        changeCommentCount(article, -(data.removed || 1));
+        showToast('Comment deleted.');
     } catch (error) {
         showToast(error.message, 'error');
     }

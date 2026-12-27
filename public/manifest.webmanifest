@@ -1,0 +1,14 @@
+{
+    "name": "Hallway",
+    "short_name": "Hallway",
+    "description": "Your school's social network: posts, groups, chat, events and Lost & found.",
+    "start_url": "/dashboard",
+    "scope": "/",
+    "display": "standalone",
+    "background_color": "#F5F7FB",
+    "theme_color": "#4F46E5",
+    "icons": [
+        { "src": "/favicon.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+        { "src": "/images/hallway-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+    ]
+}

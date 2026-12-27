@@ -121,8 +121,8 @@ class FriendController extends Controller
             'ok' => true,
             'status' => $status,
             'html' => Blade::render(
-                '<x-friend-button :user="$user" :status="$status" :friendship="$friendship" :full="$full" />',
-                ['user' => $user, 'status' => $status, 'friendship' => $friendship, 'full' => $request->boolean('full')],
+                '<x-friend-button :user="$user" :status="$status" :friendship="$friendship" :full="$full" :compact="$compact" />',
+                ['user' => $user, 'status' => $status, 'friendship' => $friendship, 'full' => $request->boolean('full'), 'compact' => $request->boolean('compact')],
             ),
         ]);
     }

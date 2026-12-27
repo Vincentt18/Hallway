@@ -3,8 +3,13 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
+// Animate only what is on this page: GSAP warns in the console about selectors that match
+// nothing (the login page has no feed, for example).
+const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const present = (selector) => document.querySelectorAll(selector).length > 0;
+
 export function pageEnter(selector = '[data-page-enter]') {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (calm() || !present(selector)) return;
 
     gsap.fromTo(
         selector,
@@ -14,7 +19,7 @@ export function pageEnter(selector = '[data-page-enter]') {
 }
 
 export function feedEnter(selector = '[data-feed-item]') {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (calm() || !present(selector)) return;
 
     gsap.from(selector, {
         opacity: 0,
@@ -26,7 +31,7 @@ export function feedEnter(selector = '[data-feed-item]') {
 }
 
 export function heartPop(element) {
-    if (!element || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!element || calm()) return;
 
     gsap.fromTo(element, { scale: 0.75 }, {
         scale: 1,
@@ -36,7 +41,7 @@ export function heartPop(element) {
 }
 
 export function toastIn(element) {
-    if (!element || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!element || calm()) return;
 
     gsap.fromTo(
         element,
@@ -46,7 +51,7 @@ export function toastIn(element) {
 }
 
 export function revealFeatures(selector = '[data-scroll-reveal]') {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (calm() || !present(selector)) return;
 
     gsap.utils.toArray(selector).forEach((element) => {
         gsap.from(element, {
@@ -60,7 +65,7 @@ export function revealFeatures(selector = '[data-scroll-reveal]') {
 }
 
 export function notificationShake(selector = '[data-notification-bell]') {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (calm() || !present(selector)) return;
     gsap.fromTo(selector, { rotation: -5 }, {
         rotation: 5,
         duration: 0.08,

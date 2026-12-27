@@ -92,7 +92,7 @@ test('the like button reports its state and the comment form stays folded until 
         ->assertSee('id="comment-form-'.$post->id.'" class="mt-3 hidden gap-2"', false)
         ->assertSee('aria-controls="comment-form-'.$post->id.'"', false)
         ->getContent();
-    expect(preg_match('/<\/svg>\s*Comment\s*<\/button>/', $html))->toBe(1);
+    expect(preg_match('/<\/svg>\s*<span data-comment-count="0">Comment<\/span>\s*<\/button>/', $html))->toBe(1);
 
     Comment::create(['post_id' => $post->id, 'user_id' => $this->admin->id, 'body' => 'First']);
 

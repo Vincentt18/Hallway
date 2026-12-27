@@ -123,8 +123,12 @@ class CommentController extends Controller
     public function destroy(Comment $comment): JsonResponse
     {
         $this->authorize('delete', $comment);
+        // Replies go with the comment they answer: on their own they would be hidden anyway,
+        // but still counted on the post.
+        $removed = 1 + $comment->replies()->count();
+        $comment->replies()->get()->each->delete();
         $comment->delete();
 
-        return response()->json(['ok' => true]);
+        return response()->json(['ok' => true, 'removed' => $removed]);
     }
 }

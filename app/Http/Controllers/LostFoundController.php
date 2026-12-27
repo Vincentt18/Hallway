@@ -7,6 +7,7 @@ use App\Models\ActivityLog;
 use App\Models\LostFoundItem;
 use App\Support\ImageSanitizer;
 use App\Support\Like;
+use App\Support\LostFoundMatches;
 use App\Support\Media;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -49,9 +50,11 @@ class LostFoundController extends Controller
                 ? $images->store($request->file('photo'), 'lost-found', Media::publicDisk(), 'photo')
                 : null,
         ]);
+        $told = $item->status === 'found' ? LostFoundMatches::notify($item) : 0;
 
         return redirect()->route('lost-found.index', ['status' => $item->status])
-            ->with('status', 'Posted "'.$item->title.'". Mark it as claimed once it\'s back with its owner.');
+            ->with('status', 'Posted "'.$item->title.'". Mark it as claimed once it\'s back with its owner.'
+                .($told ? ' We let '.$told.' '.($told === 1 ? 'person who lost something similar' : 'people who lost something similar').' know.' : ''));
     }
 
     public function edit(Request $request, LostFoundItem $item): View

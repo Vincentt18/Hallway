@@ -26,6 +26,7 @@ use App\Support\Media;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\View\View;
@@ -71,9 +72,26 @@ class AdminController extends Controller
             'date' => $day = today()->subDays($daysAgo),
             'count' => (int) ($postsByDay[$day->toDateString()] ?? 0),
         ]);
+        // Reports per week (weeks start on Monday) for the last 12 weeks, this week included:
+        // a rising line is an early sign that something is going wrong somewhere.
+        $firstWeek = today()->startOfWeek()->subWeeks(11);
+        $reportsByWeek = Report::selectRaw('DATE(created_at) as date, COUNT(*) as count')
+            ->where('created_at', '>=', $firstWeek)
+            ->groupBy('date')
+            ->pluck('count', 'date')
+            ->reduce(function (array $weeks, $count, $date) {
+                $week = Carbon::parse($date)->startOfWeek()->toDateString();
+                $weeks[$week] = ($weeks[$week] ?? 0) + (int) $count;
+
+                return $weeks;
+            }, []);
+        $reportsPerWeek = collect(range(0, 11))->map(fn (int $i) => [
+            'date' => $week = $firstWeek->copy()->addWeeks($i),
+            'count' => $reportsByWeek[$week->toDateString()] ?? 0,
+        ]);
         $reports = Report::with(['reporter', 'reportable'])->where('status', 'open')->latest()->limit(6)->get();
 
-        return view('admin.dashboard', compact('stats', 'newUsers', 'postsPerDay', 'mail', 'reports'));
+        return view('admin.dashboard', compact('stats', 'newUsers', 'postsPerDay', 'reportsPerWeek', 'mail', 'reports'));
     }
 
     public function users(Request $request): View

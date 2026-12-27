@@ -1,3 +1,6 @@
+/* Inter, served from Hallway itself (no Google Fonts): faster, and no visitor data to Google. */
+@import '@fontsource-variable/inter';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

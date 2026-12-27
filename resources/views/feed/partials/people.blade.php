@@ -6,13 +6,15 @@
         </div>
         <div class="mt-3 space-y-3">
             @foreach($people as $person)
-                <div class="flex items-start gap-3">
+                {{-- The button sits beside the name, not under it, so the box stays about as short
+                     as the others in the phone's "Around school" row. --}}
+                <div class="flex items-center gap-3">
                     <x-avatar :user="$person" size="sm" />
                     <div class="min-w-0 flex-1">
                         <a href="{{ route('profile.show', $person) }}" class="block truncate text-sm font-semibold hover:underline">{{ $person->name }}</a>
                         <p class="truncate text-xs text-slate-500 dark:text-slate-400">{{ $person->suggestion_reason }}</p>
-                        <x-friend-button :user="$person" status="none" class="mt-2" />
                     </div>
+                    <x-friend-button :user="$person" status="none" compact class="max-w-[50%] shrink-0 justify-end" />
                 </div>
             @endforeach
         </div>
