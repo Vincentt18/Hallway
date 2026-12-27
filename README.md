@@ -4,7 +4,8 @@ Hallway is a school-only social networking system built with Laravel 12, Blade, 
 
 ## Requirements
 
-- PHP 8.2+ with the GD extension (JPEG, PNG and WebP support) and the EXIF extension
+- PHP 8.4.1+ with the GD extension (JPEG, PNG and WebP support) and the EXIF extension
+  (several bundled Symfony 8 libraries need PHP 8.4.1)
 - Composer
 - MySQL 8+ or SQLite for local development
 - Node.js 20+
@@ -34,6 +35,10 @@ content. It is for local development only. The seeder refuses to run when
 `APP_ENV=production`.
 
 ## Production deployment
+
+For a full walkthrough on a single Ubuntu server (Nginx, PHP 8.4, MySQL, HTTPS, cron,
+backups and an update script), follow [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). The
+checklist below is the short version.
 
 1. Create a production `.env` on the server. Do not copy a developer's `.env` or
    `APP_KEY`. Set `APP_ENV=production`, `APP_DEBUG=false`, `APP_NAME=Hallway`,
@@ -78,8 +83,10 @@ content. It is for local development only. The seeder refuses to run when
 
 7. Keep these running and protected after launch:
 
-   - **Queue worker.** `QUEUE_CONNECTION=database` needs a worker kept alive by
-     Supervisor or systemd. Example Supervisor program:
+   - **Queue worker (optional today).** Nothing is queued yet: notifications are saved
+     immediately and mail is sent during the request. If you later queue mail or jobs,
+     `QUEUE_CONNECTION=database` needs a worker kept alive by Supervisor or systemd.
+     Example Supervisor program:
 
      ```ini
      [program:hallway-worker]
