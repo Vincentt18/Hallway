@@ -10,6 +10,58 @@ document.addEventListener('submit', (event) => {
     }
 }, true);
 
+// Every form that really leaves the page: show a spinner on the button that sent it and stop
+// a second tap from sending it twice. Checked after the other handlers have run, so forms
+// that send in the background (their scripts call preventDefault) are left alone; the button
+// is changed a moment later, because a disabled button's name and value aren't sent.
+document.addEventListener('submit', (event) => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement) || 'noBusy' in form.dataset || form.target === '_blank') return;
+    setTimeout(() => {
+        if (event.defaultPrevented) return;
+        const button = event.submitter || form.querySelector('button:not([type="button"]), input[type="submit"]');
+        if (!button) return;
+        button.classList.add('is-busy');
+        button.setAttribute('aria-busy', 'true');
+        button.disabled = true;
+    }, 0);
+});
+
+// Coming back with the Back button can show the page as it was left: undo the spinners.
+window.addEventListener('pageshow', (event) => {
+    if (!event.persisted) return;
+    document.querySelectorAll('.is-busy').forEach((button) => {
+        button.classList.remove('is-busy');
+        button.removeAttribute('aria-busy');
+        button.disabled = false;
+    });
+});
+
+// <a data-back href="/fallback">: go back to wherever the user came from on this site, or to
+// the link's own address when they arrived from elsewhere (a shared link, a bookmark).
+document.addEventListener('click', (event) => {
+    const link = event.target.closest?.('a[data-back]');
+    if (!link || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    let fromHere = false;
+    try {
+        fromHere = document.referrer !== '' && new URL(document.referrer).origin === window.location.origin;
+    } catch {
+        fromHere = false;
+    }
+    if (fromHere && window.history.length > 1) {
+        event.preventDefault();
+        window.history.back();
+    }
+});
+
+/** Show a spinner on a button while a background request runs: setBusy(button, true/false). */
+export function setBusy(button, busy) {
+    if (!button) return;
+    button.classList.toggle('is-busy', busy);
+    button.toggleAttribute('aria-busy', busy);
+    button.disabled = busy;
+}
+
 // <select data-autosubmit>: submit the form as soon as the choice changes.
 document.addEventListener('change', (event) => {
     if (event.target.matches?.('select[data-autosubmit]')) {

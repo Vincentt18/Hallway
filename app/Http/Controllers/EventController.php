@@ -32,8 +32,19 @@ class EventController extends Controller
             ->get();
         // Soonest first (it was furthest-first), including events later today.
         $upcoming = Event::where('starts_at', '>=', now()->startOfDay())->orderBy('starts_at')->limit(8)->get();
+        // When nothing is planned, the latest past event, so the box is never blank.
+        $lastEvent = $upcoming->isEmpty() ? Event::where('starts_at', '<', now()->startOfDay())->latest('starts_at')->first() : null;
 
-        return view('events.index', compact('current', 'events', 'upcoming'));
+        // The list view: everything coming up, then the few that just happened.
+        $view = $request->query('view') === 'list' ? 'list' : 'month';
+        $list = $view === 'list'
+            ? Event::withCount(['rsvps'])->where('starts_at', '>=', now()->startOfDay())->orderBy('starts_at')->paginate(20)->withQueryString()
+            : null;
+        $recent = $view === 'list'
+            ? Event::withCount(['rsvps'])->where('starts_at', '<', now()->startOfDay())->latest('starts_at')->limit(5)->get()
+            : collect();
+
+        return view('events.index', compact('current', 'events', 'upcoming', 'lastEvent', 'view', 'list', 'recent'));
     }
 
     public function create(): View

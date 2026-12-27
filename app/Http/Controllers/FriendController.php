@@ -5,11 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\Friendship;
 use App\Models\User;
 use App\Notifications\FriendRequestNotification;
+use App\Support\FriendSuggestions;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Blade;
-use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class FriendController extends Controller
@@ -32,7 +32,7 @@ class FriendController extends Controller
             ->concat($outgoing->pluck('addressee_id'))
             ->unique()
             ->values();
-        $suggestions = $this->suggestionsFor($user, $friendIds->toBase(), $excluded);
+        $suggestions = FriendSuggestions::rank($user, $friendIds->toBase(), $excluded);
 
         $friends = User::whereIn('id', $friendIds)->orderBy('name')->get();
 
@@ -47,52 +47,6 @@ class FriendController extends Controller
      * @param  Collection<int, int>  $excluded
      * @return Collection<int, User>
      */
-    private function suggestionsFor(User $user, Collection $friendIds, Collection $excluded): Collection
-    {
-        // How many of the user's friends each friend-of-a-friend knows.
-        $mutual = Friendship::where('status', 'accepted')
-            ->where(fn ($q) => $q->whereIn('requester_id', $friendIds)->orWhereIn('addressee_id', $friendIds))
-            ->get(['requester_id', 'addressee_id'])
-            ->flatMap(fn (Friendship $f) => [
-                $friendIds->contains($f->requester_id) ? $f->addressee_id : null,
-                $friendIds->contains($f->addressee_id) ? $f->requester_id : null,
-            ])
-            ->filter(fn ($id) => $id && ! $excluded->contains($id))
-            ->countBy();
-
-        $candidates = User::where('status', 'approved')
-            ->where('profile_privacy', '!=', 'only_me')
-            ->whereNotIn('id', $excluded)
-            ->where(function ($q) use ($user, $mutual) {
-                $q->whereIn('id', $mutual->keys());
-                if (filled($user->section)) {
-                    $q->orWhere('section', $user->section);
-                }
-                if (filled($user->grade)) {
-                    $q->orWhere('grade', $user->grade);
-                }
-            })
-            ->limit(60)
-            ->get();
-
-        return $candidates
-            ->each(function (User $person) use ($user, $mutual) {
-                $count = $mutual->get($person->id, 0);
-                $sameSection = filled($user->section) && $person->section === $user->section;
-                $sameGrade = filled($user->grade) && $person->grade === $user->grade;
-                $person->suggestion_score = $count * 10 + ($sameSection ? 5 : 0) + ($sameGrade ? 2 : 0);
-                $person->suggestion_reason = match (true) {
-                    $count > 0 => $count.' '.Str::plural('friend', $count).' in common',
-                    $sameSection => 'Same section ('.$person->section.')',
-                    default => 'Same grade ('.$person->grade.')',
-                };
-            })
-            ->sortByDesc('suggestion_score')
-            ->take(12)
-            ->values()
-            ->toBase();
-    }
-
     public function send(Request $request, User $user): JsonResponse
     {
         $viewer = $request->user();

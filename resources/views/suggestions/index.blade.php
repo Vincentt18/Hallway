@@ -1,11 +1,11 @@
 <x-app-layout>
-    <div class="mx-auto max-w-2xl space-y-5">
+    <x-page width="narrow" title="Suggestion box" description="Ideas to make school, or this app, better.">
+    <div class="mt-5 space-y-5">
         <section class="rounded-2xl bg-white p-6 shadow-sm dark:bg-slate-900">
             <span class="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-3 py-1 text-xs font-bold text-teal-800 dark:bg-teal-500/15 dark:text-teal-200">
                 <x-icon name="lock" class="h-3.5 w-3.5" />Private suggestion
             </span>
-            <h1 class="mt-4 text-2xl font-bold">Suggestion box</h1>
-            <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">Have an idea to make school or this app better? Other students won't see your name. Administrators can see who submitted a suggestion. They may reply to you here.</p>
+            <p class="mt-3 text-sm text-slate-500 dark:text-slate-400">Have an idea to make school or this app better? Other students won't see your name. Administrators can see who submitted a suggestion. They may reply to you here.</p>
             <form method="POST" action="{{ route('suggestions.store') }}" class="mt-5">
                 @csrf
                 <label for="suggestion-body" class="sr-only">Your suggestion</label>
@@ -46,4 +46,5 @@
             </section>
         @endif
     </div>
+    </x-page>
 </x-app-layout>

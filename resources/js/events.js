@@ -1,7 +1,11 @@
+import { setBusy } from './dom-actions';
+
 const csrf = document.querySelector('meta[name="csrf-token"]')?.content;
 
 document.querySelectorAll('[data-event-rsvp]').forEach((button) => {
     button.addEventListener('click', async () => {
+        if (button.disabled) return;
+        setBusy(button, true);
         try {
             const response = await fetch(`/events/${button.dataset.eventRsvp}/rsvp`, {
                 method: 'POST',
@@ -21,6 +25,8 @@ document.querySelectorAll('[data-event-rsvp]').forEach((button) => {
             button.setAttribute('aria-pressed', 'true');
         } catch (error) {
             window.alert(error.message);
+        } finally {
+            setBusy(button, false);
         }
     });
 });

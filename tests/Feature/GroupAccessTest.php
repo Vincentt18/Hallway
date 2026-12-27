@@ -136,7 +136,7 @@ test('approved student members can post to the group with visible like counts', 
         ->get(route('groups.show', $group))
         ->assertOk()
         ->assertSee('Popular group post')
-        ->assertSee('data-like-count>1</span>', false)
+        ->assertSee('data-like-count class="empty:hidden">1</span>', false)
         ->assertSee('Post to group');
 
     $this->post(route('posts.store'), [

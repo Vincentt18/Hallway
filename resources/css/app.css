@@ -6,3 +6,37 @@
 [x-cloak] {
     display: none !important;
 }
+
+/* The home page's post box while folded to one line (see feed.js). */
+[data-composer][data-collapsed] [data-composer-tools],
+[data-composer][data-collapsed] [data-photo-preview] {
+    display: none;
+}
+[data-composer][data-collapsed] textarea {
+    resize: none;
+}
+
+/* A button whose form is being sent (see dom-actions.js): a small spinner before its label. */
+.is-busy {
+    cursor: progress;
+    opacity: 0.85;
+}
+.is-busy::before {
+    content: '';
+    display: inline-block;
+    width: 0.9em;
+    height: 0.9em;
+    margin-right: 0.5em;
+    vertical-align: -0.125em;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 9999px;
+    animation: busy-spin 0.6s linear infinite;
+    flex-shrink: 0;
+}
+@keyframes busy-spin {
+    to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .is-busy::before { animation-duration: 1.5s; }
+}

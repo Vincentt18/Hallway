@@ -206,7 +206,7 @@ test('groups can be searched by name', function () {
 
     $this->actingAs($this->student)->get(route('groups.index'))
         ->assertSee('Private')
-        ->assertSee('Ask to join');
+        ->assertSee('Request to join');
 });
 
 /*

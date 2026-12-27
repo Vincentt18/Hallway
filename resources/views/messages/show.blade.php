@@ -4,7 +4,7 @@
     $lastDay = null;
 @endphp
 <x-app-layout>
-    <div class="mx-auto max-w-5xl">
+    <x-page>
         <div class="grid overflow-hidden rounded-2xl bg-white shadow-sm dark:bg-slate-900 md:grid-cols-[300px_minmax(0,1fr)]">
             {{-- Other chats, beside this one on wide screens. Phones show one or the other. --}}
             <aside class="hidden overflow-y-auto border-r border-slate-100 p-3 md:block md:h-[calc(100dvh-8rem)] dark:border-slate-800">
@@ -84,5 +84,5 @@
                 @endif
             </section>
         </div>
-    </div>
+    </x-page>
 </x-app-layout>

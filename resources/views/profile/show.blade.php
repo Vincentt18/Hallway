@@ -1,7 +1,7 @@
 <x-app-layout>
-    <div class="mx-auto max-w-3xl">
+    <x-page width="narrow" :back="route('dashboard')" back-history>
         <section class="overflow-hidden rounded-2xl bg-white shadow-sm dark:bg-slate-900">
-            @if($user->cover)<img src="{{ Storage::url($user->cover) }}" alt="{{ $user->name }} cover photo" class="h-48 w-full object-cover">@else<div class="h-48 bg-gradient-to-r from-indigo-100 to-teal-100"></div>@endif
+            @if($user->cover)<img src="{{ Storage::url($user->cover) }}" alt="{{ $user->name }} cover photo" class="h-48 w-full object-cover">@else<div class="h-48 bg-gradient-to-r from-indigo-100 to-teal-100 dark:from-indigo-950 dark:to-teal-950"></div>@endif
             <div class="-mt-10 px-6 pb-6">
                 <x-avatar :user="$user" size="xl" class="border-4 border-white dark:border-slate-900" />
                 <h1 class="mt-3 text-2xl font-bold">{{ $user->name }}</h1>
@@ -23,5 +23,5 @@
                 <div class="rounded-2xl bg-white p-8 text-center text-sm text-slate-500 dark:bg-slate-900 dark:text-slate-400">No posts yet. Be the first to share!</div>
             @endforelse
         </div>
-    </div>
+    </x-page>
 </x-app-layout>

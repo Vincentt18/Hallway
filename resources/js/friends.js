@@ -27,6 +27,7 @@ document.addEventListener('click', async (event) => {
     if (!action) return;
 
     wrapper?.querySelectorAll('button').forEach((each) => { each.disabled = true; });
+    button.classList.add('is-busy');
     try {
         const data = await action();
         if (wrapper && data.html) {
@@ -41,6 +42,7 @@ document.addEventListener('click', async (event) => {
         }
     } catch (error) {
         window.alert(error.message);
+        button.classList.remove('is-busy');
         wrapper?.querySelectorAll('button').forEach((each) => { each.disabled = false; });
     }
 });

@@ -1,6 +1,6 @@
 <x-app-layout>
-    <div class="mx-auto max-w-4xl">
-        <form action="{{ route('search') }}" method="GET" class="flex gap-2">
+    <x-page title="Search" description="Find people, groups, posts and events.">
+        <form action="{{ route('search') }}" method="GET" class="mt-5 flex gap-2">
             <input type="search" name="q" value="{{ $query }}" aria-label="Search" placeholder="Search students, groups, posts, and events" class="flex-1 rounded-xl border-slate-200 dark:border-slate-700 dark:bg-slate-900">
             <button class="rounded-xl bg-primary-500 px-5 text-sm font-bold text-white">Search</button>
         </form>
@@ -32,5 +32,5 @@
                 <section><h2 class="font-bold">Events</h2><div class="mt-3 grid gap-2 sm:grid-cols-2">@foreach($events as $event)<div class="rounded-xl bg-white p-4 text-sm font-semibold shadow-sm dark:bg-slate-900">{{ $event->title }}</div>@endforeach</div></section>
             </div>
         @endif
-    </div>
+    </x-page>
 </x-app-layout>

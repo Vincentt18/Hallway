@@ -25,7 +25,7 @@ document.querySelectorAll('[data-like-post]').forEach((button) => {
             const data = await request(`/posts/${postId}/like`, { method: 'POST' });
             // Colour and the filled heart follow aria-pressed (see post-card.blade.php).
             button.setAttribute('aria-pressed', data.liked ? 'true' : 'false');
-            button.querySelector('[data-like-count]').textContent = data.count;
+            button.querySelector('[data-like-count]').textContent = data.count > 0 ? data.count : '';
             heartPop(button);
         } catch (error) {
             window.alert(error.message);
@@ -175,4 +175,31 @@ document.addEventListener('click', async (event) => {
         button.textContent = label;
         window.alert(error.message);
     }
+});
+
+// The home page's post box starts as one line, so the feed is what you see first (on a phone
+// the full box took a third of the screen). It opens when tapped or focused, and folds back
+// when left empty. Without JavaScript it simply stays open.
+document.querySelectorAll('[data-composer]').forEach((form) => {
+    const textarea = form.querySelector('textarea');
+    const photos = form.querySelector('[data-photo-input]');
+    const isEmpty = () => !textarea.value.trim() && !(photos?.files.length);
+    const collapse = () => {
+        form.dataset.collapsed = '';
+        textarea.rows = 1;
+    };
+    const expand = () => {
+        if (!('collapsed' in form.dataset)) return;
+        delete form.dataset.collapsed;
+        textarea.rows = 3;
+    };
+
+    if (!('keepOpen' in form.dataset) && isEmpty()) collapse();
+    form.addEventListener('focusin', expand);
+    form.addEventListener('focusout', () => {
+        // Wait for focus to land, so moving between the box's own controls keeps it open.
+        setTimeout(() => {
+            if (!form.contains(document.activeElement) && isEmpty()) collapse();
+        }, 150);
+    });
 });

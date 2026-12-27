@@ -22,15 +22,33 @@ class SchoolGroupController extends Controller
 {
     public function index(Request $request): View
     {
+        $user = $request->user();
         $search = trim((string) $request->string('q'));
-        $groups = SchoolGroup::withCount(['members'])
+        $memberships = GroupMember::where('user_id', $user->id)->pluck('status', 'group_id');
+        $joinedIds = $memberships->filter(fn ($status) => $status === 'approved')->keys();
+        $pendingIds = $memberships->filter(fn ($status) => $status === 'pending')->keys();
+
+        // Each card shows a few members' faces and how busy the group has been lately.
+        $forCards = fn ($query) => $query
+            ->withCount([
+                'members' => fn ($members) => $members->where('group_members.status', 'approved'),
+                'posts as recent_posts_count' => fn ($posts) => $posts->where('created_at', '>=', now()->subWeek()),
+            ])
+            ->with(['members' => fn ($members) => $members->wherePivot('status', 'approved')->latest('group_members.created_at')->limit(3)]);
+
+        // Searching looks through every group; otherwise the user's own groups come first.
+        $myGroups = $search === ''
+            ? SchoolGroup::whereIn('id', $joinedIds)->tap($forCards)->orderBy('name')->get()
+            : collect();
+        $groups = SchoolGroup::query()
+            ->tap($forCards)
             ->when($search !== '', fn ($query) => Like::contains($query, 'name', $search))
+            ->when($search === '', fn ($query) => $query->whereNotIn('id', $joinedIds))
             ->latest()
             ->paginate(12)
             ->withQueryString();
-        $joinedIds = $request->user()->groups()->wherePivot('status', 'approved')->pluck('groups.id');
 
-        return view('groups.index', compact('groups', 'joinedIds', 'search'));
+        return view('groups.index', compact('groups', 'myGroups', 'joinedIds', 'pendingIds', 'search'));
     }
 
     public function create(): View

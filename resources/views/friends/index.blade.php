@@ -1,13 +1,12 @@
 <x-app-layout>
-    <div class="mx-auto max-w-5xl">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-            <h1 class="text-2xl font-bold">Friends</h1>
-            <form method="GET" action="{{ route('search') }}" role="search" class="relative w-full sm:w-72">
+    <x-page title="Friends" description="Requests, the friends you have, and classmates you may know.">
+        <x-slot:actions>
+            <form method="GET" action="{{ route('search') }}" role="search" data-no-busy class="relative w-full sm:w-72">
                 <label for="find-people" class="sr-only">Find people by name</label>
                 <span class="pointer-events-none absolute inset-y-0 left-3 grid place-items-center text-slate-400 dark:text-slate-500"><x-icon name="search" class="h-4 w-4" /></span>
                 <input id="find-people" name="q" type="search" placeholder="Find people by name" class="w-full rounded-xl border-slate-200 py-2 pl-9 text-sm focus:border-primary-500 focus:ring-primary-500 dark:border-slate-700 dark:bg-slate-900">
             </form>
-        </div>
+        </x-slot:actions>
         <div class="mt-5 grid gap-5 md:grid-cols-2">
             <section class="rounded-2xl bg-white p-5 shadow-sm dark:bg-slate-900">
                 <h2 class="font-bold">Friend requests</h2>
@@ -77,5 +76,5 @@
                 @endforelse
             </div>
         </section>
-    </div>
+    </x-page>
 </x-app-layout>

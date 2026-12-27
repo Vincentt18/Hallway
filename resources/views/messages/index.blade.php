@@ -1,13 +1,12 @@
 <x-app-layout>
-    <div class="mx-auto max-w-5xl">
-        <div class="flex items-center justify-between gap-3">
-            <h1 class="text-2xl font-bold">Messages</h1>
-            @if($conversations->isNotEmpty())
+    <x-page title="Messages" description="Private chats with friends and classmates.">
+        @if($conversations->isNotEmpty())
+            <x-slot:actions>
                 <button type="button" data-toggle-target="[data-new-message]" class="inline-flex items-center gap-2 rounded-xl bg-primary-500 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-600">
                     <x-icon name="plus" class="h-4 w-4" />New message
                 </button>
-            @endif
-        </div>
+            </x-slot:actions>
+        @endif
 
         {{-- Start a chat with a friend. Open by default when there are no chats yet. --}}
         <section data-new-message class="{{ $conversations->isEmpty() ? '' : 'hidden' }} mt-5 rounded-2xl bg-white p-5 shadow-sm dark:bg-slate-900">
@@ -51,5 +50,5 @@
                 </div>
             </div>
         @endif
-    </div>
+    </x-page>
 </x-app-layout>

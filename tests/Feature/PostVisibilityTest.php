@@ -42,6 +42,6 @@ test('profile posts show aggregate like counts and whether the viewer liked them
     $this->actingAs($viewer)
         ->get(route('profile.show', $author))
         ->assertOk()
-        ->assertSee('data-like-count>1</span>', false)
+        ->assertSee('data-like-count class="empty:hidden">1</span>', false)
         ->assertSee('text-primary-600', false);
 });

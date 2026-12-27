@@ -1,7 +1,6 @@
 @php($input = 'w-full rounded-xl border-slate-200 text-sm focus:border-primary-500 focus:ring-primary-500 dark:border-slate-700 dark:bg-slate-800')
 <x-app-layout>
-    <div class="mx-auto max-w-3xl">
-        <h1 class="text-2xl font-bold">Polls</h1>
+    <x-page width="narrow" title="Polls" description="Quick questions from teachers. Tap an option to vote.">
         @if(in_array(auth()->user()->role,['teacher','admin']))
             <form method="POST" action="{{ route('polls.store') }}" class="mt-5 rounded-2xl bg-white p-5 shadow-sm dark:bg-slate-900">
                 @csrf
@@ -105,5 +104,5 @@
             @endforelse
         </div>
         <div class="mt-5">{{ $polls->links() }}</div>
-    </div>
+    </x-page>
 </x-app-layout>

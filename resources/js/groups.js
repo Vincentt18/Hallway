@@ -1,8 +1,10 @@
+import { setBusy } from './dom-actions';
+
 const csrf = document.querySelector('meta[name="csrf-token"]')?.content;
 
 document.querySelectorAll('[data-group-join]').forEach((button) => {
     button.addEventListener('click', async () => {
-        button.disabled = true;
+        setBusy(button, true);
         try {
             const response = await fetch(`/groups/${button.dataset.groupJoin}/join`, {
                 method: 'POST',
@@ -10,10 +12,12 @@ document.querySelectorAll('[data-group-join]').forEach((button) => {
             });
             if (!response.ok) throw new Error((await response.json()).message || 'Unable to join group.');
             const data = await response.json();
+            setBusy(button, false);
+            button.disabled = true;
             button.textContent = data.status === 'pending' ? 'Requested' : 'Joined';
         } catch (error) {
             window.alert(error.message);
-            button.disabled = false;
+            setBusy(button, false);
         }
     });
 });

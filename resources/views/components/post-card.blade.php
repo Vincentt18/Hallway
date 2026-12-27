@@ -47,7 +47,8 @@
         <button type="button" data-like-post="{{ $post->id }}" aria-pressed="{{ $liked ? 'true' : 'false' }}" aria-label="Like"
                 class="group flex items-center gap-1.5 rounded-lg px-3 py-2 font-semibold text-slate-500 hover:bg-slate-100 aria-pressed:text-rose-600 dark:text-slate-400 dark:hover:bg-slate-800 dark:aria-pressed:text-rose-400">
             <x-icon name="heart" class="h-5 w-5 group-aria-pressed:fill-current" />
-            <span data-like-count>{{ $post->likes_count ?? 0 }}</span>
+            {{-- No "0": an empty heart says it already. --}}
+            <span data-like-count class="empty:hidden">{{ ($post->likes_count ?? 0) ?: '' }}</span>
         </button>
         <button type="button" data-open-comment="{{ $post->id }}" aria-controls="comment-form-{{ $post->id }}" aria-expanded="false"
                 class="flex items-center gap-1.5 rounded-lg px-3 py-2 font-semibold text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800">

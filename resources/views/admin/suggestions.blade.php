@@ -13,7 +13,7 @@
     ][$status];
 @endphp
 <x-app-layout>
-    <div class="mx-auto max-w-4xl">
+    <div class="mx-auto max-w-5xl">
         <span class="text-xs font-bold text-primary-700 dark:text-primary-300">ADMINISTRATION</span>
         <h1 class="mt-1 text-2xl font-bold">Suggestions</h1>
         <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Ideas from the suggestion box. Only administrators can see who sent them. A reply is shown to the student and sent to their notifications.</p>

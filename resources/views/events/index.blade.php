@@ -4,9 +4,26 @@
     $byDay = $events->groupBy(fn ($event) => $event->starts_at->toDateString());
 @endphp
 <x-app-layout>
-    <div class="mx-auto max-w-6xl">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-            <h1 class="text-2xl font-bold">{{ $current->format('F Y') }}</h1>
+    <x-page title="Events" description="School events, trips and activities. Open one to say if you're going.">
+        <x-slot:actions>
+            <div class="inline-flex rounded-xl bg-white p-1 shadow-sm dark:bg-slate-900" role="group" aria-label="Show events as">
+                @foreach(['month' => 'Month', 'list' => 'List'] as $key => $label)
+                    <a href="{{ route('events.index', $key === 'list' ? ['view' => 'list'] : []) }}" @if($view === $key) aria-current="page" @endif
+                       class="rounded-lg px-3 py-1.5 text-sm font-semibold {{ $view === $key ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800' }}">{{ $label }}</a>
+                @endforeach
+            </div>
+            @if($isStaff)
+                <a href="{{ route('events.create') }}" class="inline-flex items-center gap-1.5 rounded-xl bg-primary-500 px-4 py-2 text-sm font-bold text-white hover:bg-primary-600">
+                    <x-icon name="plus" class="h-4 w-4" />Create event
+                </a>
+            @endif
+        </x-slot:actions>
+
+        @if($view === 'list')
+            @include('events.partials.list')
+        @else
+        <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
+            <h2 class="text-xl font-bold">{{ $current->format('F Y') }}</h2>
             <div class="flex items-center gap-2">
                 @unless($isThisMonth)
                     <a href="{{ route('events.index') }}" class="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">Today</a>
@@ -17,11 +34,6 @@
                 <a href="{{ route('events.index',['month'=>$current->copy()->addMonth()->format('Y-m')]) }}" class="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800" aria-label="Next month">
                     <x-icon name="chevron-right" class="h-4 w-4" />
                 </a>
-                @if($isStaff)
-                    <a href="{{ route('events.create') }}" class="inline-flex items-center gap-1.5 rounded-lg bg-primary-500 px-4 py-2 text-sm font-bold text-white hover:bg-primary-600">
-                        <x-icon name="plus" class="h-4 w-4" />Create event
-                    </a>
-                @endif
             </div>
         </div>
         <div class="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_280px]">
@@ -89,9 +101,16 @@
                         <x-empty-state icon="events" title="No upcoming events" compact>
                             <x-slot:description>{{ $isStaff ? 'Add the next school event so students can RSVP.' : 'New school events will appear here.' }}</x-slot:description>
                         </x-empty-state>
+                        @if($lastEvent)
+                            <a href="{{ route('events.show', $lastEvent) }}" class="block rounded-xl border border-slate-100 p-3 hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800">
+                                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Last event · {{ $lastEvent->starts_at->format('M j') }}</span>
+                                <p class="mt-1 text-sm font-semibold">{{ $lastEvent->title }}</p>
+                            </a>
+                        @endif
                     @endforelse
                 </div>
             </aside>
         </div>
-    </div>
+        @endif
+    </x-page>
 </x-app-layout>

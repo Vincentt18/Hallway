@@ -1,3 +1,5 @@
+import { setBusy } from './dom-actions';
+
 const csrf = document.querySelector('meta[name="csrf-token"]')?.content;
 
 // Bar widths come from data-percent: inline style attributes are blocked by the CSP.
@@ -8,6 +10,8 @@ document.querySelectorAll('[data-poll-bar][data-percent]').forEach((bar) => {
 document.querySelectorAll('[data-poll-option]').forEach((button) => {
     button.addEventListener('click', async () => {
         const poll = button.closest('[data-poll]');
+        if (button.disabled) return;
+        setBusy(button, true);
         try {
             const response = await fetch(`/polls/${poll.dataset.poll}/vote`, {
                 method: 'POST',
@@ -20,6 +24,7 @@ document.querySelectorAll('[data-poll-option]').forEach((button) => {
             });
             if (!response.ok) throw new Error((await response.json().catch(() => ({}))).message || 'Unable to vote.');
             const data = await response.json();
+            setBusy(button, false);
             poll.querySelectorAll('[data-poll-option]').forEach((option) => {
                 option.disabled = true;
             });
@@ -35,6 +40,7 @@ document.querySelectorAll('[data-poll-option]').forEach((button) => {
                 });
             });
         } catch (error) {
+            setBusy(button, false);
             window.alert(error.message);
         }
     });

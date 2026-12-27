@@ -1,7 +1,7 @@
 {{-- Shown instead of a profile the viewer isn't allowed to open. Only the name and photo,
      which already appear next to this person's posts, are shown. --}}
 <x-app-layout>
-    <div class="mx-auto max-w-xl">
+    <x-page width="narrow" :back="route('dashboard')" back-history>
         <section class="rounded-2xl bg-white p-8 text-center shadow-sm dark:bg-slate-900">
             <div class="relative mx-auto w-fit">
                 <x-avatar :user="$user" size="xl" />
@@ -37,5 +37,5 @@
                 <button type="button" data-report="user" data-report-id="{{ $user->id }}" class="font-semibold text-slate-500 hover:underline dark:text-slate-400">Report user</button>
             </div>
         </section>
-    </div>
+    </x-page>
 </x-app-layout>

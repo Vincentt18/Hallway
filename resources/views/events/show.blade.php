@@ -1,5 +1,6 @@
 <x-app-layout>
-    <article class="mx-auto max-w-3xl overflow-hidden rounded-2xl bg-white shadow-sm dark:bg-slate-900">
+    <x-page width="narrow" :back="route('events.index')" back-label="Events">
+    <article class="overflow-hidden rounded-2xl bg-white shadow-sm dark:bg-slate-900">
         @if($event->cover)<img src="{{ Storage::url($event->cover) }}" alt="{{ $event->title }}" class="h-64 w-full object-cover">@else<div class="h-64 bg-gradient-to-r from-indigo-100 to-teal-100 dark:from-indigo-950 dark:to-teal-950"></div>@endif
         <div class="p-6">
             <div class="flex flex-wrap items-start justify-between gap-3">
@@ -32,4 +33,5 @@
             @endif
         </div>
     </article>
+    </x-page>
 </x-app-layout>

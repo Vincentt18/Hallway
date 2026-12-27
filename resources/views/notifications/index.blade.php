@@ -1,11 +1,10 @@
 <x-app-layout>
-    <div class="mx-auto max-w-3xl">
-        <div class="flex items-center justify-between">
-            <h1 class="text-2xl font-bold">Notifications</h1>
-            @if($notifications->contains(fn ($notification) => ! $notification->read_at))
-            <button type="button" data-mark-all-read class="rounded-lg text-sm font-semibold text-primary-600 dark:text-primary-300">Mark all as read</button>
-            @endif
-        </div>
+    <x-page width="narrow" title="Notifications" description="Replies, likes, friend requests and news from school.">
+        @if($notifications->contains(fn ($notification) => ! $notification->read_at))
+            <x-slot:actions>
+                <button type="button" data-mark-all-read class="rounded-lg px-3 py-2 text-sm font-semibold text-primary-700 hover:bg-white dark:text-primary-300 dark:hover:bg-slate-900">Mark all as read</button>
+            </x-slot:actions>
+        @endif
         <div class="mt-5 space-y-3">
             @forelse($notifications as $notification)
                 <button type="button" data-notification-read="{{ $notification->id }}" class="w-full rounded-2xl {{ $notification->read_at ? 'bg-white dark:bg-slate-900' : 'border border-primary-100 bg-primary-50 dark:border-primary-500/40 dark:bg-primary-500/10' }} p-4 text-left shadow-sm">
@@ -20,5 +19,5 @@
                 </div>
             @endforelse
         </div>
-    </div>
+    </x-page>
 </x-app-layout>

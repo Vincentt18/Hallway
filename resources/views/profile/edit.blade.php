@@ -1,7 +1,5 @@
 <x-app-layout>
-    <div class="mx-auto max-w-4xl">
-        <h1 class="text-2xl font-bold">Settings</h1>
-        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Change how you appear, who can reach you and how you sign in.</p>
+    <x-page title="Settings" description="Change how you appear, who can reach you and how you sign in.">
 
         <div class="mt-5 lg:grid lg:grid-cols-[180px_minmax(0,1fr)] lg:gap-6">
             {{-- Jump links: a row of chips on phones, a sticky list on wide screens. --}}
@@ -24,5 +22,5 @@
                 @include('profile.partials.delete-user-form')
             </div>
         </div>
-    </div>
+    </x-page>
 </x-app-layout>
