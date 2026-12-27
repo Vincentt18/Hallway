@@ -37,6 +37,10 @@
         }
     },
     "scripts": {
+        "build:infinityfree": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php scripts/build-infinityfree.php"
+        ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
             "@php scripts/fix-php85-pdo-constant.php",

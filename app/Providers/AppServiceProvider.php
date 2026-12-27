@@ -8,6 +8,7 @@ use App\View\Composers\NavigationComposer;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Mail\Events\MessageSent;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -29,6 +30,11 @@ class AppServiceProvider extends ServiceProvider
     {
         if (config('app.trusted_proxies') !== null) {
             TrustProxies::at(config('app.trusted_proxies'));
+        }
+
+        // Hosts whose HTTPS PHP can't see (InfinityFree): build links with https:// anyway.
+        if (config('hosting.force_https')) {
+            URL::forceScheme('https');
         }
 
         // Count every email sent, to stay under the email service's daily limit.

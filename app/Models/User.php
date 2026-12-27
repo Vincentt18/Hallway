@@ -256,8 +256,17 @@ class User extends Authenticatable implements MustVerifyEmail
      * service refuses it. Signing up and "Resend" then still work, and the verify page says
      * what happened (session "verification_email": sent, deferred or failed).
      */
+    /** With email verification turned off (a host that can't send email), everyone counts as verified. */
+    public function hasVerifiedEmail(): bool
+    {
+        return ! config('hosting.verify_email') || ! is_null($this->email_verified_at);
+    }
+
     public function sendEmailVerificationNotification(): void
     {
+        if (! config('hosting.verify_email')) {
+            return;
+        }
         $result = $this->trySendingVerificationEmail();
         if (app()->bound('session') && app('session')->isStarted()) {
             session()->put('verification_email', $result);
