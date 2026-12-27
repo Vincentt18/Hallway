@@ -1,3 +1,4 @@
+import { showToast } from './dialog';
 import { setBusy } from './dom-actions';
 
 const csrf = document.querySelector('meta[name="csrf-token"]')?.content;
@@ -24,7 +25,7 @@ document.querySelectorAll('[data-event-rsvp]').forEach((button) => {
             button.className = 'rounded-xl bg-primary-500 px-4 py-2 text-sm font-bold text-white';
             button.setAttribute('aria-pressed', 'true');
         } catch (error) {
-            window.alert(error.message);
+            showToast(error.message, 'error');
         } finally {
             setBusy(button, false);
         }

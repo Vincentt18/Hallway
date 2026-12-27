@@ -1,3 +1,4 @@
+import { showToast } from './dialog';
 import { setBusy } from './dom-actions';
 
 const csrf = document.querySelector('meta[name="csrf-token"]')?.content;
@@ -16,7 +17,7 @@ document.querySelectorAll('[data-group-join]').forEach((button) => {
             button.disabled = true;
             button.textContent = data.status === 'pending' ? 'Requested' : 'Joined';
         } catch (error) {
-            window.alert(error.message);
+            showToast(error.message, 'error');
             setBusy(button, false);
         }
     });

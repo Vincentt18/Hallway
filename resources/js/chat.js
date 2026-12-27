@@ -1,3 +1,5 @@
+import { alertDialog, showToast } from './dialog';
+
 const csrf = document.querySelector('meta[name="csrf-token"]')?.content;
 
 async function sendChat(form) {
@@ -113,7 +115,7 @@ if (chatForm && chatMessages) {
     imageInput?.addEventListener('change', () => {
         const file = imageInput.files?.[0];
         if (file && file.size > 2048 * 1024) {
-            window.alert('That picture is too big. Please choose one under 2 MB.');
+            alertDialog({ title: 'That picture is too big', message: 'Please choose one under 2 MB.' });
             imageInput.value = '';
         }
         showAttachment();
@@ -138,7 +140,7 @@ if (chatForm && chatMessages) {
             showAttachment();
             resizeInput();
         } catch (error) {
-            window.alert(error.message);
+            showToast(error.message, 'error');
         } finally {
             submit.disabled = false;
             input?.focus();

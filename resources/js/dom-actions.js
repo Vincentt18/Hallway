@@ -1,13 +1,37 @@
 // Small page behaviours declared with data attributes instead of inline onclick/onsubmit
 // handlers, which the Content-Security-Policy blocks.
+import { alertDialog, confirmDialog } from './dialog';
 
-// <form data-confirm="Delete this post?">: ask before submitting.
-document.addEventListener('submit', (event) => {
-    const message = event.target.dataset?.confirm;
-    if (message && !window.confirm(message)) {
-        event.preventDefault();
-        event.stopImmediatePropagation();
+const DESTRUCTIVE = ['delete', 'remove', 'cancel', 'leave', 'close'];
+
+// <form data-confirm="Delete this post? It can't be undone.">: ask in a dialog before
+// submitting. The first sentence is the dialog's title, the rest its explanation, and the
+// first word its button ("Delete"), unless data-confirm-button / data-confirm-cancel say
+// otherwise. Delete, remove, cancel, leave and close get a red button.
+const confirmed = new WeakSet();
+document.addEventListener('submit', async (event) => {
+    const form = event.target;
+    const message = form.dataset?.confirm;
+    if (!message) return;
+    if (confirmed.has(form)) {
+        confirmed.delete(form);
+        return;
     }
+    event.preventDefault();
+    event.stopImmediatePropagation();
+
+    const [, title = message, rest = ''] = message.match(/^(.*?[?.!])\s+(.*)$/s) || [];
+    const verb = message.split(/\s+/)[0].replace(/[^\p{L}]/gu, '');
+    const ok = await confirmDialog({
+        title,
+        message: rest,
+        confirmLabel: form.dataset.confirmButton || verb || 'Confirm',
+        cancelLabel: form.dataset.confirmCancel || 'Cancel',
+        danger: DESTRUCTIVE.includes(verb.toLowerCase()),
+    });
+    if (!ok) return;
+    confirmed.add(form);
+    form.requestSubmit(event.submitter && form.contains(event.submitter) ? event.submitter : undefined);
 }, true);
 
 // Every form that really leaves the page: show a spinner on the button that sent it and stop
@@ -107,7 +131,7 @@ document.addEventListener('change', (event) => {
 
     const maxKb = Number(input.dataset.maxKb || 0);
     if (maxKb && file.size > maxKb * 1024) {
-        window.alert(`That picture is too big. Please choose one under ${Math.round(maxKb / 1024)} MB.`);
+        alertDialog({ title: 'That picture is too big', message: `Please choose one under ${Math.round(maxKb / 1024)} MB.` });
         input.value = '';
         return;
     }

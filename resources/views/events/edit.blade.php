@@ -23,7 +23,7 @@
                     Removes the event from the calendar.@if($attendees) The {{ $attendees }} {{ Str::plural('person', $attendees) }} going or interested will be told it's cancelled.@endif
                 @endif
             </p>
-            <form method="POST" action="{{ route('events.destroy', $event) }}" data-confirm="{{ $event->hasEnded() ? 'Delete this event?' : 'Cancel this event? This cannot be undone.' }}" class="mt-4">
+            <form method="POST" action="{{ route('events.destroy', $event) }}" data-confirm="{{ $event->hasEnded() ? 'Delete this event?' : 'Cancel this event? This cannot be undone.' }}" data-confirm-button="{{ $event->hasEnded() ? 'Delete' : 'Cancel event' }}" data-confirm-cancel="{{ $event->hasEnded() ? 'Cancel' : 'Keep it' }}" class="mt-4">
                 @csrf
                 @method('DELETE')
                 <button class="rounded-xl border border-rose-300 px-4 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-50 dark:border-rose-500/40 dark:text-rose-300 dark:hover:bg-rose-500/10">{{ $event->hasEnded() ? 'Delete event' : 'Cancel event' }}</button>

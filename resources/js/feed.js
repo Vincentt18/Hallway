@@ -1,4 +1,5 @@
 import { heartPop, toastIn } from './animations';
+import { alertDialog, confirmDialog, promptDialog, showToast } from './dialog';
 
 const csrf = document.querySelector('meta[name="csrf-token"]')?.content;
 
@@ -28,7 +29,7 @@ document.querySelectorAll('[data-like-post]').forEach((button) => {
             button.querySelector('[data-like-count]').textContent = data.count > 0 ? data.count : '';
             heartPop(button);
         } catch (error) {
-            window.alert(error.message);
+            showToast(error.message, 'error');
         }
     });
 });
@@ -66,7 +67,7 @@ document.querySelectorAll('[data-comment-form]').forEach((form) => {
             form.querySelector('[name="parent_id"]').value = '';
             input.placeholder = 'Write a comment...';
         } catch (error) {
-            window.alert(error.message);
+            showToast(error.message, 'error');
         } finally {
             submit.disabled = false;
         }
@@ -75,7 +76,13 @@ document.querySelectorAll('[data-comment-form]').forEach((form) => {
 
 document.querySelectorAll('[data-delete-post]').forEach((button) => {
     button.addEventListener('click', async () => {
-        if (!window.confirm('Delete this post?')) return;
+        const ok = await confirmDialog({
+            title: 'Delete this post?',
+            message: 'It will be removed for everyone, along with its comments and likes.',
+            confirmLabel: 'Delete',
+            danger: true,
+        });
+        if (!ok) return;
         try {
             await request(`/posts/${button.dataset.deletePost}`, { method: 'DELETE' });
             // On the post's own page there is nothing left to show: go back to the feed.
@@ -86,14 +93,21 @@ document.querySelectorAll('[data-delete-post]').forEach((button) => {
             }
             button.closest('article')?.remove();
         } catch (error) {
-            window.alert(error.message);
+            showToast(error.message, 'error');
         }
     });
 });
 
 document.querySelectorAll('[data-edit-post]').forEach((button) => {
     button.addEventListener('click', async () => {
-        const body = window.prompt('Edit post', button.dataset.postBody || '');
+        const body = await promptDialog({
+            title: 'Edit post',
+            label: 'Post',
+            value: button.dataset.postBody || '',
+            multiline: true,
+            maxLength: 5000,
+            confirmLabel: 'Save changes',
+        });
         if (body === null) return;
         const params = new URLSearchParams({
             body,
@@ -110,7 +124,7 @@ document.querySelectorAll('[data-edit-post]').forEach((button) => {
             });
             window.location.reload();
         } catch (error) {
-            window.alert(error.message);
+            showToast(error.message, 'error');
         }
     });
 });
@@ -145,7 +159,7 @@ document.querySelectorAll('[data-photo-input]').forEach((input) => {
     const label = form.querySelector('[data-photo-label]');
     input.addEventListener('change', () => {
         if (input.files.length > MAX_PHOTOS) {
-            window.alert(`You can add up to ${MAX_PHOTOS} photos. The first ${MAX_PHOTOS} were kept.`);
+            alertDialog({ title: `Up to ${MAX_PHOTOS} photos`, message: `A post can have up to ${MAX_PHOTOS} photos, so the first ${MAX_PHOTOS} you chose were kept.` });
             const kept = new DataTransfer();
             [...input.files].slice(0, MAX_PHOTOS).forEach((file) => kept.items.add(file));
             input.files = kept.files;
@@ -179,7 +193,7 @@ document.addEventListener('click', async (event) => {
     } catch (error) {
         button.disabled = false;
         button.textContent = label;
-        window.alert(error.message);
+        showToast(error.message, 'error');
     }
 });
 

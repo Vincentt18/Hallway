@@ -1,3 +1,5 @@
+import { confirmDialog, showToast } from './dialog';
+
 const csrf = document.querySelector('meta[name="csrf-token"]')?.content;
 
 async function friendRequest(url, method = 'POST') {
@@ -41,7 +43,7 @@ document.addEventListener('click', async (event) => {
             }
         }
     } catch (error) {
-        window.alert(error.message);
+        showToast(error.message, 'error');
         button.classList.remove('is-busy');
         wrapper?.querySelectorAll('button').forEach((each) => { each.disabled = false; });
     }
@@ -49,12 +51,19 @@ document.addEventListener('click', async (event) => {
 
 document.querySelectorAll('[data-remove-friend]').forEach((button) => {
     button.addEventListener('click', async () => {
-        if (!window.confirm('Remove this friend?')) return;
+        const name = button.closest('.rounded-xl')?.querySelector('.truncate')?.textContent.trim();
+        const ok = await confirmDialog({
+            title: name ? `Remove ${name} as a friend?` : 'Remove this friend?',
+            message: "They won't be told. You can send a new friend request later.",
+            confirmLabel: 'Remove',
+            danger: true,
+        });
+        if (!ok) return;
         try {
             await friendRequest(`/friends/${button.dataset.removeFriend}`, 'DELETE');
             button.closest('.rounded-xl')?.remove();
         } catch (error) {
-            window.alert(error.message);
+            showToast(error.message, 'error');
         }
     });
 });

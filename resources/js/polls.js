@@ -1,3 +1,4 @@
+import { showToast } from './dialog';
 import { setBusy } from './dom-actions';
 
 const csrf = document.querySelector('meta[name="csrf-token"]')?.content;
@@ -41,7 +42,7 @@ document.querySelectorAll('[data-poll-option]').forEach((button) => {
             });
         } catch (error) {
             setBusy(button, false);
-            window.alert(error.message);
+            showToast(error.message, 'error');
         }
     });
 });

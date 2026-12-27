@@ -19,7 +19,7 @@
             @if($candidates->isEmpty())
                 <p class="mt-3 rounded-xl bg-slate-50 p-3 text-sm text-slate-600 dark:bg-slate-800 dark:text-slate-300">There's nobody to hand it to yet. Ask another teacher to join the group, and they'll show up here.</p>
             @else
-                <form method="POST" action="{{ route('groups.transfer', $group) }}" data-confirm="Hand this group over? Only the new owner or an administrator can change it back." class="mt-4 flex flex-wrap items-end gap-3">
+                <form method="POST" action="{{ route('groups.transfer', $group) }}" data-confirm-button="Hand it over" data-confirm="Hand this group over? Only the new owner or an administrator can change it back." class="mt-4 flex flex-wrap items-end gap-3">
                     @csrf
                     <div class="min-w-0 flex-1">
                         <label for="new_owner_id" class="text-sm font-semibold">New owner</label>
