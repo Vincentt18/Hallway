@@ -43,6 +43,7 @@ class FriendSuggestions
         $candidates = User::where('status', 'approved')
             ->where('profile_privacy', '!=', 'only_me')
             ->whereNotIn('id', $excluded)
+            ->whereNotIn('id', Blocks::idsFor($user))
             ->when($user->role === 'student', fn ($q) => $q->where('role', 'student'))
             ->where(function ($q) use ($user, $mutual) {
                 $q->whereIn('id', $mutual->keys());

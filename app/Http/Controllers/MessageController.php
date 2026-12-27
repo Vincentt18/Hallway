@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Message\SendMessageRequest;
 use App\Models\Conversation;
 use App\Models\Message;
+use App\Support\Blocks;
 use App\Support\ImageSanitizer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -35,6 +36,8 @@ class MessageController extends Controller
     {
         $this->ensureMember($request, $conversation);
         abort_if($conversation->isClosedFor($request->user()), 422, 'This account has been deleted.');
+        $other = $conversation->isDirect() ? $conversation->otherParticipant($request->user()) : null;
+        abort_if($other && Blocks::between($request->user(), $other), 422, "You can't send messages in this chat.");
 
         $message = $conversation->messages()->create([
             'sender_id' => $request->user()->id,

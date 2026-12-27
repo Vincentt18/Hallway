@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Friendship;
 use App\Models\User;
+use App\Support\Blocks;
 use Illuminate\Http\Response;
 use Illuminate\View\View;
 
@@ -12,6 +13,12 @@ class ProfileViewController extends Controller
     public function show(User $user): View|Response
     {
         $viewer = request()->user();
+        if ($viewer->id !== $user->id && Blocks::between($viewer, $user)) {
+            // Whoever blocked can unblock from here; the other person just sees nothing.
+            return $viewer->hasBlocked($user)
+                ? response()->view('profile.blocked', ['user' => $user])
+                : response()->view('profile.unavailable', [], 404);
+        }
         $hidden = match ($user->profile_privacy) {
             'only_me' => $viewer->id !== $user->id,
             'friends' => ! $viewer->isFriendOf($user),

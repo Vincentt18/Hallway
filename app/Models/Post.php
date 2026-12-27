@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Blocks;
 use Database\Factories\PostFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -78,7 +79,9 @@ class Post extends Model
                 ->orWhere('user_id', $viewer->id);
         })
             // Posts in a deleted group disappear with it, for everyone including their author.
-            ->where(fn (Builder $query) => $query->whereNull('group_id')->orWhereHas('group'));
+            ->where(fn (Builder $query) => $query->whereNull('group_id')->orWhereHas('group'))
+            // Nobody sees posts by someone they blocked, or who blocked them.
+            ->when(Blocks::idsFor($viewer), fn (Builder $query, array $blocked) => $query->whereNotIn('user_id', $blocked));
     }
 
     /**

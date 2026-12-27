@@ -5,6 +5,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AdminSuggestionController;
 use App\Http\Controllers\BadgeController;
 use App\Http\Controllers\BannedWordController;
+use App\Http\Controllers\BlockController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\ContentFlagController;
 use App\Http\Controllers\ConversationController;
@@ -78,6 +79,8 @@ Route::middleware(['auth', 'approved', 'verified'])->group(function () {
 });
 
 Route::middleware(['auth', 'approved', 'verified'])->group(function () {
+    Route::post('/users/{user}/block', [BlockController::class, 'store'])->middleware('throttle:20,1,blocks')->name('users.block');
+    Route::delete('/users/{user}/block', [BlockController::class, 'destroy'])->name('users.unblock');
     Route::post('/reports', [ReportController::class, 'store'])->middleware('throttle:10,1,reports')->name('reports.store');
     Route::post('/posts', [PostController::class, 'store'])->middleware('throttle:10,1,posts')->name('posts.store');
     Route::get('/posts/{post}', [PostController::class, 'show'])->name('posts.show');

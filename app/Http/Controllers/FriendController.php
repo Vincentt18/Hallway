@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Friendship;
 use App\Models\User;
 use App\Notifications\FriendRequestNotification;
+use App\Support\Blocks;
 use App\Support\FriendSuggestions;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -52,6 +53,7 @@ class FriendController extends Controller
         $viewer = $request->user();
         abort_if($user->id === $viewer->id, 422);
         abort_unless($user->status === 'approved', 422, 'This account is not active yet.');
+        abort_if(Blocks::between($viewer, $user), 422, "You can't send a friend request to this person.");
 
         $friendship = $viewer->friendshipWith($user);
         if ($friendship?->status === 'pending' && $friendship->addressee_id === $viewer->id) {

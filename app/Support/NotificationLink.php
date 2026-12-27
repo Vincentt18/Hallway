@@ -26,6 +26,7 @@ class NotificationLink
         'group_owner' => 'groups',
         'suggestion_response' => 'suggestions',
         'warning' => 'reports',
+        'report_outcome' => 'reports',
     ];
 
     public static function icon(DatabaseNotification $notification): string

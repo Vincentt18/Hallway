@@ -14,6 +14,7 @@ use App\Models\Setting;
 use App\Models\Suggestion;
 use App\Models\User;
 use App\Notifications\ModerationWarningNotification;
+use App\Notifications\ReportOutcomeNotification;
 use App\Support\Branding;
 use App\Support\GroupHandover;
 use App\Support\ImageSanitizer;
@@ -161,10 +162,21 @@ class AdminController extends Controller
             $this->guardReportStatusChange($request, $owner);
         }
 
+        $wasOpen = $report->status === 'open';
         $report->update([
             'status' => $validated['status'],
             'reviewed_by' => $request->user()->id,
         ]);
+        // Let the reporter know it was looked at, once, without saying what was done to whom.
+        if ($wasOpen && $validated['status'] !== 'open' && $report->reporter?->exists) {
+            $what = match (class_basename($report->reportable_type)) {
+                'Comment' => 'comment',
+                'Message' => 'message',
+                'User' => 'profile',
+                default => 'post',
+            };
+            $report->reporter->notify(new ReportOutcomeNotification($validated['status'], $what));
+        }
 
         $content = $report->reportable;
         $alreadyDeleted = $content && method_exists($content, 'trashed') && $content->trashed();

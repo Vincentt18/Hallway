@@ -2,6 +2,7 @@
     $other = $conversation->otherParticipant(auth()->user());
     $isGroup = ! $conversation->isDirect();
     $lastDay = null;
+    $blockedChat = $other && \App\Support\Blocks::between(auth()->user(), $other);
 @endphp
 <x-app-layout :title="$conversation->displayNameFor(auth()->user())">
     <x-page>
@@ -37,6 +38,9 @@
                             <p class="truncate text-xs text-slate-500 dark:text-slate-400">{{ collect([$other->grade, $other->section])->filter()->join(' · ') }}</p>
                         @endif
                     </div>
+                    @if($other && ! $blockedChat)
+                        <div class="ml-auto"><x-block-button :user="$other" /></div>
+                    @endif
                 </header>
 
                 <div id="chat-messages" data-conversation="{{ $conversation->id }}" data-last-id="{{ $conversation->messages->max('id') ?? 0 }}" data-group="{{ $isGroup ? '1' : '0' }}"
@@ -58,6 +62,18 @@
 
                 @if($conversation->isClosedFor(auth()->user()))
                     <p class="border-t border-slate-100 p-4 text-center text-sm text-slate-500 dark:border-slate-800 dark:text-slate-400">This account has been deleted. You can't reply to this conversation.</p>
+                @elseif($blockedChat)
+                    <div class="border-t border-slate-100 p-4 text-center text-sm text-slate-600 dark:border-slate-800 dark:text-slate-300">
+                        @if(auth()->user()->hasBlocked($other))
+                            You blocked {{ $other->name }}, so you can't message each other.
+                            <form method="POST" action="{{ route('users.unblock', $other) }}" class="mt-2" data-confirm="Unblock {{ $other->name }}?" data-confirm-button="Unblock">
+                                @csrf @method('DELETE')
+                                <button class="font-semibold text-primary-700 hover:underline dark:text-primary-300">Unblock</button>
+                            </form>
+                        @else
+                            You can't reply to this conversation.
+                        @endif
+                    </div>
                 @else
                     <form method="POST" action="{{ route('messages.store',$conversation) }}" enctype="multipart/form-data" data-chat-form class="border-t border-slate-100 p-3 dark:border-slate-800">
                         @csrf

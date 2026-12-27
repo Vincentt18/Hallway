@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Blocks;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -163,9 +164,21 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return match (true) {
             $sender->id === $this->id, $this->message_privacy === 'none' => false,
+            Blocks::between($this, $sender) => false,
             $this->message_privacy === 'friends' => $this->isFriendOf($sender),
             default => true,
         };
+    }
+
+    /** People this user has blocked (newest first in Settings). */
+    public function blockedUsers(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'user_blocks', 'blocker_id', 'blocked_id')->withTimestamps();
+    }
+
+    public function hasBlocked(User $other): bool
+    {
+        return $this->blockedUsers()->whereKey($other->id)->exists();
     }
 
     /** Ids of everyone this user is friends with. */

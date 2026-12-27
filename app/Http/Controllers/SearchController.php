@@ -7,6 +7,7 @@ use App\Models\Friendship;
 use App\Models\Post;
 use App\Models\SchoolGroup;
 use App\Models\User;
+use App\Support\Blocks;
 use App\Support\Like;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -26,6 +27,7 @@ class SearchController extends Controller
             // search by name, so nobody can match names to IDs by trying partial IDs.
             $staff = in_array($request->user()->role, ['teacher', 'admin'], true);
             $users = User::where('status', 'approved')
+                ->whereNotIn('id', Blocks::idsFor($request->user()))
                 ->where(function ($q) use ($query, $staff) {
                     Like::contains($q, 'name', $query);
                     if ($staff) {

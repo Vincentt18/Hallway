@@ -35,6 +35,7 @@
             <div class="mt-6 flex flex-wrap items-center justify-center gap-4 text-sm">
                 <a href="{{ url()->previous() !== url()->current() ? url()->previous() : route('dashboard') }}" class="font-semibold text-primary-700 hover:underline dark:text-primary-300">Go back</a>
                 <button type="button" data-report="user" data-report-id="{{ $user->id }}" class="font-semibold text-slate-500 hover:underline dark:text-slate-400">Report user</button>
+                <x-block-button :user="$user" class="font-semibold text-slate-500 hover:underline dark:text-slate-400" />
             </div>
         </section>
     </x-page>
