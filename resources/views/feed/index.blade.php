@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout :title="'Home'">
     <x-page class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
         <section class="mx-auto w-full min-w-0 max-w-[680px]">
             {{-- Starts as a single line on load (feed.js) and opens up when tapped. --}}

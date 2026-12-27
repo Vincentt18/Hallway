@@ -1,3 +1,3 @@
-<x-app-layout>
+<x-app-layout :title="'Manage posts'">
     <div class="mx-auto max-w-5xl"><h1 class="text-2xl font-bold">Posts</h1><div class="mt-5 space-y-3">@foreach($posts as $post)<article class="flex items-start justify-between gap-4 rounded-2xl bg-white p-5 shadow-sm dark:bg-slate-900"><div><p class="text-sm font-semibold">{{ $post->author->name }}</p><p class="mt-2 text-sm text-slate-500 dark:text-slate-400">{{ Str::limit($post->body, 220) }}</p></div><form method="POST" action="{{ route('admin.posts.delete',$post) }}" data-confirm="Delete this post?">@csrf @method('DELETE')<button class="text-xs text-rose-500">Delete</button></form></article>@endforeach</div></div>
 </x-app-layout>

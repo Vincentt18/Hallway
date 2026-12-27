@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Friendship;
 use App\Models\User;
 use Illuminate\Http\Response;
 use Illuminate\View\View;
@@ -26,6 +27,14 @@ class ProfileViewController extends Controller
             ->latest()
             ->paginate(10);
 
-        return view('profile.show', compact('user', 'posts'));
+        $stats = [
+            'friends' => Friendship::where('status', 'accepted')
+                ->where(fn ($q) => $q->where('requester_id', $user->id)->orWhere('addressee_id', $user->id))
+                ->count(),
+            'groups' => $user->groups()->wherePivot('status', 'approved')->count(),
+            'posts' => $posts->total(),
+        ];
+
+        return view('profile.show', compact('user', 'posts', 'stats'));
     }
 }

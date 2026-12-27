@@ -12,7 +12,7 @@
         'all' => ['No suggestions yet', 'Students can send ideas from the Suggestions page.'],
     ][$status];
 @endphp
-<x-app-layout>
+<x-app-layout :title="'Manage suggestions'">
     <div class="mx-auto max-w-5xl">
         <span class="text-xs font-bold text-primary-700 dark:text-primary-300">ADMINISTRATION</span>
         <h1 class="mt-1 text-2xl font-bold">Suggestions</h1>

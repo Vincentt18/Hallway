@@ -3,7 +3,7 @@
     $isGroup = ! $conversation->isDirect();
     $lastDay = null;
 @endphp
-<x-app-layout>
+<x-app-layout :title="$conversation->displayNameFor(auth()->user())">
     <x-page>
         <div class="grid overflow-hidden rounded-2xl bg-white shadow-sm dark:bg-slate-900 md:grid-cols-[300px_minmax(0,1fr)]">
             {{-- Other chats, beside this one on wide screens. Phones show one or the other. --}}

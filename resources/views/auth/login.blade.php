@@ -1,4 +1,4 @@
-<x-guest-layout>
+<x-guest-layout title="Log in">
     <x-auth-session-status class="mb-4" :status="session('status')" />
     <h1 class="mb-6 text-2xl font-bold">Welcome back</h1>
     <form method="POST" action="{{ route('login') }}">

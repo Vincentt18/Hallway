@@ -35,7 +35,12 @@
                     <input id="avatar" name="avatar" type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" data-image-preview="avatar" data-max-kb="2048">
                 </label>
             </div>
-            <p class="mt-12 text-xs text-slate-500 dark:text-slate-400">Click your photo or the cover to change it. JPG, PNG or WebP, up to 2 MB. Location data is removed when you save.</p>
+            {{-- The photo itself is clickable too; this is the obvious way in. It points at the same
+                 input, so keyboard users still reach it through the photo. --}}
+            <div class="mt-12 flex flex-wrap items-center gap-x-3 gap-y-2">
+                <label for="avatar" class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800"><x-icon name="camera" class="h-4 w-4" />{{ $user->avatar ? 'Change photo' : 'Add a photo' }}</label>
+                <p class="text-xs text-slate-500 dark:text-slate-400">JPG, PNG or WebP, up to 2 MB. Location data is removed when you save.</p>
+            </div>
             <x-input-error class="mt-2" :messages="$errors->get('avatar')" />
             <x-input-error class="mt-2" :messages="$errors->get('cover')" />
         </div>

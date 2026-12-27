@@ -10,7 +10,8 @@ use Illuminate\Support\Str;
 /**
  * "People you may know": friends of friends first, then classmates in the same section or
  * grade. Never people who chose "Only me", and never anyone the user already has a
- * friendship row with (friends, pending or declined requests either way).
+ * friendship row with (friends, pending or declined requests either way). Students are only
+ * offered other students: teachers and administrators can still be found by name.
  */
 class FriendSuggestions
 {
@@ -42,6 +43,7 @@ class FriendSuggestions
         $candidates = User::where('status', 'approved')
             ->where('profile_privacy', '!=', 'only_me')
             ->whereNotIn('id', $excluded)
+            ->when($user->role === 'student', fn ($q) => $q->where('role', 'student'))
             ->where(function ($q) use ($user, $mutual) {
                 $q->whereIn('id', $mutual->keys());
                 if (filled($user->section)) {

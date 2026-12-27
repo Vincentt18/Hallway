@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout :title="'Manage events'">
     <div class="mx-auto max-w-5xl">
         <h1 class="text-2xl font-bold">Events</h1>
         <div class="mt-5 grid gap-3 sm:grid-cols-2">

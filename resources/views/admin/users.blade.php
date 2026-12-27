@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout :title="'Users'">
     <div class="mx-auto max-w-6xl">
         <div class="flex items-center justify-between"><h1 class="text-2xl font-bold">Users</h1><form method="POST" action="{{ route('admin.users.import') }}" enctype="multipart/form-data" class="flex items-center gap-2">@csrf<input type="file" name="csv" aria-label="Student roster CSV file" accept=".csv,text/csv" required class="max-w-52 text-xs"><button class="rounded-lg bg-primary-500 px-3 py-2 text-xs font-bold text-white">Import CSV</button></form></div>
         <div class="mt-5 overflow-x-auto rounded-2xl bg-white shadow-sm dark:bg-slate-900">

@@ -147,7 +147,6 @@ class DatabaseSeeder extends Seeder
 
         Setting::insert([
             ['key' => 'school_name', 'value' => 'Riverside Senior School', 'created_at' => now(), 'updated_at' => now()],
-            ['key' => 'theme_color', 'value' => '#4F46E5', 'created_at' => now(), 'updated_at' => now()],
             ['key' => 'registration_open', 'value' => '1', 'created_at' => now(), 'updated_at' => now()],
         ]);
     }

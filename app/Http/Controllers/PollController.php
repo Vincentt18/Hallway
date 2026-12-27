@@ -18,6 +18,9 @@ class PollController extends Controller
     {
         $polls = Poll::with(['creator', 'options' => fn ($query) => $query->withCount('votes')])
             ->withCount('votes')
+            // Open polls first (the ones people can still vote in), then closed ones; newest
+            // first within each.
+            ->orderByRaw('CASE WHEN closes_at IS NOT NULL AND closes_at <= ? THEN 1 ELSE 0 END', [now()])
             ->latest()
             ->paginate(12);
         $votes = PollVote::where('user_id', request()->user()->id)->pluck('poll_option_id', 'poll_id');

@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout :title="'Awaiting approval'">
     <div class="mx-auto max-w-xl py-16 text-center">
         <div class="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-amber-100 text-3xl">✓</div>
         <h1 class="mt-6 text-2xl font-bold text-slate-900 dark:text-white">Account awaiting approval</h1>

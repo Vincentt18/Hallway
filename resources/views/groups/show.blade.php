@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout :title="$group->name">
     <x-page :back="route('groups.index')" back-label="Groups">
         <header class="rounded-2xl bg-gradient-to-r from-indigo-100 to-teal-100 p-6 dark:from-indigo-950 dark:to-teal-950">
             <div class="flex flex-wrap items-start justify-between gap-3">

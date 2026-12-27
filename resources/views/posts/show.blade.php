@@ -1,5 +1,5 @@
 {{-- One post on its own page, with every comment. Notifications about a post lead here. --}}
-<x-app-layout>
+<x-app-layout :title="'Post by '.$post->author->name">
     <x-page width="narrow" :back="route('dashboard')" back-history>
         @if($post->group)
             <p class="mb-3 flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">

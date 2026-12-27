@@ -18,6 +18,10 @@
 ])
 {{-- The wide frame fills the content area, so a narrow page lines up with its left edge:
      every title starts in the same place. --}}
+@if($title)
+    {{-- Names the browser tab after the page; the layout renders after its content. --}}
+    @php(View::share('pageTitle', strip_tags((string) $title)))
+@endif
 <div {{ $attributes->class(['w-full', $width === 'narrow' ? 'max-w-3xl' : 'mx-auto max-w-5xl']) }}>
     @if($back)
         <a href="{{ $back }}" @if($backHistory) data-back @endif data-back-link

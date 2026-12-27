@@ -145,7 +145,6 @@ test('the school name and logo from admin settings appear in the header', functi
 
     $this->patch(route('admin.settings.update'), [
         'school_name' => 'Lincoln High',
-        'theme_color' => '#4F46E5',
         'logo' => UploadedFile::fake()->image('logo.png', 120, 120),
     ])->assertSessionHasNoErrors();
 

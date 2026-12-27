@@ -1,6 +1,6 @@
 {{-- Shown instead of a profile the viewer isn't allowed to open. Only the name and photo,
      which already appear next to this person's posts, are shown. --}}
-<x-app-layout>
+<x-app-layout :title="$user->name">
     <x-page width="narrow" :back="route('dashboard')" back-history>
         <section class="rounded-2xl bg-white p-8 text-center shadow-sm dark:bg-slate-900">
             <div class="relative mx-auto w-fit">

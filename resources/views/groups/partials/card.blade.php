@@ -19,7 +19,7 @@
     <div class="mt-4 flex items-center justify-between gap-3">
         <div class="flex min-w-0 items-center gap-2">
             @if($group->members->isNotEmpty())
-                <div class="flex -space-x-2" aria-hidden="true">
+                <div class="flex -space-x-1" aria-hidden="true">
                     @foreach($group->members as $member)
                         <x-avatar :user="$member" size="xs" class="ring-2 ring-white dark:ring-slate-900" />
                     @endforeach

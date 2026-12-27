@@ -15,24 +15,3 @@ document.querySelectorAll('[data-admin-count]').forEach((element) => {
     };
     requestAnimationFrame(tick);
 });
-
-window.addEventListener('DOMContentLoaded', () => {
-    const canvas = document.querySelector('#users-chart');
-    if (!canvas || !window.adminChartData) return;
-    const data = window.adminChartData;
-    const context = canvas.getContext('2d');
-    const width = canvas.width = canvas.clientWidth;
-    const height = canvas.height = canvas.clientHeight;
-    const counts = data.counts.map(Number);
-    const max = Math.max(1, ...counts);
-    context.clearRect(0, 0, width, height);
-    context.strokeStyle = '#4F46E5';
-    context.lineWidth = 3;
-    context.beginPath();
-    counts.forEach((count, index) => {
-        const x = counts.length <= 1 ? width / 2 : (index / (counts.length - 1)) * width;
-        const y = height - (count / max) * (height - 20) - 10;
-        index ? context.lineTo(x, y) : context.moveTo(x, y);
-    });
-    context.stroke();
-});

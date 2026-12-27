@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout :title="'Reports'">
     <div class="mx-auto max-w-5xl">
         <span class="text-xs font-bold text-primary-600 dark:text-primary-300">ADMINISTRATION</span>
         <h1 class="mt-1 text-2xl font-bold">Reports</h1>

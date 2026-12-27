@@ -1,4 +1,4 @@
-<x-guest-layout>
+<x-guest-layout title="Terms and rules">
     <h1 class="text-2xl font-bold">{{ config('app.name') }} Terms and Rules</h1>
     <ul class="mt-5 space-y-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
         <li>Use respectful, age-appropriate language and protect everyone's privacy.</li>

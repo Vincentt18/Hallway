@@ -1,6 +1,6 @@
 @php($input = 'w-full rounded-xl border-slate-200 text-sm focus:border-primary-500 focus:ring-primary-500 dark:border-slate-700 dark:bg-slate-800')
 <x-app-layout>
-    <x-page width="narrow" title="Polls" description="Quick questions from teachers. Tap an option to vote.">
+    <x-page width="narrow" title="Polls" description="Quick questions from teachers. Open polls are at the top.">
         @if(in_array(auth()->user()->role,['teacher','admin']))
             <form method="POST" action="{{ route('polls.store') }}" class="mt-5 rounded-2xl bg-white p-5 shadow-sm dark:bg-slate-900">
                 @csrf
@@ -16,23 +16,34 @@
             </form>
         @endif
         <div class="mt-5 space-y-4">
+            @php($lastSection = null)
             @forelse($polls as $poll)
                 @php($selected=$votes->get($poll->id))
                 @php($total=max(1,$poll->votes_count))
                 @php($closed=$poll->isClosed())
                 @php($canManage=$poll->canBeManagedBy(auth()->user()))
+                @php($leading=$poll->votes_count ? $poll->options->max('votes_count') : null)
+                @if($lastSection !== ($section = $closed ? 'Closed' : 'Open'))
+                    <h2 @class(['text-sm font-bold uppercase tracking-wide text-slate-600 dark:text-slate-300', 'pt-3' => $lastSection !== null])>{{ $section === 'Open' ? 'Open polls' : 'Closed polls' }}</h2>
+                    @php($lastSection = $section)
+                @endif
                 <article class="rounded-2xl bg-white p-5 shadow-sm dark:bg-slate-900" data-poll="{{ $poll->id }}">
                     <div class="flex items-start justify-between gap-3">
                         <div class="min-w-0">
-                            <h2 class="font-bold">{{ $poll->question }}</h2>
+                            <h3 class="font-bold">{{ $poll->question }}</h3>
                             <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                                Asked by {{ $poll->creator->name }} · {{ $poll->votes_count }} {{ Str::plural('vote', $poll->votes_count) }} ·
-                                @if($closed)
-                                    <span class="font-semibold text-slate-700 dark:text-slate-200">Closed</span>
-                                @elseif($poll->closes_at)
-                                    Closes {{ $poll->closes_at->format('M j, g:i A') }}
+                                Asked by {{ $poll->creator->name }} ·
+                                @if($closed && $poll->votes_count === 0)
+                                    <span class="font-semibold text-slate-700 dark:text-slate-200">Closed · nobody voted</span>
                                 @else
-                                    Open
+                                    {{ $poll->votes_count }} {{ Str::plural('vote', $poll->votes_count) }} ·
+                                    @if($closed)
+                                        <span class="font-semibold text-slate-700 dark:text-slate-200">Closed</span>
+                                    @elseif($poll->closes_at)
+                                        <time datetime="{{ $poll->closes_at->toIso8601String() }}" title="{{ $poll->closes_at->format('M j, g:i A') }}" class="font-semibold text-primary-700 dark:text-primary-300">Closes in {{ $poll->closes_at->diffForHumans(null, true) }}</time>
+                                    @else
+                                        Open
+                                    @endif
                                 @endif
                             </p>
                         </div>
@@ -84,16 +95,28 @@
                         </form>
                     @endif
 
+                    @if($closed && $poll->votes_count === 0)
+                        {{-- No results to show, so just the choices that were offered. --}}
+                        <ul class="mt-4 flex flex-wrap gap-2">
+                            @foreach($poll->options as $option)
+                                <li class="rounded-full bg-slate-100 px-3 py-1 text-sm text-slate-700 dark:bg-slate-800 dark:text-slate-200">{{ $option->label }}</li>
+                            @endforeach
+                        </ul>
+                    @else
+                    @if(! $closed && ! $selected)
+                        <p class="mt-3 text-xs text-slate-600 dark:text-slate-300">Tap an option to vote. You can vote once.</p>
+                    @endif
                     <div class="mt-4 space-y-3">
                         @foreach($poll->options as $option)
                             @php($count=$option->votes_count)
                             @php($percent=round($count/$total*100))
                             <button type="button" data-poll-option="{{ $option->id }}" {{ $selected || $closed ? 'disabled' : '' }} class="w-full text-left disabled:cursor-default">
-                                <span class="flex justify-between text-sm"><span>{{ $option->label }}@if($selected === $option->id) <span class="text-xs font-semibold text-primary-700 dark:text-primary-300">· Your vote</span>@endif</span><span data-poll-percent>{{ $percent }}%</span></span>
+                                <span class="flex justify-between text-sm"><span @class(['font-semibold' => $closed && $leading && $option->votes_count === $leading])>{{ $option->label }}@if($selected === $option->id) <span class="text-xs font-semibold text-primary-700 dark:text-primary-300">· Your vote</span>@endif @if($closed && $leading && $option->votes_count === $leading)<span class="text-xs font-semibold text-emerald-700 dark:text-emerald-300">· Most votes</span>@endif</span><span data-poll-percent>{{ $percent }}%</span></span>
                                 <span class="mt-2 block h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"><span data-poll-bar class="block h-full rounded-full bg-primary-500" data-percent="{{ $percent }}"></span></span>
                             </button>
                         @endforeach
                     </div>
+                    @endif
                 </article>
             @empty
                 <div class="rounded-2xl bg-white shadow-sm dark:bg-slate-900">

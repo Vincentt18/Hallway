@@ -20,6 +20,7 @@ use App\Support\ImageSanitizer;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\View\View;
 
@@ -36,11 +37,16 @@ class AdminController extends Controller
             'new_suggestions' => Suggestion::where('status', 'new')->count(),
             'groups' => SchoolGroup::count(),
         ];
-        $newUsers = User::selectRaw('DATE(created_at) as date, COUNT(*) as count')
-            ->where('created_at', '>=', now()->subDays(30))
+        // One entry per day for the last 30 days, including days nobody signed up, so the chart
+        // shows quiet days as gaps rather than skipping them.
+        $perDay = User::selectRaw('DATE(created_at) as date, COUNT(*) as count')
+            ->where('created_at', '>=', today()->subDays(29))
             ->groupBy('date')
-            ->orderBy('date')
-            ->get();
+            ->pluck('count', 'date');
+        $newUsers = collect(range(29, 0))->map(fn (int $daysAgo) => [
+            'date' => $day = today()->subDays($daysAgo),
+            'count' => (int) ($perDay[$day->toDateString()] ?? 0),
+        ]);
         $reports = Report::with(['reporter', 'reportable'])->where('status', 'open')->latest()->limit(6)->get();
 
         return view('admin.dashboard', compact('stats', 'newUsers', 'reports'));
@@ -213,14 +219,17 @@ class AdminController extends Controller
     {
         $validated = $request->validate([
             'school_name' => ['required', 'string', 'max:150'],
-            'theme_color' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
-        foreach (['school_name', 'theme_color'] as $key) {
-            Setting::updateOrCreate(['key' => $key], ['value' => $validated[$key]]);
-        }
+        Setting::updateOrCreate(['key' => 'school_name'], ['value' => $validated['school_name']]);
+        $oldLogo = Setting::where('key', 'logo')->value('value');
         if ($request->hasFile('logo')) {
             Setting::updateOrCreate(['key' => 'logo'], ['value' => $images->store($request->file('logo'), 'settings', 'public', 'logo')]);
+        } elseif ($request->boolean('remove_logo')) {
+            Setting::where('key', 'logo')->delete();
+        }
+        if ($oldLogo && $oldLogo !== Setting::where('key', 'logo')->value('value')) {
+            Storage::disk('public')->delete($oldLogo);
         }
 
         Branding::forget();

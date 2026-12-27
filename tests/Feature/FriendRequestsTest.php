@@ -216,7 +216,7 @@ test('people with no grade or section are not all suggested to each other', func
 
     $this->actingAs($this->me)->get(route('friends.index'))
         ->assertDontSee('Blank Ben')
-        ->assertSee('Add your grade and section in Settings');
+        ->assertSeeText('Add your grade and section in Settings');
 });
 
 test('the friends page lists sent requests with a cancel button and has a people search', function () {

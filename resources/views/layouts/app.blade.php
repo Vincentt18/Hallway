@@ -10,7 +10,7 @@
         @endisset
         <script nonce="{{ Vite::cspNonce() }}">window.SCHOOLCONNECT_USER_ID = {{ auth()->id() ?? 'null' }};</script>
 
-        <title>{{ config('app.name') }}</title>
+        <title>{{ collect([$title ?? View::shared('pageTitle'), config('app.name')])->filter()->implode(' · ') }}</title>
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.googleapis.com">

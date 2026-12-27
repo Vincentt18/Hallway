@@ -6,7 +6,8 @@
 <x-app-layout>
     <x-page title="Events" description="School events, trips and activities. Open one to say if you're going.">
         <x-slot:actions>
-            <div class="inline-flex rounded-xl bg-white p-1 shadow-sm dark:bg-slate-900" role="group" aria-label="Show events as">
+            {{-- Phones always see the month as a list, so the switch only means something wider. --}}
+            <div class="hidden rounded-xl bg-white p-1 shadow-sm sm:inline-flex dark:bg-slate-900" role="group" aria-label="Show events as">
                 @foreach(['month' => 'Month', 'list' => 'List'] as $key => $label)
                     <a href="{{ route('events.index', $key === 'list' ? ['view' => 'list'] : []) }}" @if($view === $key) aria-current="page" @endif
                        class="rounded-lg px-3 py-1.5 text-sm font-semibold {{ $view === $key ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800' }}">{{ $label }}</a>
@@ -78,7 +79,7 @@
                                     <span class="text-xs text-slate-500 dark:text-slate-400">{{ $day }}</span>
                                 @endif
                                 @foreach($dayEvents->take(3) as $event)
-                                    <a href="{{ route('events.show',$event) }}" title="{{ $event->starts_at->format('g:i A') }} · {{ $event->title }}" class="mt-1 block truncate rounded-md bg-indigo-50 px-1 py-1 text-[10px] font-bold text-primary-700 hover:bg-indigo-100 dark:bg-indigo-950 dark:text-primary-300 dark:hover:bg-indigo-900">{{ $event->title }}</a>
+                                    <a href="{{ route('events.show',$event) }}" title="{{ $event->starts_at->format('g:i A') }} · {{ $event->title }}" class="mt-1 line-clamp-2 break-words rounded-md bg-indigo-50 px-1.5 py-1 text-[11px] font-bold leading-tight text-primary-700 hover:bg-indigo-100 dark:bg-indigo-950 dark:text-primary-300 dark:hover:bg-indigo-900">{{ $event->title }}</a>
                                 @endforeach
                                 @if($dayEvents->count() > 3)
                                     <span class="mt-1 block px-1 text-[10px] font-semibold text-slate-500 dark:text-slate-400">+{{ $dayEvents->count() - 3 }} more</span>

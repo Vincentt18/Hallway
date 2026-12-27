@@ -11,13 +11,14 @@
 </head>
 <body class="font-sans text-slate-900 antialiased">
     <header class="relative overflow-hidden bg-white">
-        <nav class="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
-            <a href="/" class="text-xl">
+        <nav class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-6 py-5">
+            <a href="/" class="flex min-w-0 text-xl">
                 <x-brand size="lg" />
             </a>
-            <div class="flex items-center gap-3">
-                <a href="{{ route('login') }}" class="rounded-xl px-4 py-2 text-sm font-semibold text-slate-600 hover:text-primary-600">Log in</a>
-                <a href="{{ route('register') }}" class="rounded-xl bg-primary-500 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-100">Join your school</a>
+            {{-- On phones only "Log in" fits beside the logo; "Create your account" is right below. --}}
+            <div class="flex shrink-0 items-center gap-3">
+                <a href="{{ route('login') }}" class="whitespace-nowrap rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:text-primary-600 sm:border-transparent">Log in</a>
+                <a href="{{ route('register') }}" class="hidden whitespace-nowrap rounded-xl bg-primary-500 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-100 sm:inline-block">Join your school</a>
             </div>
         </nav>
         <div class="mx-auto grid max-w-7xl items-center gap-12 px-6 pb-20 pt-12 lg:grid-cols-2 lg:pb-28">
