@@ -23,5 +23,5 @@ test('confirmations whose first word is not the action name their button', funct
 });
 
 test('the report script only listens to report buttons, not admin report cards', function () {
-    expect(file_get_contents(resource_path('js/reports.js')))->toContain("querySelectorAll('button[data-report][data-report-id]')");
+    expect(file_get_contents(resource_path('js/reports.js')))->toContain("closest?.('button[data-report][data-report-id]')");
 });

@@ -13,6 +13,11 @@
                 </a>
             @endif
         </div>
-        <time datetime="{{ $message->created_at->toIso8601String() }}" class="mt-1 px-1 text-[11px] text-slate-500 dark:text-slate-400">{{ $message->created_at->format('g:i A') }}</time>
+        <div class="mt-1 flex items-center gap-2 px-1 text-[11px] text-slate-500 dark:text-slate-400">
+            <time datetime="{{ $message->created_at->toIso8601String() }}">{{ $message->created_at->format('g:i A') }}</time>
+            @unless($mine)
+                <button type="button" data-report="message" data-report-id="{{ $message->id }}" class="font-semibold hover:text-rose-600 dark:hover:text-rose-300" aria-label="Report message from {{ $message->sender->name }}">Report</button>
+            @endunless
+        </div>
     </div>
 </div>

@@ -78,9 +78,20 @@ if (chatForm && chatMessages) {
             bubble.append(link);
         }
         column.append(bubble);
-        const time = element('time', 'mt-1 px-1 text-[11px] text-slate-500 dark:text-slate-400', message.time || '');
+        const meta = element('div', 'mt-1 flex items-center gap-2 px-1 text-[11px] text-slate-500 dark:text-slate-400');
+        const time = element('time', '', message.time || '');
         if (message.iso) time.dateTime = message.iso;
-        column.append(time);
+        meta.append(time);
+        if (!mine) {
+            // Handled by reports.js, which listens on the whole page.
+            const report = element('button', 'font-semibold hover:text-rose-600 dark:hover:text-rose-300', 'Report');
+            report.type = 'button';
+            report.dataset.report = 'message';
+            report.dataset.reportId = String(message.id);
+            report.setAttribute('aria-label', `Report message from ${message.sender}`);
+            meta.append(report);
+        }
+        column.append(meta);
         row.append(column);
         chatMessages.append(row);
 
