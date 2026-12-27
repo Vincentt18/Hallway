@@ -1,9 +1,16 @@
 <x-app-layout>
     <div class="mx-auto max-w-5xl">
         <header class="rounded-2xl bg-gradient-to-r from-indigo-100 to-teal-100 p-6 dark:from-indigo-950 dark:to-teal-950">
-            <span class="text-xs font-bold text-primary-600 dark:text-primary-300">{{ ucfirst($group->type) }} · {{ $group->is_private ? 'Private' : 'Public' }}</span>
+            <div class="flex flex-wrap items-start justify-between gap-3">
+                <span class="text-xs font-bold text-primary-700 dark:text-primary-300">{{ ucfirst($group->type) }} · {{ $group->is_private ? 'Private' : 'Public' }}</span>
+                @if($group->canBeManagedBy(auth()->user()))
+                    <a href="{{ route('groups.edit', $group) }}" class="inline-flex items-center gap-1.5 rounded-lg bg-white/80 px-3 py-1.5 text-sm font-semibold text-slate-800 hover:bg-white dark:bg-slate-900/70 dark:text-slate-100 dark:hover:bg-slate-900">
+                        <x-icon name="edit" class="h-4 w-4" />Edit group
+                    </a>
+                @endif
+            </div>
             <h1 class="mt-2 text-2xl font-bold">{{ $group->name }}</h1>
-            <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">{{ $group->description }}</p>
+            @if($group->description)<p class="mt-2 whitespace-pre-line text-sm text-slate-600 dark:text-slate-300">{{ $group->description }}</p>@endif
         </header>
         <div class="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_280px]">
             <section>

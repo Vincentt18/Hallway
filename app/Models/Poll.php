@@ -35,4 +35,15 @@ class Poll extends Model
     {
         return $this->hasMany(PollVote::class);
     }
+
+    /** Whoever asked the question, and administrators, may edit, close or delete the poll. */
+    public function canBeManagedBy(User $user): bool
+    {
+        return $this->created_by === $user->id || $user->isAdmin();
+    }
+
+    public function isClosed(): bool
+    {
+        return $this->closes_at !== null && $this->closes_at->isPast();
+    }
 }

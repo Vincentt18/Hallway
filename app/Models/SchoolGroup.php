@@ -45,4 +45,10 @@ class SchoolGroup extends Model
     {
         return $this->hasMany(GroupFile::class, 'group_id');
     }
+
+    /** The group's owner, and administrators, may edit or delete it. */
+    public function canBeManagedBy(User $user): bool
+    {
+        return $this->owner_id === $user->id || $user->isAdmin();
+    }
 }

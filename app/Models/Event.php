@@ -30,4 +30,16 @@ class Event extends Model
     {
         return $this->hasMany(EventRsvp::class);
     }
+
+    /** Whoever created the event, and administrators, may edit or cancel it. */
+    public function canBeManagedBy(User $user): bool
+    {
+        return $this->creator_id === $user->id || $user->isAdmin();
+    }
+
+    /** True once the event is over: its end time, or its start time when it has no end. */
+    public function hasEnded(): bool
+    {
+        return ($this->ends_at ?? $this->starts_at)->isPast();
+    }
 }

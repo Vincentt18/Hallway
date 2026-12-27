@@ -12,11 +12,13 @@ document.querySelectorAll('[data-event-rsvp]').forEach((button) => {
                 },
                 body: new URLSearchParams({ status: button.dataset.status }),
             });
-            if (!response.ok) throw new Error('Unable to update RSVP.');
+            if (!response.ok) throw new Error((await response.json().catch(() => ({}))).message || 'Unable to update RSVP.');
             document.querySelectorAll('[data-event-rsvp]').forEach((item) => {
                 item.className = 'rounded-xl border border-slate-200 px-4 py-2 text-sm font-bold dark:border-slate-700';
+                item.setAttribute('aria-pressed', 'false');
             });
             button.className = 'rounded-xl bg-primary-500 px-4 py-2 text-sm font-bold text-white';
+            button.setAttribute('aria-pressed', 'true');
         } catch (error) {
             window.alert(error.message);
         }

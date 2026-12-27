@@ -3,13 +3,19 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\Event\StoreEventRequest;
+use App\Models\ActivityLog;
 use App\Models\Event;
 use App\Models\EventRsvp;
+use App\Models\User;
+use App\Notifications\EventChangedNotification;
 use App\Support\ImageSanitizer;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class EventController extends Controller
@@ -41,7 +47,7 @@ class EventController extends Controller
     {
         abort_unless(in_array($request->user()->role, ['admin', 'teacher'], true), 403);
         $event = Event::create([
-            ...$request->safe()->except('cover'),
+            ...$request->safe()->except(['cover', 'remove_cover']),
             'creator_id' => $request->user()->id,
             'cover' => $request->hasFile('cover')
                 ? $images->store($request->file('cover'), 'events', 'public', 'cover')
@@ -59,8 +65,56 @@ class EventController extends Controller
         return view('events.show', compact('event', 'rsvp'));
     }
 
+    public function edit(Request $request, Event $event): View
+    {
+        abort_unless($event->canBeManagedBy($request->user()), 403);
+
+        return view('events.edit', compact('event'));
+    }
+
+    public function update(StoreEventRequest $request, Event $event, ImageSanitizer $images): RedirectResponse
+    {
+        abort_unless($event->canBeManagedBy($request->user()), 403);
+
+        $event->fill($request->safe()->except(['cover', 'remove_cover']));
+        $oldCover = $event->getOriginal('cover');
+        if ($request->hasFile('cover')) {
+            $event->cover = $images->store($request->file('cover'), 'events', 'public', 'cover');
+        } elseif ($request->boolean('remove_cover')) {
+            $event->cover = null;
+        }
+        // Only a new time or place is worth a notification; a fixed typo in the title is not.
+        $moved = $event->isDirty(['starts_at', 'ends_at', 'location']);
+        $event->save();
+        if ($oldCover && $oldCover !== $event->cover) {
+            Storage::disk('public')->delete($oldCover);
+        }
+
+        $notified = $moved ? $this->notifyAttendees($request, $event, 'updated') : 0;
+        $this->log($request, 'updated_event', $event);
+
+        return redirect()->route('events.show', $event)->with('status', $notified
+            ? 'Event updated. '.$notified.' '.Str::plural('person', $notified).' who planned to come '.($notified === 1 ? 'was' : 'were').' told about the change.'
+            : 'Event updated.');
+    }
+
+    public function destroy(Request $request, Event $event): RedirectResponse
+    {
+        abort_unless($event->canBeManagedBy($request->user()), 403);
+
+        // Tell people before it's gone; only upcoming events need a cancellation notice.
+        $notified = $event->hasEnded() ? 0 : $this->notifyAttendees($request, $event, 'cancelled');
+        $event->delete();
+        $this->log($request, 'deleted_event', $event);
+
+        return redirect()->route('events.index')->with('status', $notified
+            ? 'Event cancelled. '.$notified.' '.Str::plural('person', $notified).' who planned to come '.($notified === 1 ? 'was' : 'were').' notified.'
+            : 'Event deleted.');
+    }
+
     public function rsvp(Request $request, Event $event): JsonResponse
     {
+        abort_if($event->hasEnded(), 422, 'This event has already ended.');
         $validated = $request->validate(['status' => ['required', 'in:going,interested,not_going']]);
         EventRsvp::updateOrCreate(
             ['event_id' => $event->id, 'user_id' => $request->user()->id],
@@ -68,5 +122,26 @@ class EventController extends Controller
         );
 
         return response()->json(['ok' => true, 'status' => $validated['status']]);
+    }
+
+    /** Notify everyone going or interested (except whoever made the change). Returns how many. */
+    private function notifyAttendees(Request $request, Event $event, string $change): int
+    {
+        $people = User::whereIn('id', $event->rsvps()->whereIn('status', ['going', 'interested'])->select('user_id'))
+            ->whereKeyNot($request->user()->id)
+            ->get();
+        Notification::send($people, new EventChangedNotification($event, $change));
+
+        return $people->count();
+    }
+
+    private function log(Request $request, string $action, Event $event): void
+    {
+        ActivityLog::create([
+            'user_id' => $request->user()->id,
+            'action' => $action,
+            'subject_type' => Event::class,
+            'subject_id' => $event->id,
+        ]);
     }
 }

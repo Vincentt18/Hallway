@@ -57,8 +57,8 @@ Route::middleware(['auth', 'approved', 'verified', 'role:admin'])->prefix('admin
     Route::patch('/flags/{flag}', [ContentFlagController::class, 'update'])->name('flags.update');
     Route::get('/posts', [AdminController::class, 'posts'])->name('posts');
     Route::delete('/posts/{post}', [AdminController::class, 'deletePost'])->name('posts.delete');
-    Route::get('/groups', fn () => view('admin.groups', ['groups' => SchoolGroup::withCount('members')->latest()->paginate(20)]))->name('groups');
-    Route::get('/events', fn () => view('admin.events', ['events' => Event::latest()->paginate(20)]))->name('events');
+    Route::get('/groups', fn () => view('admin.groups', ['groups' => SchoolGroup::with('owner')->withCount('members')->latest()->paginate(20)]))->name('groups');
+    Route::get('/events', fn () => view('admin.events', ['events' => Event::with('creator')->withCount('rsvps')->latest('starts_at')->paginate(20)]))->name('events');
     Route::get('/banned-words', [BannedWordController::class, 'index'])->name('banned-words');
     Route::post('/banned-words', [BannedWordController::class, 'store'])->name('banned-words.store');
     Route::delete('/banned-words/{word}', [BannedWordController::class, 'destroy'])->name('banned-words.delete');
@@ -109,6 +109,9 @@ Route::middleware(['auth', 'approved', 'verified'])->group(function () {
     Route::get('/groups/create', [SchoolGroupController::class, 'create'])->name('groups.create');
     Route::post('/groups', [SchoolGroupController::class, 'store'])->middleware('throttle:10,1,creations')->name('groups.store');
     Route::get('/groups/{group}', [SchoolGroupController::class, 'show'])->name('groups.show');
+    Route::get('/groups/{group}/edit', [SchoolGroupController::class, 'edit'])->name('groups.edit');
+    Route::patch('/groups/{group}', [SchoolGroupController::class, 'update'])->name('groups.update');
+    Route::delete('/groups/{group}', [SchoolGroupController::class, 'destroy'])->name('groups.destroy');
     Route::post('/groups/{group}/join', [SchoolGroupController::class, 'join'])->middleware('throttle:20,1,group-joins')->name('groups.join');
     Route::delete('/groups/{group}/leave', [SchoolGroupController::class, 'leave'])->name('groups.leave');
     Route::patch('/groups/{group}/members/{member}/approve', [SchoolGroupController::class, 'approveMember'])->name('groups.members.approve');
@@ -120,11 +123,17 @@ Route::middleware(['auth', 'approved', 'verified'])->group(function () {
     Route::get('/events/create', [EventController::class, 'create'])->name('events.create');
     Route::post('/events', [EventController::class, 'store'])->middleware('throttle:10,1,creations')->name('events.store');
     Route::get('/events/{event}', [EventController::class, 'show'])->name('events.show');
+    Route::get('/events/{event}/edit', [EventController::class, 'edit'])->name('events.edit');
+    Route::patch('/events/{event}', [EventController::class, 'update'])->name('events.update');
+    Route::delete('/events/{event}', [EventController::class, 'destroy'])->name('events.destroy');
     Route::post('/events/{event}/rsvp', [EventController::class, 'rsvp'])->name('events.rsvp');
 
     Route::get('/polls', [PollController::class, 'index'])->name('polls.index');
     Route::post('/polls', [PollController::class, 'store'])->middleware('throttle:10,1,creations')->name('polls.store');
     Route::post('/polls/{poll}/vote', [PollController::class, 'vote'])->name('polls.vote');
+    Route::patch('/polls/{poll}', [PollController::class, 'update'])->name('polls.update');
+    Route::post('/polls/{poll}/close', [PollController::class, 'close'])->name('polls.close');
+    Route::delete('/polls/{poll}', [PollController::class, 'destroy'])->name('polls.destroy');
 
     Route::get('/lost-found', [LostFoundController::class, 'index'])->name('lost-found.index');
     Route::post('/lost-found', [LostFoundController::class, 'store'])->middleware('throttle:10,1,uploads')->name('lost-found.store');

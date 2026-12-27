@@ -76,7 +76,9 @@ class Post extends Model
                             ->where('group_members.status', 'approved'));
                 })
                 ->orWhere('user_id', $viewer->id);
-        });
+        })
+            // Posts in a deleted group disappear with it, for everyone including their author.
+            ->where(fn (Builder $query) => $query->whereNull('group_id')->orWhereHas('group'));
     }
 
     /**

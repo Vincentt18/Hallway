@@ -3,15 +3,18 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\SchoolGroup\StoreGroupRequest;
+use App\Models\ActivityLog;
 use App\Models\GroupFile;
 use App\Models\GroupMember;
 use App\Models\SchoolGroup;
 use App\Models\User;
+use App\Notifications\GroupDeletedNotification;
 use App\Support\ImageSanitizer;
 use App\Support\Like;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
@@ -75,6 +78,53 @@ class SchoolGroupController extends Controller
         $canPost = $membership && $membership->status === 'approved';
 
         return view('groups.show', compact('group', 'posts', 'members', 'files', 'membership', 'pendingMembers', 'canPost'));
+    }
+
+    public function edit(Request $request, SchoolGroup $group): View
+    {
+        abort_unless($group->canBeManagedBy($request->user()), 403);
+        $group->loadCount(['members', 'posts', 'files']);
+
+        return view('groups.edit', compact('group'));
+    }
+
+    public function update(StoreGroupRequest $request, SchoolGroup $group): RedirectResponse
+    {
+        abort_unless($group->canBeManagedBy($request->user()), 403);
+        $group->update([
+            ...$request->validated(),
+            'is_private' => $request->boolean('is_private'),
+        ]);
+        $this->log($request, 'updated_group', $group);
+
+        return redirect()->route('groups.show', $group)->with('status', 'Group updated.');
+    }
+
+    /**
+     * Deletes the group (soft-deleted, so an administrator can still recover it from the
+     * database). Its posts disappear from every feed with it. The owner must type the group's
+     * name, because this removes everyone's posts and files from view at once.
+     */
+    public function destroy(Request $request, SchoolGroup $group): RedirectResponse
+    {
+        abort_unless($group->canBeManagedBy($request->user()), 403);
+        $request->validate([
+            'confirm_name' => ['required', 'string', function (string $attribute, mixed $value, \Closure $fail) use ($group) {
+                if (mb_strtolower(trim($value)) !== mb_strtolower(trim($group->name))) {
+                    $fail('Type the group\'s name exactly to delete it.');
+                }
+            }],
+        ]);
+
+        $members = $group->members()
+            ->wherePivot('status', 'approved')
+            ->where('users.id', '!=', $request->user()->id)
+            ->get();
+        Notification::send($members, new GroupDeletedNotification($group->name));
+        $group->delete();
+        $this->log($request, 'deleted_group', $group);
+
+        return redirect()->route('groups.index')->with('status', '"'.$group->name.'" was deleted.');
     }
 
     public function join(Request $request, SchoolGroup $group): JsonResponse
@@ -174,5 +224,15 @@ class SchoolGroupController extends Controller
         abort_unless(Storage::disk('local')->exists($file->path), 404);
 
         return Storage::disk('local')->download($file->path, $file->name);
+    }
+
+    private function log(Request $request, string $action, SchoolGroup $group): void
+    {
+        ActivityLog::create([
+            'user_id' => $request->user()->id,
+            'action' => $action,
+            'subject_type' => SchoolGroup::class,
+            'subject_id' => $group->id,
+        ]);
     }
 }
