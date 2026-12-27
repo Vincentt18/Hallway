@@ -6,6 +6,7 @@ use App\Http\Requests\LostFound\StoreLostFoundRequest;
 use App\Models\ActivityLog;
 use App\Models\LostFoundItem;
 use App\Support\ImageSanitizer;
+use App\Support\Media;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -39,7 +40,7 @@ class LostFoundController extends Controller
             ...$request->safe()->except(['photo', 'remove_photo']),
             'user_id' => $request->user()->id,
             'photo' => $request->hasFile('photo')
-                ? $images->store($request->file('photo'), 'lost-found', 'public', 'photo')
+                ? $images->store($request->file('photo'), 'lost-found', Media::publicDisk(), 'photo')
                 : null,
         ]);
 
@@ -63,7 +64,7 @@ class LostFoundController extends Controller
         if ($request->hasFile('photo') || $request->boolean('remove_photo')) {
             $this->deletePhoto($item);
             $data['photo'] = $request->hasFile('photo')
-                ? $images->store($request->file('photo'), 'lost-found', 'public', 'photo')
+                ? $images->store($request->file('photo'), 'lost-found', Media::publicDisk(), 'photo')
                 : null;
         }
         $item->update($data);
@@ -110,7 +111,7 @@ class LostFoundController extends Controller
     private function deletePhoto(LostFoundItem $item): void
     {
         if ($item->photo) {
-            Storage::disk('public')->delete($item->photo);
+            Storage::disk(Media::publicDisk())->delete($item->photo);
         }
     }
 }

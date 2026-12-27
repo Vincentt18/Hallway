@@ -1,17 +1,14 @@
 <?php
 
+use App\Support\Maintenance;
 use Illuminate\Support\Facades\Schedule;
 
 /*
- * Scheduled maintenance. These only run if the server's cron calls the scheduler every
- * minute: * * * * * cd /var/www/hallway && php artisan schedule:run >> /dev/null 2>&1
+ * Scheduled maintenance, listed in App\Support\Maintenance. These only run if the server's
+ * cron calls the scheduler every minute:
+ * * * * * * cd /var/www/hallway && php artisan schedule:run >> /dev/null 2>&1
+ * (On Vercel, vercel.json's cron calls /cron/maintenance instead.)
  */
-
-// Old notifications and activity logs.
-Schedule::command('app:prune')->dailyAt('03:00')->withoutOverlapping();
-
-// Expired password reset links.
-Schedule::command('auth:clear-resets')->dailyAt('03:10');
-
-// Failed background jobs older than 30 days.
-Schedule::command('queue:prune-failed', ['--hours' => 720])->dailyAt('03:20');
+foreach (Maintenance::COMMANDS as $command => [$arguments, $time]) {
+    Schedule::command($command, $arguments)->dailyAt($time)->withoutOverlapping();
+}

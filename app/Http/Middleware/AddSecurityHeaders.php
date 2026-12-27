@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\Media;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Vite;
@@ -34,12 +35,15 @@ class AddSecurityHeaders
 
     private function policy(string $nonce): string
     {
+        // Uploads kept in S3-style buckets load from the bucket's own address.
+        $images = trim(implode(' ', ["'self' data: blob:", ...Media::imageOrigins()]));
+
         return implode('; ', [
             "default-src 'self'",
             "script-src 'self' 'nonce-{$nonce}'",
             "style-src 'self' https://fonts.googleapis.com",
             "font-src 'self' https://fonts.gstatic.com",
-            "img-src 'self' data: blob:",
+            "img-src {$images}",
             "connect-src 'self'",
             "object-src 'none'",
             "base-uri 'self'",

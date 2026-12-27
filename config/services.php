@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    // Secret Vercel Cron sends to /cron/maintenance. Leave empty on a normal server.
+    'cron' => [
+        'secret' => env('CRON_SECRET'),
+    ],
+
 ];

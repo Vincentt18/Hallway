@@ -60,6 +60,37 @@ return [
             'report' => false,
         ],
 
+        // A second bucket for private uploads (photos in private and group posts, chat
+        // pictures, group files). It must not allow public access: the app hands out
+        // links to these files that stop working after a few minutes.
+        's3-private' => [
+            'driver' => 's3',
+            'key' => env('AWS_ACCESS_KEY_ID'),
+            'secret' => env('AWS_SECRET_ACCESS_KEY'),
+            'region' => env('AWS_DEFAULT_REGION'),
+            'bucket' => env('AWS_PRIVATE_BUCKET'),
+            'endpoint' => env('AWS_ENDPOINT'),
+            'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
+            'throw' => false,
+            'report' => false,
+        ],
+
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Upload Disks
+    |--------------------------------------------------------------------------
+    |
+    | Where uploaded files are kept. The defaults store them on this server.
+    | Hosts that keep no files between requests, such as Vercel, need
+    | MEDIA_PUBLIC_DISK=s3 and MEDIA_PRIVATE_DISK=s3-private.
+    |
+    */
+
+    'media' => [
+        'public' => env('MEDIA_PUBLIC_DISK', 'public'),
+        'private' => env('MEDIA_PRIVATE_DISK', 'local'),
     ],
 
     /*

@@ -89,7 +89,7 @@
                 <div class="rounded-2xl bg-white p-5 shadow-sm dark:bg-slate-900">
                     <h2 class="font-bold">Shared files</h2>
                     @if($canPost)
-                        <form method="POST" action="{{ route('groups.files.store',$group) }}" enctype="multipart/form-data" class="mt-3">@csrf<input type="file" name="file" aria-label="File to share with the group" required accept=".pdf,.docx,image/jpeg,image/png,image/webp" class="w-full text-xs"><p class="mt-1 text-xs text-slate-500 dark:text-slate-400">PDF, Word or a photo, up to 10 MB.</p><button class="mt-2 rounded-lg bg-primary-500 px-3 py-2 text-xs font-bold text-white">Upload</button></form>
+                        <form method="POST" action="{{ route('groups.files.store',$group) }}" enctype="multipart/form-data" class="mt-3">@csrf<input type="file" name="file" data-max-kb="{{ \App\Support\Uploads::groupFileKb() }}" aria-label="File to share with the group" required accept=".pdf,.docx,image/jpeg,image/png,image/webp" class="w-full text-xs"><p class="mt-1 text-xs text-slate-500 dark:text-slate-400">PDF, Word or a photo, up to {{ \App\Support\Uploads::label(\App\Support\Uploads::groupFileKb()) }}.</p><button class="mt-2 rounded-lg bg-primary-500 px-3 py-2 text-xs font-bold text-white">Upload</button></form>
                     @endif
                     @if($files->isEmpty())
                         <p class="mt-3 text-sm text-slate-600 dark:text-slate-300">No files shared yet.</p>

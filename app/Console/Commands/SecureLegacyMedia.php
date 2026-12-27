@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\GroupFile;
 use App\Models\Message;
 use App\Models\PostImage;
+use App\Support\Media;
 use Illuminate\Console\Command;
 use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Support\Facades\Storage;
@@ -22,8 +23,8 @@ class SecureLegacyMedia extends Command
         $dryRun = $this->option('dry-run');
         $moved = 0;
         $skipped = 0;
-        $public = Storage::disk('public');
-        $local = Storage::disk('local');
+        $public = Storage::disk(Media::publicDisk());
+        $local = Storage::disk(Media::privateDisk());
 
         foreach (PostImage::whereHas('post', fn ($query) => $query
             ->whereIn('visibility', ['friends', 'group'])
@@ -97,8 +98,8 @@ class SecureLegacyMedia extends Command
 
     private function movePostImage(string $source, string $destination): bool
     {
-        $public = Storage::disk('public');
-        $local = Storage::disk('local');
+        $public = Storage::disk(Media::publicDisk());
+        $local = Storage::disk(Media::privateDisk());
 
         if ($public->exists($source)) {
             $this->copyAndDelete($public, $local, $source, $destination);
@@ -119,8 +120,8 @@ class SecureLegacyMedia extends Command
 
     private function moveSharedPath(string $path): ?string
     {
-        $public = Storage::disk('public');
-        $local = Storage::disk('local');
+        $public = Storage::disk(Media::publicDisk());
+        $local = Storage::disk(Media::privateDisk());
 
         if (! $public->exists($path)) {
             return null;

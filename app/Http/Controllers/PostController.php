@@ -10,6 +10,7 @@ use App\Models\PostImage;
 use App\Models\SchoolGroup;
 use App\Notifications\PostActivityNotification;
 use App\Support\ImageSanitizer;
+use App\Support\Media;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -85,7 +86,7 @@ class PostController extends Controller
         // Clean and store the photos before the post exists, so a photo that can't be read
         // leaves no half-made post behind.
         $private = $visibility !== 'public' || $groupId !== null;
-        $disk = $private ? 'local' : 'public';
+        $disk = $private ? Media::privateDisk() : Media::publicDisk();
         $paths = [];
         try {
             foreach ((array) $request->file('images', []) as $index => $image) {
@@ -129,7 +130,7 @@ class PostController extends Controller
     {
         $this->authorize('delete', $post);
         foreach ($post->images as $image) {
-            $disk = str_starts_with($image->path, 'posts-private/') ? 'local' : 'public';
+            $disk = str_starts_with($image->path, 'posts-private/') ? Media::privateDisk() : Media::publicDisk();
             Storage::disk($disk)->delete($image->path);
         }
         $post->delete();
@@ -146,11 +147,10 @@ class PostController extends Controller
         $disk = str_starts_with($image->path, 'posts-private/')
             || $post->visibility !== 'public'
             || $post->group_id !== null
-            ? 'local'
-            : 'public';
-        abort_unless(Storage::disk($disk)->exists($image->path), 404);
+            ? Media::privateDisk()
+            : Media::publicDisk();
 
-        return Storage::disk($disk)->response($image->path);
+        return Media::respond($disk, $image->path);
     }
 
     public function toggleLike(Post $post): JsonResponse

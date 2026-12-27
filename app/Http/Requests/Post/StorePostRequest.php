@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Post;
 
+use App\Support\Uploads;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -28,7 +29,7 @@ class StorePostRequest extends FormRequest
             'link' => ['nullable', 'url', 'max:2048'],
             'visibility' => ['required', Rule::in(['public', 'friends', 'group'])],
             'group_id' => ['nullable', 'integer', 'exists:groups,id'],
-            'images' => ['nullable', 'array', 'max:4'],
+            'images' => ['nullable', 'array', 'max:4', Uploads::totalRule('images')],
             'images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'is_announcement' => ['sometimes', 'boolean'],
         ];

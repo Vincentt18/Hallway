@@ -17,7 +17,7 @@
             <div class="relative">
                 <div class="h-32 overflow-hidden rounded-xl bg-gradient-to-r from-indigo-100 to-teal-100 sm:h-40 dark:from-indigo-950 dark:to-teal-950">
                     @if($user->cover)
-                        <img data-preview="cover" src="{{ Storage::url($user->cover) }}" alt="" class="h-full w-full object-cover">
+                        <img data-preview="cover" src="{{ \App\Support\Media::url($user->cover) }}" alt="" class="h-full w-full object-cover">
                     @else
                         <img data-preview="cover" alt="" class="hidden h-full w-full object-cover">
                     @endif

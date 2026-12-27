@@ -7,6 +7,7 @@ use App\Models\GroupFile;
 use App\Models\Message;
 use App\Support\GroupHandover;
 use App\Support\ImageSanitizer;
+use App\Support\Media;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -34,16 +35,16 @@ class ProfileController extends Controller
         $request->user()->fill($request->validated());
         if ($request->hasFile('avatar')) {
             $old = $request->user()->avatar;
-            $request->user()->avatar = $images->store($request->file('avatar'), 'avatars', 'public', 'avatar');
+            $request->user()->avatar = $images->store($request->file('avatar'), 'avatars', Media::publicDisk(), 'avatar');
             if ($old) {
-                Storage::disk('public')->delete($old);
+                Storage::disk(Media::publicDisk())->delete($old);
             }
         }
         if ($request->hasFile('cover')) {
             $old = $request->user()->cover;
-            $request->user()->cover = $images->store($request->file('cover'), 'covers', 'public', 'cover');
+            $request->user()->cover = $images->store($request->file('cover'), 'covers', Media::publicDisk(), 'cover');
             if ($old) {
-                Storage::disk('public')->delete($old);
+                Storage::disk(Media::publicDisk())->delete($old);
             }
         }
 
@@ -74,27 +75,27 @@ class ProfileController extends Controller
         Auth::logout();
 
         if ($user->avatar) {
-            Storage::disk('public')->delete($user->avatar);
+            Storage::disk(Media::publicDisk())->delete($user->avatar);
         }
         if ($user->cover) {
-            Storage::disk('public')->delete($user->cover);
+            Storage::disk(Media::publicDisk())->delete($user->cover);
         }
         foreach ($user->posts()->with('images')->get() as $post) {
             foreach ($post->images as $image) {
-                $disk = str_starts_with($image->path, 'posts-private/') ? 'local' : 'public';
+                $disk = str_starts_with($image->path, 'posts-private/') ? Media::privateDisk() : Media::publicDisk();
                 Storage::disk($disk)->delete($image->path);
             }
         }
         foreach (Message::where('sender_id', $user->id)->get() as $message) {
             if ($message->image) {
-                Storage::disk('public')->delete($message->image);
+                Storage::disk(Media::publicDisk())->delete($message->image);
             }
             if ($message->image) {
-                Storage::disk('local')->delete($message->image);
+                Storage::disk(Media::privateDisk())->delete($message->image);
             }
         }
         foreach (GroupFile::where('uploaded_by', $user->id)->get() as $file) {
-            Storage::disk('local')->delete($file->path);
+            Storage::disk(Media::privateDisk())->delete($file->path);
         }
         // Groups they own go to another teacher in the group (or an administrator) instead of
         // being deleted for every member along with the account.

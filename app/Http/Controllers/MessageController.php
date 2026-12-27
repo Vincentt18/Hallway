@@ -7,9 +7,9 @@ use App\Models\Conversation;
 use App\Models\Message;
 use App\Support\Blocks;
 use App\Support\ImageSanitizer;
+use App\Support\Media;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class MessageController extends Controller
 {
@@ -43,7 +43,7 @@ class MessageController extends Controller
             'sender_id' => $request->user()->id,
             'body' => trim((string) $request->validated('body')),
             'image' => $request->hasFile('image')
-                ? $images->store($request->file('image'), 'messages', 'local', 'image')
+                ? $images->store($request->file('image'), 'messages', Media::privateDisk(), 'image')
                 : null,
         ]);
 
@@ -66,8 +66,8 @@ class MessageController extends Controller
     public function image(Request $request, Message $message)
     {
         $this->ensureMember($request, $message->conversation);
-        abort_unless($message->image && Storage::disk('local')->exists($message->image), 404);
+        abort_unless($message->image, 404);
 
-        return Storage::disk('local')->response($message->image);
+        return Media::respond(Media::privateDisk(), $message->image);
     }
 }

@@ -36,7 +36,7 @@
                 @php($canManage = $item->canBeManagedBy(auth()->user()))
                 <article class="flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm dark:bg-slate-900" data-lost-item="{{ $item->id }}">
                     @if($item->photo)
-                        <img src="{{ Storage::url($item->photo) }}" alt="Photo of {{ $item->title }}" class="h-44 w-full object-cover {{ $item->isClaimed() ? 'opacity-60' : '' }}">
+                        <img src="{{ \App\Support\Media::url($item->photo) }}" alt="Photo of {{ $item->title }}" class="h-44 w-full object-cover {{ $item->isClaimed() ? 'opacity-60' : '' }}">
                     @else
                         <div class="grid h-24 place-items-center bg-slate-50 text-slate-400 dark:bg-slate-800/60 dark:text-slate-500" aria-hidden="true"><x-icon name="lost-found" class="h-8 w-8" /></div>
                     @endif

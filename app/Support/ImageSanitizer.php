@@ -58,7 +58,8 @@ class ImageSanitizer
     }
 
     /**
-     * Re-encode raw image bytes without any metadata.
+     * Re-encode raw image bytes without any metadata. Without GD, the metadata is cut out of
+     * the file instead and the picture keeps its size.
      *
      * @return array{0: string, 1: string} the new bytes and their file extension
      *
@@ -72,6 +73,18 @@ class ImageSanitizer
         }
         if ($info[0] * $info[1] > self::MAX_PIXELS) {
             throw new RuntimeException('Image is too large.');
+        }
+
+        if (! $this->gdAvailable()) {
+            // Without GD (Vercel's PHP runtime) the picture can't be redrawn or scaled down,
+            // but its metadata can still be cut out.
+            $extension = match ($info[2]) {
+                IMAGETYPE_JPEG => 'jpg',
+                IMAGETYPE_PNG => 'png',
+                IMAGETYPE_WEBP => 'webp',
+            };
+
+            return [(new ImageMetadataStripper)->strip($bytes, $info[2]), $extension];
         }
 
         $this->ensureMemory();
@@ -103,6 +116,12 @@ class ImageSanitizer
         }
 
         return [$contents, $extension];
+    }
+
+    /** Whether PHP has the GD image library. Hosts such as Vercel's PHP runtime don't. */
+    protected function gdAvailable(): bool
+    {
+        return function_exists('imagecreatefromstring') && function_exists('imagewebp');
     }
 
     private function ensureMemory(): void

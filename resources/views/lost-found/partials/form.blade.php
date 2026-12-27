@@ -48,7 +48,7 @@
         <div class="mt-2 flex flex-wrap items-center gap-4">
             <div class="grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-xl bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500">
                 @if($item?->photo)
-                    <img data-preview="lf-photo" src="{{ Storage::url($item->photo) }}" alt="Current photo" class="h-full w-full object-cover">
+                    <img data-preview="lf-photo" src="{{ \App\Support\Media::url($item->photo) }}" alt="Current photo" class="h-full w-full object-cover">
                 @else
                     <span data-preview="lf-photo" data-preview-class="h-full w-full object-cover"><x-icon name="photo" class="h-7 w-7" /></span>
                 @endif

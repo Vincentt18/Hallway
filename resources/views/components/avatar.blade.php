@@ -16,7 +16,7 @@
 @endphp
 {{-- Decorative: the person's name is always shown next to it. --}}
 @if(! $deleted && $user->avatar)
-    <img src="{{ Storage::url($user->avatar) }}" alt="" {{ $attributes->merge(['class' => "{$sizeClasses} shrink-0 rounded-full object-cover"]) }}>
+    <img src="{{ \App\Support\Media::url($user->avatar) }}" alt="" {{ $attributes->merge(['class' => "{$sizeClasses} shrink-0 rounded-full object-cover"]) }}>
 @else
     <span aria-hidden="true" {{ $attributes->merge(['class' => "{$sizeClasses} {$colour} grid shrink-0 select-none place-items-center rounded-full font-bold text-white"]) }}>{{ $deleted ? '?' : $user->initials() }}</span>
 @endif

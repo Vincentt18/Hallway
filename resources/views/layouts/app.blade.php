@@ -4,6 +4,7 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <meta name="csrf-token" content="{{ csrf_token() }}">
+        @if(\App\Support\Uploads::requestKb())<meta name="upload-limit-kb" content="{{ \App\Support\Uploads::requestKb() }}">@endif
         @isset($navigation)
             {{-- Starting counts for resources/js/badges.js, which keeps them current. --}}
             <meta name="badge-counts" content="{{ json_encode($navigation['counts']) }}">

@@ -10,7 +10,7 @@
 <x-app-layout :title="$user->name">
     <x-page width="narrow" :back="route('dashboard')" back-history>
         <section class="overflow-hidden rounded-2xl bg-white shadow-sm dark:bg-slate-900">
-            @if($user->cover)<img src="{{ Storage::url($user->cover) }}" alt="{{ $user->name }} cover photo" class="h-48 w-full object-cover">@else<div class="h-48 bg-gradient-to-r from-indigo-100 to-teal-100 dark:from-indigo-950 dark:to-teal-950"></div>@endif
+            @if($user->cover)<img src="{{ \App\Support\Media::url($user->cover) }}" alt="{{ $user->name }} cover photo" class="h-48 w-full object-cover">@else<div class="h-48 bg-gradient-to-r from-indigo-100 to-teal-100 dark:from-indigo-950 dark:to-teal-950"></div>@endif
             <div class="-mt-10 px-6 pb-6">
                 <div class="flex flex-wrap items-end justify-between gap-3">
                     <x-avatar :user="$user" size="xl" class="border-4 border-white dark:border-slate-900" />

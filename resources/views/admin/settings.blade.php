@@ -15,7 +15,7 @@
                 <div class="mt-2 flex flex-wrap items-center gap-4">
                     <div class="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-2xl bg-slate-100 dark:bg-slate-800">
                         @if(! empty($settings['logo']))
-                            <img data-preview="logo" src="{{ Storage::url($settings['logo']) }}" alt="Current logo" class="h-full w-full object-cover">
+                            <img data-preview="logo" src="{{ \App\Support\Media::url($settings['logo']) }}" alt="Current logo" class="h-full w-full object-cover">
                         @else
                             <span data-preview="logo" data-preview-class="h-full w-full object-cover" class="text-2xl font-bold text-primary-700 dark:text-primary-300">{{ \App\Support\Branding::initial() }}</span>
                         @endif

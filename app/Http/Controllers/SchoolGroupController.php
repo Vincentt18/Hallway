@@ -12,6 +12,8 @@ use App\Notifications\GroupDeletedNotification;
 use App\Support\GroupHandover;
 use App\Support\ImageSanitizer;
 use App\Support\Like;
+use App\Support\Media;
+use App\Support\Uploads;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -258,19 +260,19 @@ class SchoolGroupController extends Controller
         $membership = $group->members()->wherePivot('user_id', $request->user()->id)->wherePivot('status', 'approved')->first();
         abort_unless($membership, 403);
         $validated = $request->validate([
-            'file' => ['required', 'file', 'mimes:pdf,docx,jpg,jpeg,png,webp', 'max:10240'],
+            'file' => ['required', 'file', 'mimes:pdf,docx,jpg,jpeg,png,webp', 'max:'.Uploads::groupFileKb()],
         ]);
         $file = $validated['file'];
         // Photos shared as files keep their full size but lose their location data.
         $path = in_array($file->getMimeType(), ['image/jpeg', 'image/png', 'image/webp'], true)
-            ? $images->store($file, 'group-files', 'local', 'file', maxDimension: null)
-            : $file->store('group-files', 'local');
+            ? $images->store($file, 'group-files', Media::privateDisk(), 'file', maxDimension: null)
+            : $file->store('group-files', Media::privateDisk());
         $group->files()->create([
             'uploaded_by' => $request->user()->id,
             'name' => $file->getClientOriginalName(),
             'path' => $path,
             'mime_type' => $file->getClientMimeType(),
-            'size' => Storage::disk('local')->size($path),
+            'size' => Storage::disk(Media::privateDisk())->size($path),
         ]);
 
         return back()->with('status', 'File uploaded.');
@@ -281,9 +283,7 @@ class SchoolGroupController extends Controller
         $group = $file->group_id ? $request->user()->groups()->wherePivot('group_id', $file->group_id)->wherePivot('status', 'approved')->exists() : false;
         abort_unless($group, 403);
 
-        abort_unless(Storage::disk('local')->exists($file->path), 404);
-
-        return Storage::disk('local')->download($file->path, $file->name);
+        return Media::respond(Media::privateDisk(), $file->path, $file->name);
     }
 
     /**
@@ -295,7 +295,7 @@ class SchoolGroupController extends Controller
         $group = SchoolGroup::findOrFail($file->group_id);
         abort_unless($file->canBeDeletedBy($request->user(), $group), 403);
 
-        Storage::disk('local')->delete($file->path);
+        Storage::disk(Media::privateDisk())->delete($file->path);
         $file->delete();
         ActivityLog::create([
             'user_id' => $request->user()->id,

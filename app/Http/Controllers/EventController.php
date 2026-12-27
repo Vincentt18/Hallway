@@ -9,6 +9,7 @@ use App\Models\EventRsvp;
 use App\Models\User;
 use App\Notifications\EventChangedNotification;
 use App\Support\ImageSanitizer;
+use App\Support\Media;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -61,7 +62,7 @@ class EventController extends Controller
             ...$request->safe()->except(['cover', 'remove_cover']),
             'creator_id' => $request->user()->id,
             'cover' => $request->hasFile('cover')
-                ? $images->store($request->file('cover'), 'events', 'public', 'cover')
+                ? $images->store($request->file('cover'), 'events', Media::publicDisk(), 'cover')
                 : null,
         ]);
 
@@ -90,7 +91,7 @@ class EventController extends Controller
         $event->fill($request->safe()->except(['cover', 'remove_cover']));
         $oldCover = $event->getOriginal('cover');
         if ($request->hasFile('cover')) {
-            $event->cover = $images->store($request->file('cover'), 'events', 'public', 'cover');
+            $event->cover = $images->store($request->file('cover'), 'events', Media::publicDisk(), 'cover');
         } elseif ($request->boolean('remove_cover')) {
             $event->cover = null;
         }
@@ -98,7 +99,7 @@ class EventController extends Controller
         $moved = $event->isDirty(['starts_at', 'ends_at', 'location']);
         $event->save();
         if ($oldCover && $oldCover !== $event->cover) {
-            Storage::disk('public')->delete($oldCover);
+            Storage::disk(Media::publicDisk())->delete($oldCover);
         }
 
         $notified = $moved ? $this->notifyAttendees($request, $event, 'updated') : 0;

@@ -120,6 +120,37 @@ if (window.location.hash === '#compose') {
     window.addEventListener('load', focusPostForm);
 }
 
+// <meta name="upload-limit-kb" content="4096">: some hosts (such as Vercel) refuse a request
+// over a fixed size with a bare error page. Check the files of a form add up to less before
+// sending it, and say so in a dialog instead.
+const uploadLimitKb = Number(document.querySelector('meta[name="upload-limit-kb"]')?.content || 0);
+const megabytes = (kb) => `${Math.round((kb / 1024) * 10) / 10} MB`;
+document.addEventListener('submit', (event) => {
+    if (!uploadLimitKb) return;
+    const form = event.target;
+    const bytes = [...form.querySelectorAll('input[type="file"]')]
+        .flatMap((input) => [...(input.files || [])])
+        .reduce((total, file) => total + file.size, 0);
+    if (bytes <= uploadLimitKb * 1024) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    alertDialog({
+        title: 'These files are too big together',
+        message: `Everything you upload at once has to add up to less than ${megabytes(uploadLimitKb)}. Please choose fewer or smaller files.`,
+    });
+}, true);
+
+// <input type="file" data-max-kb="10240"> (without a preview): refuse a file that is too big
+// as soon as it is chosen.
+document.addEventListener('change', (event) => {
+    const input = event.target;
+    if (!input.matches?.('input[type="file"][data-max-kb]:not([data-image-preview])')) return;
+    const maxKb = Number(input.dataset.maxKb || 0);
+    if (!maxKb || ![...(input.files || [])].some((file) => file.size > maxKb * 1024)) return;
+    alertDialog({ title: 'That file is too big', message: `Please choose one under ${megabytes(maxKb)}.` });
+    input.value = '';
+});
+
 // <input type="file" data-image-preview="name" data-max-kb="2048">: show the chosen picture in the
 // element marked data-preview="name" before the form is saved. A placeholder that isn't an <img>
 // (such as initials) is swapped for one, using its data-preview-class for the picture's classes.

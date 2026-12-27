@@ -18,6 +18,7 @@ use App\Notifications\ReportOutcomeNotification;
 use App\Support\Branding;
 use App\Support\GroupHandover;
 use App\Support\ImageSanitizer;
+use App\Support\Media;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -236,12 +237,12 @@ class AdminController extends Controller
         Setting::updateOrCreate(['key' => 'school_name'], ['value' => $validated['school_name']]);
         $oldLogo = Setting::where('key', 'logo')->value('value');
         if ($request->hasFile('logo')) {
-            Setting::updateOrCreate(['key' => 'logo'], ['value' => $images->store($request->file('logo'), 'settings', 'public', 'logo')]);
+            Setting::updateOrCreate(['key' => 'logo'], ['value' => $images->store($request->file('logo'), 'settings', Media::publicDisk(), 'logo')]);
         } elseif ($request->boolean('remove_logo')) {
             Setting::where('key', 'logo')->delete();
         }
         if ($oldLogo && $oldLogo !== Setting::where('key', 'logo')->value('value')) {
-            Storage::disk('public')->delete($oldLogo);
+            Storage::disk(Media::publicDisk())->delete($oldLogo);
         }
 
         Branding::forget();

@@ -38,7 +38,8 @@ content. It is for local development only. The seeder refuses to run when
 
 For a full walkthrough on a single Ubuntu server (Nginx, PHP 8.4, MySQL, HTTPS, cron,
 backups and an update script), follow [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). The
-checklist below is the short version.
+checklist below is the short version. To host on Vercel with an outside database and
+S3-compatible storage instead, follow [docs/DEPLOY-VERCEL.md](docs/DEPLOY-VERCEL.md).
 
 1. Create a production `.env` on the server. Do not copy a developer's `.env` or
    `APP_KEY`. Set `APP_ENV=production`, `APP_DEBUG=false`, `APP_NAME=Hallway`,

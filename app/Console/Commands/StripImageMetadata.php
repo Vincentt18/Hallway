@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\GroupFile;
 use App\Support\ImageSanitizer;
+use App\Support\Media;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
@@ -19,10 +20,9 @@ class StripImageMetadata extends Command
     protected $description = 'Remove location and other metadata from photos that are already stored';
 
     /** Folders holding uploaded photos, per disk. Group files keep their full size. */
-    private const FOLDERS = [
-        'public' => ['avatars', 'covers', 'posts', 'events', 'lost-found', 'settings'],
-        'local' => ['posts-private', 'messages', 'group-files'],
-    ];
+    private const PUBLIC_FOLDERS = ['avatars', 'covers', 'posts', 'events', 'lost-found', 'settings'];
+
+    private const PRIVATE_FOLDERS = ['posts-private', 'messages', 'group-files'];
 
     private const EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp'];
 
@@ -32,7 +32,9 @@ class StripImageMetadata extends Command
         $cleaned = 0;
         $failed = 0;
 
-        foreach (self::FOLDERS as $diskName => $folders) {
+        $disks = [Media::publicDisk() => self::PUBLIC_FOLDERS, Media::privateDisk() => self::PRIVATE_FOLDERS];
+
+        foreach ($disks as $diskName => $folders) {
             $disk = Storage::disk($diskName);
             foreach ($folders as $folder) {
                 foreach ($disk->allFiles($folder) as $path) {

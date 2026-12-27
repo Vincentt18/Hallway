@@ -4,7 +4,6 @@ namespace App\Support;
 
 use App\Models\Setting;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Storage;
 use Throwable;
 
 /**
@@ -29,7 +28,7 @@ class Branding
     {
         $logo = self::settings()['logo'] ?? null;
 
-        return $logo ? Storage::url($logo) : null;
+        return $logo ? Media::url($logo) : null;
     }
 
     /** First letter of the app name, for the logo tile when no logo is uploaded. */
