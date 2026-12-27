@@ -17,6 +17,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class SchoolGroupController extends Controller
@@ -88,15 +89,16 @@ class SchoolGroupController extends Controller
             ->latest()
             ->paginate(10);
         $members = $group->members()->withPivot(['role', 'status'])->wherePivot('status', 'approved')->get();
-        $files = $group->files()->latest()->get();
+        $files = $group->files()->with('uploader:id,name,deleted_at')->latest()->get();
         $pendingMembers = $group->members()
             ->withPivot(['role', 'status'])
             ->wherePivot('status', 'pending')
             ->get();
 
         $canPost = $membership && $membership->status === 'approved';
+        $canManageFiles = $group->canBeManagedBy($request->user()) || ($canPost && $membership->role === 'moderator');
 
-        return view('groups.show', compact('group', 'posts', 'members', 'files', 'membership', 'pendingMembers', 'canPost'));
+        return view('groups.show', compact('group', 'posts', 'members', 'files', 'membership', 'pendingMembers', 'canPost', 'canManageFiles'));
     }
 
     public function edit(Request $request, SchoolGroup $group): View
@@ -104,8 +106,9 @@ class SchoolGroupController extends Controller
         abort_unless($group->canBeManagedBy($request->user()), 403);
         $group->loadCount(['members', 'posts', 'files']);
         $candidates = GroupHandover::candidates($group);
+        $pendingCount = GroupMember::where('group_id', $group->id)->where('status', 'pending')->count();
 
-        return view('groups.edit', compact('group', 'candidates'));
+        return view('groups.edit', compact('group', 'candidates', 'pendingCount'));
     }
 
     /** Hand the group to another teacher or administrator in it. */
@@ -129,13 +132,24 @@ class SchoolGroupController extends Controller
     public function update(StoreGroupRequest $request, SchoolGroup $group): RedirectResponse
     {
         abort_unless($group->canBeManagedBy($request->user()), 403);
+        $wasPrivate = $group->is_private;
         $group->update([
             ...$request->validated(),
             'is_private' => $request->boolean('is_private'),
         ]);
         $this->log($request, 'updated_group', $group);
 
-        return redirect()->route('groups.show', $group)->with('status', 'Group updated.');
+        // A public group needs no approval, so anyone still waiting to join a group that has
+        // just become public is let in rather than left waiting for a request nobody reviews.
+        $approved = 0;
+        if ($wasPrivate && ! $group->is_private) {
+            $approved = GroupMember::where('group_id', $group->id)->where('status', 'pending')
+                ->update(['status' => 'approved', 'updated_at' => now()]);
+        }
+
+        return redirect()->route('groups.show', $group)->with('status', $approved
+            ? 'Group updated. It is public now, so the '.$approved.' '.Str::plural('person', $approved).' waiting to join '.($approved === 1 ? 'was' : 'were').' let in.'
+            : 'Group updated.');
     }
 
     /**
@@ -270,6 +284,28 @@ class SchoolGroupController extends Controller
         abort_unless(Storage::disk('local')->exists($file->path), 404);
 
         return Storage::disk('local')->download($file->path, $file->name);
+    }
+
+    /**
+     * Removes a shared file, from the list and from the disk. The person who uploaded it can
+     * delete it, and so can the group's owner, its moderators and administrators.
+     */
+    public function deleteFile(Request $request, GroupFile $file): RedirectResponse
+    {
+        $group = SchoolGroup::findOrFail($file->group_id);
+        abort_unless($file->canBeDeletedBy($request->user(), $group), 403);
+
+        Storage::disk('local')->delete($file->path);
+        $file->delete();
+        ActivityLog::create([
+            'user_id' => $request->user()->id,
+            'action' => 'deleted_group_file',
+            'subject_type' => SchoolGroup::class,
+            'subject_id' => $group->id,
+            'metadata' => ['file' => $file->name, 'uploaded_by' => $file->uploaded_by],
+        ]);
+
+        return back()->with('status', 'Deleted "'.$file->name.'".');
     }
 
     private function log(Request $request, string $action, SchoolGroup $group): void

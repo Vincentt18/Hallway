@@ -24,5 +24,8 @@
             <input type="checkbox" name="is_private" value="1" @checked(old('is_private', $group?->is_private)) class="rounded text-primary-500 dark:text-primary-300"> Private group
         </label>
         <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Only approved members can see a private group's posts and files.</p>
+        @if($group?->is_private && ($pendingCount ?? 0))
+            <p class="mt-1 text-xs font-semibold text-primary-700 dark:text-primary-300">{{ $pendingCount === 1 ? '1 person is' : $pendingCount.' people are' }} waiting to join. Making the group public lets them in.</p>
+        @endif
     </div>
 </div>

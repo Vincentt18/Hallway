@@ -123,6 +123,7 @@ Route::middleware(['auth', 'approved', 'verified'])->group(function () {
     Route::delete('/groups/{group}/members/{member}', [SchoolGroupController::class, 'rejectMember'])->name('groups.members.reject');
     Route::post('/groups/{group}/files', [SchoolGroupController::class, 'upload'])->middleware('throttle:10,1,uploads')->name('groups.files.store');
     Route::get('/group-files/{file}', [SchoolGroupController::class, 'downloadFile'])->name('groups.files.download');
+    Route::delete('/group-files/{file}', [SchoolGroupController::class, 'deleteFile'])->name('groups.files.destroy');
 
     Route::get('/events', [EventController::class, 'index'])->name('events.index');
     Route::get('/events/create', [EventController::class, 'create'])->name('events.create');

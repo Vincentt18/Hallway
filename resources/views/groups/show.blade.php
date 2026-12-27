@@ -87,8 +87,36 @@
                 </div>
                 <div class="rounded-2xl bg-white p-5 shadow-sm dark:bg-slate-900">
                     <h2 class="font-bold">Shared files</h2>
-                    <form method="POST" action="{{ route('groups.files.store',$group) }}" enctype="multipart/form-data" class="mt-3">@csrf<input type="file" name="file" aria-label="File to share with the group" required accept=".pdf,.docx,image/jpeg,image/png,image/webp" class="w-full text-xs"><button class="mt-2 rounded-lg bg-primary-500 px-3 py-2 text-xs font-bold text-white">Upload</button></form>
-                    <div class="mt-3 space-y-2">@foreach($files as $file)<a href="{{ route('groups.files.download',$file) }}" class="block truncate text-sm text-primary-600 dark:text-primary-300">{{ $file->name }}</a>@endforeach</div>
+                    @if($canPost)
+                        <form method="POST" action="{{ route('groups.files.store',$group) }}" enctype="multipart/form-data" class="mt-3">@csrf<input type="file" name="file" aria-label="File to share with the group" required accept=".pdf,.docx,image/jpeg,image/png,image/webp" class="w-full text-xs"><p class="mt-1 text-xs text-slate-500 dark:text-slate-400">PDF, Word or a photo, up to 10 MB.</p><button class="mt-2 rounded-lg bg-primary-500 px-3 py-2 text-xs font-bold text-white">Upload</button></form>
+                    @endif
+                    @if($files->isEmpty())
+                        <p class="mt-3 text-sm text-slate-600 dark:text-slate-300">No files shared yet.</p>
+                    @else
+                        <ul class="mt-3 space-y-3">
+                            @foreach($files as $file)
+                                <li class="flex items-start gap-2">
+                                    <div class="min-w-0 flex-1">
+                                        @if($canPost)
+                                            <a href="{{ route('groups.files.download',$file) }}" class="block truncate text-sm font-semibold text-primary-600 hover:underline dark:text-primary-300">{{ $file->name }}</a>
+                                        @else
+                                            <span class="block truncate text-sm font-semibold">{{ $file->name }}</span>
+                                        @endif
+                                        <span class="block truncate text-xs text-slate-500 dark:text-slate-400">{{ $file->uploader->name }} · {{ Number::fileSize($file->size) }} · {{ $file->created_at->diffForHumans() }}</span>
+                                    </div>
+                                    @if($canManageFiles || $file->uploaded_by === auth()->id())
+                                        <form method="POST" action="{{ route('groups.files.destroy', $file) }}" data-confirm="Delete {{ $file->name }}? Nobody in the group will be able to download it any more.">
+                                            @csrf @method('DELETE')
+                                            <button class="shrink-0 rounded-lg px-2 py-1 text-xs font-semibold text-red-600 hover:bg-red-50 dark:text-red-300 dark:hover:bg-red-500/10" aria-label="Delete {{ $file->name }}">Delete</button>
+                                        </form>
+                                    @endif
+                                </li>
+                            @endforeach
+                        </ul>
+                        @unless($canPost)
+                            <p class="mt-3 text-xs text-slate-500 dark:text-slate-400">Join the group to download its files.</p>
+                        @endunless
+                    @endif
                 </div>
             </aside>
         </div>
