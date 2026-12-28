@@ -22,6 +22,18 @@
                 <p class="mt-5 whitespace-pre-line leading-7 text-slate-600 dark:text-slate-300">{{ $event->description }}</p>
             @endif
 
+            @unless($event->hasEnded())
+                <div class="mt-5 flex flex-wrap items-center gap-2" data-add-to-calendar>
+                    <a href="{{ route('events.calendar', $event) }}" download class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800">
+                        <x-icon name="download" class="h-4 w-4" />Add to calendar
+                    </a>
+                    <a href="{{ \App\Support\EventCalendar::googleUrl($event) }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800">
+                        <x-icon name="events" class="h-4 w-4" />Google Calendar
+                    </a>
+                    <span class="text-xs text-slate-500 dark:text-slate-400">The file works with Apple Calendar, Outlook and most phones.</span>
+                </div>
+            @endunless
+
             @if($event->hasEnded())
                 <p class="mt-6 rounded-xl bg-slate-100 px-4 py-3 text-sm font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">This event has ended.</p>
             @else

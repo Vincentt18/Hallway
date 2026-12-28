@@ -10,11 +10,13 @@ use App\Models\GroupFile;
 use App\Models\LostFoundItem;
 use App\Models\Message;
 use App\Models\Post;
+use App\Models\Question;
 use App\Models\Report;
 use App\Models\SchoolGroup;
 use App\Models\SchoolRoster;
 use App\Models\Setting;
 use App\Models\Suggestion;
+use App\Models\TutoringPost;
 use App\Models\User;
 use App\Notifications\ModerationWarningNotification;
 use App\Notifications\ReportOutcomeNotification;
@@ -30,6 +32,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class AdminController extends Controller
@@ -192,6 +195,8 @@ class AdminController extends Controller
                 Event::class => ['creator'],
                 SchoolGroup::class => ['owner'],
                 GroupFile::class => ['uploader', 'group'],
+                Question::class => ['author', 'teacher'],
+                TutoringPost::class => ['author'],
             ]),
         ])->latest()->paginate(20);
 
@@ -203,7 +208,17 @@ class AdminController extends Controller
         $validated = $request->validate([
             'status' => ['required', 'in:open,dismissed,resolved'],
             'action' => ['nullable', 'in:none,delete_content,warn,suspend,ban'],
+            'reply' => ['nullable', 'string', Rule::in([...array_keys(config('moderation.replies')), 'custom'])],
+            'reply_text' => ['nullable', 'required_if:reply,custom', 'string', 'max:500'],
+        ], [
+            'reply_text.required_if' => 'Write the message to send, or choose a ready-made reply.',
         ]);
+        // What the person who reported it is told, besides "it was reviewed".
+        $reply = match ($validated['reply'] ?? null) {
+            null, '' => null,
+            'custom' => trim($validated['reply_text']),
+            default => config('moderation.replies')[$validated['reply']],
+        };
         $action = $validated['action'] ?? 'none';
         $owner = $report->contentOwner();
         if (in_array($action, ['warn', 'suspend', 'ban'], true) && ! $owner) {
@@ -220,6 +235,7 @@ class AdminController extends Controller
         $report->update([
             'status' => $validated['status'],
             'reviewed_by' => $request->user()->id,
+            'response' => $wasOpen && $validated['status'] !== 'open' && $reply ? $reply : $report->response,
         ]);
         // Let the reporter know it was looked at, once, without saying what was done to whom.
         if ($wasOpen && $validated['status'] !== 'open' && $report->reporter?->exists) {
@@ -231,15 +247,20 @@ class AdminController extends Controller
                 'Event' => 'event',
                 'SchoolGroup' => 'group',
                 'GroupFile' => 'group file',
+                'Question' => 'question',
+                'TutoringPost' => 'tutoring post',
                 default => 'post',
             };
-            $report->reporter->notify(new ReportOutcomeNotification($validated['status'], $what));
+            $report->reporter->notify(new ReportOutcomeNotification($validated['status'], $what, $reply));
         }
 
         $content = $report->reportable;
         $alreadyDeleted = $content && method_exists($content, 'trashed') && $content->trashed();
         if ($action === 'delete_content' && $content && ! $alreadyDeleted) {
             $content->delete();
+        } elseif ($content instanceof Post && $content->isHidden() && $validated['status'] !== 'open') {
+            // Reviewed and kept: the post was only hidden until someone looked at it.
+            $content->update(['hidden_at' => null]);
         }
         if ($owner && in_array($action, ['warn', 'suspend', 'ban'], true)) {
             if ($action === 'warn') {

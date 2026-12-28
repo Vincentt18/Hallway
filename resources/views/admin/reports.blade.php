@@ -15,6 +15,8 @@
                         'LostFoundItem' => 'Lost & found',
                         'SchoolGroup' => 'Group',
                         'GroupFile' => 'Group file',
+                        'Question' => 'Question to a teacher',
+                        'TutoringPost' => 'Tutoring',
                     ][class_basename($report->reportable_type)] ?? class_basename($report->reportable_type);
                     $deleted = $content && method_exists($content, 'trashed') && $content->trashed();
                     $owner = $report->contentOwner();
@@ -58,9 +60,15 @@
                                             · owns this group
                                         @elseif($content instanceof \App\Models\GroupFile)
                                             · shared a file in {{ $content->group?->name ?? 'a deleted group' }}
+                                        @elseif($content instanceof \App\Models\Question)
+                                            · asked {{ $content->teacher->name }}{{ $content->is_anonymous ? ' (anonymously)' : '' }}{{ $content->isAnswered() ? ', answered' : ', not answered yet' }}
+                                        @elseif($content instanceof \App\Models\TutoringPost)
+                                            · {{ strtolower($content->headline()) }}
                                         @endif
                                         @if($deleted)
                                             <span class="ml-1 rounded-full bg-rose-100 px-2 py-0.5 font-bold text-rose-700">Deleted</span>
+                                        @elseif($content instanceof \App\Models\Post && $content->isHidden())
+                                            <span class="ml-1 rounded-full bg-amber-100 px-2 py-0.5 font-bold text-amber-800 dark:bg-amber-500/20 dark:text-amber-200" data-auto-hidden title="Closing the report without deleting the post shows it again">Hidden automatically · {{ $content->hidden_at->diffForHumans() }}</span>
                                         @endif
                                     </p>
 
@@ -99,6 +107,9 @@
                                         @if($content->body)
                                             <p class="mt-1 whitespace-pre-wrap break-words text-slate-700 dark:text-slate-200">{{ $content->body }}</p>
                                         @endif
+                                        @if($content instanceof \App\Models\Question && $content->answer)
+                                            <p class="mt-1 whitespace-pre-wrap break-words text-xs text-slate-500 dark:text-slate-400">Answer: {{ $content->answer }}</p>
+                                        @endif
                                         @if($content instanceof \App\Models\Post && $content->link)
                                             <p class="mt-1 break-all text-xs text-slate-500 dark:text-slate-400">Link: {{ $content->link }}</p>
                                         @endif
@@ -113,6 +124,9 @@
 
                             @if($report->status !== 'open' && $report->reviewer)
                                 <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">Reviewed by {{ $report->reviewer->name }}</p>
+                            @endif
+                            @if($report->response)
+                                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400" data-report-response>Reply sent: “{{ $report->response }}”</p>
                             @endif
                         </div>
 
@@ -134,6 +148,17 @@
                                     <option value="ban">Ban user</option>
                                 @endif
                             </select>
+                            @if($report->status === 'open')
+                                {{-- What the person who reported it is told when the report is closed. --}}
+                                <select name="reply" aria-label="Reply to the person who reported it" data-reply-select class="max-w-56 rounded-lg border-slate-200 text-xs dark:border-slate-700 dark:bg-slate-800">
+                                    <option value="">Standard reply</option>
+                                    @foreach(config('moderation.replies') as $key => $text)
+                                        <option value="{{ $key }}" title="{{ $text }}">{{ Str::limit($text, 38) }}</option>
+                                    @endforeach
+                                    <option value="custom">Write my own…</option>
+                                </select>
+                                <textarea name="reply_text" rows="2" maxlength="500" aria-label="Your own reply" placeholder="Your own reply (with “Write my own”)" class="max-w-56 rounded-lg border-slate-200 text-xs dark:border-slate-700 dark:bg-slate-800"></textarea>
+                            @endif
                             <button class="rounded-lg bg-primary-500 px-3 py-2 text-xs font-bold text-white">Apply</button>
                         </form>
                     </div>

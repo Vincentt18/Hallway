@@ -2,7 +2,7 @@
     <x-page :back="route('groups.index')" back-label="Groups">
         <header class="rounded-2xl bg-gradient-to-r from-indigo-100 to-teal-100 p-6 dark:from-indigo-950 dark:to-teal-950">
             <div class="flex flex-wrap items-start justify-between gap-3">
-                <span class="text-xs font-bold text-primary-700 dark:text-primary-300">{{ ucfirst($group->type) }} · {{ $group->is_private ? 'Private' : 'Public' }}</span>
+                <span class="text-xs font-bold text-primary-700 dark:text-primary-300">@if($group->is_official)<span class="mr-1 rounded-full bg-primary-500 px-2 py-0.5 text-[11px] text-white">Official</span>@endif{{ ucfirst($group->type) }} · {{ $group->is_private ? 'Private' : 'Public' }}</span>
                 @if($group->canBeManagedBy(auth()->user()))
                     <a href="{{ route('groups.edit', $group) }}" class="inline-flex items-center gap-1.5 rounded-lg bg-white/80 px-3 py-1.5 text-sm font-semibold text-slate-800 hover:bg-white dark:bg-slate-900/70 dark:text-slate-100 dark:hover:bg-slate-900">
                         <x-icon name="edit" class="h-4 w-4" />Edit group
@@ -11,6 +11,7 @@
             </div>
             <h1 class="mt-2 text-2xl font-bold">{{ $group->name }}</h1>
             @if($group->description)<p class="mt-2 whitespace-pre-line text-sm text-slate-600 dark:text-slate-300">{{ $group->description }}</p>@endif
+            @if($group->meeting_times)<p class="mt-2 flex items-center gap-1.5 text-sm font-semibold text-slate-700 dark:text-slate-200"><x-icon name="events" class="h-4 w-4" />Meets {{ $group->meeting_times }}</p>@endif
         </header>
         <div class="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_280px]">
             <section>
@@ -46,6 +47,9 @@
                 </div>
             </section>
             <aside class="space-y-4">
+                @if($canPost)
+                    @include('groups.partials.tasks')
+                @endif
                 <div class="rounded-2xl bg-white p-5 shadow-sm dark:bg-slate-900">
                     <h2 class="font-bold">Members</h2>
                     <p class="mt-1 text-xs text-slate-600 dark:text-slate-300">Owned by {{ $group->owner->name }}<x-report-button type="group" :id="$group->id" :owner="$group->owner_id" label="Report group" class="ml-2" /></p>
@@ -53,6 +57,7 @@
                         @foreach($members as $member)
                             <a href="{{ route('profile.show', $member) }}" class="flex items-center gap-2 text-sm hover:text-primary-600 dark:hover:text-primary-300">
                                 <x-avatar :user="$member" size="xs" /><span class="min-w-0 flex-1 truncate">{{ $member->name }}</span>
+                                @if($member->pivot->officer_title)<span class="shrink-0 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-800 dark:bg-amber-500/15 dark:text-amber-200">{{ $member->pivot->officer_title }}</span>@endif
                                 @if($member->id === $group->owner_id)<span class="shrink-0 rounded-full bg-primary-50 px-2 py-0.5 text-[11px] font-bold text-primary-700 dark:bg-primary-500/20 dark:text-primary-200">Owner</span>@endif
                             </a>
                         @endforeach

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Event;
 use App\Models\Poll;
 use App\Models\Post;
+use App\Support\AnnouncementViews;
 use App\Support\FriendSuggestions;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -33,21 +34,29 @@ class FeedController extends Controller
             default => $query,
         };
 
-        // Pinned posts stay on top of the main feed only; a filtered tab is just that kind of post.
+        // Pinned posts stay on top of the main feed only, until their pin ends; a filtered tab
+        // is just that kind of post. Scheduled posts wait in their author's Scheduled box.
         $pinned = $filter === 'all'
-            ? Post::forCards($user)->visibleTo($user)->where('is_pinned', true)->latest()->get()
+            ? Post::forCards($user)->visibleTo($user)->published()->currentlyPinned()->newestFirst()->get()
             : collect();
         $posts = Post::forCards($user)
             ->visibleTo($user)
-            ->when($filter === 'all', fn ($query) => $query->where('is_pinned', false))
+            ->published()
+            ->when($filter === 'all', fn ($query) => $query->notCurrentlyPinned())
             ->tap($narrow)
-            ->latest()
+            ->newestFirst()
             ->paginate(10)
             ->withQueryString();
+        AnnouncementViews::record($user, $pinned->concat($posts->items()));
+
+        $scheduled = $user->role === 'student'
+            ? collect()
+            : Post::where('user_id', $user->id)->where('publish_at', '>', now())->orderBy('publish_at')->get();
 
         return view('feed.index', [
             'pinned' => $pinned,
             'posts' => $posts,
+            'scheduled' => $scheduled,
             'filter' => $filter,
             ...$this->sidebar($request, $groupIds->all()),
         ]);

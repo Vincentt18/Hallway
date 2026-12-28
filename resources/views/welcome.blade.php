@@ -8,6 +8,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="font-sans text-slate-900 antialiased">
+    @include('layouts.partials.emergency-alert')
     <header class="relative overflow-hidden bg-white">
         <nav class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-6 py-5">
             <a href="/" class="flex min-w-0 text-xl">

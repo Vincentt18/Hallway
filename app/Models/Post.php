@@ -8,9 +8,11 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
 
 class Post extends Model
 {
@@ -23,11 +25,74 @@ class Post extends Model
     protected $fillable = [
         'user_id', 'group_id', 'body', 'link', 'visibility',
         'is_announcement', 'is_pinned', 'audience_grade', 'audience_section',
+        'pinned_until', 'publish_at', 'hidden_at',
     ];
+
+    /** How long an announcement can stay pinned, in days, as offered in the post box. */
+    public const PIN_DAYS = [1 => '1 day', 3 => '3 days', 7 => '1 week', 14 => '2 weeks'];
 
     protected function casts(): array
     {
-        return ['is_announcement' => 'boolean', 'is_pinned' => 'boolean'];
+        return [
+            'is_announcement' => 'boolean',
+            'is_pinned' => 'boolean',
+            'pinned_until' => 'datetime',
+            'publish_at' => 'datetime',
+            'hidden_at' => 'datetime',
+        ];
+    }
+
+    /** Students who saw this announcement (see AnnouncementViews). */
+    public function views(): HasMany
+    {
+        return $this->hasMany(PostView::class);
+    }
+
+    /** Written now, to go out later (see the Scheduled box on the feed). */
+    public function isScheduled(): bool
+    {
+        return $this->publish_at !== null && $this->publish_at->isFuture();
+    }
+
+    /** When the post went (or goes) out: its scheduled time, or when it was written. */
+    public function postedAt(): Carbon
+    {
+        return $this->publish_at ?? $this->created_at;
+    }
+
+    /** Pinned to the top of the feed right now. Pins without an end date stay until taken off. */
+    public function isPinnedNow(): bool
+    {
+        return $this->is_pinned && ($this->pinned_until === null || $this->pinned_until->isFuture());
+    }
+
+    /** Hidden automatically after several reports, until an administrator reviews them. */
+    public function isHidden(): bool
+    {
+        return $this->hidden_at !== null;
+    }
+
+    public function scopeCurrentlyPinned(Builder $query): Builder
+    {
+        return $query->where('is_pinned', true)
+            ->where(fn (Builder $query) => $query->whereNull('pinned_until')->orWhere('pinned_until', '>', now()));
+    }
+
+    public function scopeNotCurrentlyPinned(Builder $query): Builder
+    {
+        return $query->where(fn (Builder $query) => $query->where('is_pinned', false)->orWhere('pinned_until', '<=', now()));
+    }
+
+    /** Newest first, by when each post went out (a scheduled post counts from its time). */
+    public function scopeNewestFirst(Builder $query): Builder
+    {
+        return $query->orderByRaw('COALESCE(posts.publish_at, posts.created_at) DESC')->orderByDesc('posts.id');
+    }
+
+    /** Posts that are out: not waiting for their scheduled time. */
+    public function scopePublished(Builder $query): Builder
+    {
+        return $query->where(fn (Builder $query) => $query->whereNull('posts.publish_at')->orWhere('posts.publish_at', '<=', now()));
     }
 
     public function author(): BelongsTo
@@ -55,6 +120,31 @@ class Post extends Model
         return $this->morphMany(Like::class, 'likeable');
     }
 
+    /** People who bookmarked this post (see Saved posts). */
+    public function savers(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'saved_posts')->withTimestamps();
+    }
+
+    /**
+     * How many of each reaction, in the order they are offered, leaving out the ones nobody
+     * used. Needs the reactions_*_count columns that forCards() adds.
+     *
+     * @return array<string, int>
+     */
+    public function reactionCounts(): array
+    {
+        $counts = [];
+        foreach (array_keys(Like::REACTIONS) as $reaction) {
+            $count = (int) ($this->{'reactions_'.$reaction.'_count'} ?? 0);
+            if ($count > 0) {
+                $counts[$reaction] = $count;
+            }
+        }
+
+        return $counts;
+    }
+
     public function scopeVisibleTo(Builder $query, User $viewer): Builder
     {
         return $query->where(function (Builder $query) use ($viewer) {
@@ -76,17 +166,21 @@ class Post extends Model
                             ->where('users.id', $viewer->id)
                             ->where('group_members.status', 'approved'));
                 })
-                ->orWhere('user_id', $viewer->id);
+                ->orWhere('posts.user_id', $viewer->id);
         })
+            // Scheduled posts, and posts hidden while their reports are reviewed, only reach their author.
+            ->where(fn (Builder $query) => $query->where('posts.user_id', $viewer->id)->orWhere(fn (Builder $query) => $query
+                ->whereNull('posts.hidden_at')
+                ->where(fn (Builder $query) => $query->whereNull('posts.publish_at')->orWhere('posts.publish_at', '<=', now()))))
             // Posts in a deleted group disappear with it, for everyone including their author.
             ->where(fn (Builder $query) => $query->whereNull('group_id')->orWhereHas('group'))
             // Nobody sees posts by someone they blocked, or who blocked them.
-            ->when(Blocks::idsFor($viewer), fn (Builder $query, array $blocked) => $query->whereNotIn('user_id', $blocked))
+            ->when(Blocks::idsFor($viewer), fn (Builder $query, array $blocked) => $query->whereNotIn('posts.user_id', $blocked))
             // Announcements for one grade (or one section of it) reach those students only.
             // Teachers and administrators see them all, to know what each class was told.
             ->when($viewer->role === 'student', fn (Builder $query) => $query->where(fn (Builder $query) => $query
                 ->whereNull('audience_grade')
-                ->orWhere('user_id', $viewer->id)
+                ->orWhere('posts.user_id', $viewer->id)
                 ->orWhere(fn (Builder $query) => $query
                     ->where('audience_grade', (string) $viewer->grade)
                     ->where(fn (Builder $query) => $query
@@ -140,7 +234,15 @@ class Post extends Model
                 'comments',
                 'likes',
                 'comments as top_level_comments_count' => fn ($comments) => $comments->whereNull('parent_id'),
+                ...collect(Like::REACTIONS)->keys()->mapWithKeys(fn (string $reaction) => [
+                    'likes as reactions_'.$reaction.'_count' => fn ($likes) => $likes->where('reaction', $reaction),
+                ])->all(),
             ])
-            ->withExists(['likes as liked_by_me' => fn ($likes) => $likes->where('user_id', $viewer->id)]);
+            ->withExists([
+                'likes as liked_by_me' => fn ($likes) => $likes->where('user_id', $viewer->id),
+                'savers as saved_by_me' => fn ($savers) => $savers->where('users.id', $viewer->id),
+            ])
+            // Which reaction the viewer left, if any (a person leaves at most one per post).
+            ->withMax(['likes as my_reaction' => fn ($likes) => $likes->where('user_id', $viewer->id)], 'reaction');
     }
 }

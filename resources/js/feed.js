@@ -19,19 +19,85 @@ async function request(url, options = {}) {
     return response.json();
 }
 
-document.querySelectorAll('[data-like-post]').forEach((button) => {
-    button.addEventListener('click', async () => {
-        try {
-            const postId = button.dataset.likePost;
-            const data = await request(`/posts/${postId}/like`, { method: 'POST' });
-            // Colour and the filled heart follow aria-pressed (see post-card.blade.php).
-            button.setAttribute('aria-pressed', data.liked ? 'true' : 'false');
-            button.querySelector('[data-like-count]').textContent = data.count > 0 ? data.count : '';
-            heartPop(button);
-        } catch (error) {
-            showToast(error.message, 'error');
-        }
+// Reactions. The heart button adds a heart or takes your reaction away; the smiley opens
+// 👍 ❤️ 😂 😮, and picking the one you already left takes it away. Delegated, so it works on
+// every post card the page shows.
+function showReaction(article, data) {
+    const button = article.querySelector('[data-like-post]');
+    if (!button) return;
+    const other = data.reaction && data.reaction !== 'love';
+    // Colour and the filled heart follow aria-pressed (see post-card.blade.php).
+    button.setAttribute('aria-pressed', data.liked ? 'true' : 'false');
+    button.dataset.reaction = data.reaction || '';
+    button.title = data.liked ? 'Remove your reaction' : 'React with a heart';
+    button.querySelector('[data-heart-icon]')?.classList.toggle('hidden', other);
+    const emoji = button.querySelector('[data-reaction-emoji]');
+    if (emoji) {
+        const chosen = (data.reactions || []).find((item) => item.reaction === data.reaction);
+        emoji.textContent = other && chosen ? chosen.emoji : '';
+        emoji.classList.toggle('hidden', !other);
+    }
+    button.querySelector('[data-like-count]').textContent = data.count > 0 ? data.count : '';
+    article.querySelectorAll('[data-reaction-choice]').forEach((choice) => {
+        choice.setAttribute('aria-pressed', choice.dataset.reactionChoice === data.reaction ? 'true' : 'false');
     });
+    const summary = article.querySelector('[data-reaction-summary]');
+    if (summary) {
+        summary.replaceChildren(...(data.reactions || []).map((item) => {
+            const chip = document.createElement('span');
+            chip.title = item.label;
+            const face = document.createElement('span');
+            face.setAttribute('aria-hidden', 'true');
+            face.textContent = item.emoji;
+            const spoken = document.createElement('span');
+            spoken.className = 'sr-only';
+            spoken.textContent = ` ${item.label}`;
+            chip.append(face, ` ${item.count}`, spoken);
+            return chip;
+        }));
+    }
+    heartPop(button);
+}
+
+async function react(article, postId, reaction) {
+    try {
+        const data = await request(`/posts/${postId}/like`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(reaction ? { reaction } : {}),
+        });
+        showReaction(article, data);
+    } catch (error) {
+        showToast(error.message, 'error');
+    }
+}
+
+document.addEventListener('click', (event) => {
+    const like = event.target.closest('[data-like-post]');
+    if (like) {
+        react(like.closest('article') || document, like.dataset.likePost, null);
+        return;
+    }
+    const choice = event.target.closest('[data-react]');
+    if (choice) {
+        react(choice.closest('article') || document, choice.dataset.react, choice.dataset.reactionChoice);
+        return;
+    }
+    const save = event.target.closest('[data-save-post]');
+    if (save) {
+        (async () => {
+            try {
+                const data = await request(`/posts/${save.dataset.savePost}/save`, { method: 'POST' });
+                save.setAttribute('aria-pressed', data.saved ? 'true' : 'false');
+                save.title = data.saved ? 'Remove from Saved' : 'Save for later';
+                const label = save.querySelector('[data-save-label]');
+                if (label) label.textContent = data.saved ? 'Saved' : 'Save';
+                showToast(data.message);
+            } catch (error) {
+                showToast(error.message, 'error');
+            }
+        })();
+    }
 });
 
 // The "3 comments" label under a post, kept right when comments are added or deleted.
@@ -101,7 +167,7 @@ document.querySelectorAll('[data-delete-post]').forEach((button) => {
                 window.location.assign(page.dataset.postPage);
                 return;
             }
-            button.closest('article')?.remove();
+            (button.closest('[data-scheduled-item]') || button.closest('article'))?.remove();
         } catch (error) {
             showToast(error.message, 'error');
         }
@@ -305,5 +371,17 @@ document.querySelectorAll('[data-announcement-toggle]').forEach((toggle) => {
         if (!toggle.checked) audience.querySelectorAll('select').forEach((select) => { select.value = ''; });
     };
     toggle.addEventListener('change', update);
+    update();
+});
+
+// Staff can pick a time for the post to go out: the button then says "Schedule".
+document.querySelectorAll('[data-schedule-input]').forEach((input) => {
+    const button = input.form?.querySelector('button[type="submit"]');
+    if (!button) return;
+    const label = button.textContent;
+    const update = () => {
+        button.textContent = input.value ? 'Schedule' : label;
+    };
+    input.addEventListener('input', update);
     update();
 });

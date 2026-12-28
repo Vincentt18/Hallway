@@ -14,6 +14,7 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="font-sans text-slate-900 antialiased dark:bg-slate-950 dark:text-white">
+        @include('layouts.partials.emergency-alert')
         <div class="min-h-screen flex flex-col items-center justify-center px-4 py-10 bg-[radial-gradient(circle_at_top_left,#EEF2FF,transparent_38%),#F5F7FB] dark:bg-slate-950">
             <a href="/" class="mb-6 text-xl text-slate-900 dark:text-white">
                 <x-brand size="lg" />

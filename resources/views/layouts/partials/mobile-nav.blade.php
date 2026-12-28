@@ -70,6 +70,7 @@
                 @endforeach
 
                 <div class="border-t border-slate-100 pt-3 dark:border-slate-800">
+                    @include('layouts.partials.nav-link', ['item' => ['label' => 'Your year in '.config('app.name'), 'icon' => 'sparkles', 'url' => route('wrap-up'), 'active' => request()->routeIs('wrap-up'), 'badge' => null]])
                     @include('layouts.partials.nav-link', ['item' => ['label' => 'Settings', 'icon' => 'settings', 'url' => route('profile.edit'), 'active' => request()->routeIs('profile.edit'), 'badge' => null]])
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf

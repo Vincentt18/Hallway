@@ -6,14 +6,17 @@ use App\Http\Requests\Event\StoreEventRequest;
 use App\Models\ActivityLog;
 use App\Models\Event;
 use App\Models\EventRsvp;
+use App\Models\SchoolDate;
 use App\Models\User;
 use App\Notifications\EventChangedNotification;
+use App\Support\EventCalendar;
 use App\Support\ImageSanitizer;
 use App\Support\Media;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -36,6 +39,10 @@ class EventController extends Controller
         // When nothing is planned, the latest past event, so the box is never blank.
         $lastEvent = $upcoming->isEmpty() ? Event::where('starts_at', '<', now()->startOfDay())->latest('starts_at')->first() : null;
 
+        // Holidays, exam weeks and days without classes in this month, and the next few coming up.
+        $schoolDates = SchoolDate::overlapping($current->copy(), $current->copy()->endOfMonth())->orderBy('starts_on')->get();
+        $nextDates = SchoolDate::overlapping(today(), today()->addMonths(3))->orderBy('starts_on')->limit(5)->get();
+
         // The list view: everything coming up, then the few that just happened.
         $view = $request->query('view') === 'list' ? 'list' : 'month';
         $list = $view === 'list'
@@ -45,7 +52,7 @@ class EventController extends Controller
             ? Event::withCount(['rsvps'])->where('starts_at', '<', now()->startOfDay())->latest('starts_at')->limit(5)->get()
             : collect();
 
-        return view('events.index', compact('current', 'events', 'upcoming', 'lastEvent', 'view', 'list', 'recent'));
+        return view('events.index', compact('current', 'events', 'upcoming', 'lastEvent', 'view', 'list', 'recent', 'schoolDates', 'nextDates'));
     }
 
     public function create(): View
@@ -75,6 +82,16 @@ class EventController extends Controller
         $rsvp = $event->rsvps()->where('user_id', request()->user()->id)->first();
 
         return view('events.show', compact('event', 'rsvp'));
+    }
+
+    /** The event as a calendar file, for Apple Calendar, Outlook and phones. */
+    public function calendar(Event $event): Response
+    {
+        return response(EventCalendar::ics($event), 200, [
+            'Content-Type' => 'text/calendar; charset=utf-8',
+            'Content-Disposition' => 'attachment; filename="'.EventCalendar::filename($event).'"',
+            'Cache-Control' => 'private, no-store',
+        ]);
     }
 
     public function edit(Request $request, Event $event): View

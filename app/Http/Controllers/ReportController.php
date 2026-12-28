@@ -3,14 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\Report\StoreReportRequest;
+use App\Models\ActivityLog;
 use App\Models\Comment;
 use App\Models\Event;
 use App\Models\GroupFile;
 use App\Models\LostFoundItem;
 use App\Models\Message;
 use App\Models\Post;
+use App\Models\Question;
 use App\Models\Report;
 use App\Models\SchoolGroup;
+use App\Models\TutoringPost;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
@@ -26,6 +29,8 @@ class ReportController extends Controller
         'event' => Event::class,
         'group' => SchoolGroup::class,
         'group_file' => GroupFile::class,
+        'question' => Question::class,
+        'tutoring' => TutoringPost::class,
     ];
 
     /**
@@ -55,6 +60,9 @@ class ReportController extends Controller
                 'reason' => $request->validated('reason'),
                 'details' => $request->validated('details'),
             ]);
+            if ($item instanceof Post) {
+                $this->hideIfReportedOften($item);
+            }
         }
 
         return response()->json([
@@ -65,16 +73,43 @@ class ReportController extends Controller
         ]);
     }
 
+    /**
+     * A student's post reported by several different people is hidden from everyone but its
+     * author until an administrator reviews it (closing the reports shows it again, unless the
+     * post is deleted). Staff posts stay up: school announcements can't be voted off.
+     */
+    private function hideIfReportedOften(Post $post): void
+    {
+        $threshold = (int) config('moderation.auto_hide_reports');
+        if ($threshold < 1 || $post->isHidden() || in_array($post->author->role, ['teacher', 'admin'], true)) {
+            return;
+        }
+        $reporters = Report::where('reportable_type', Post::class)->where('reportable_id', $post->id)
+            ->where('status', 'open')->distinct()->count('reporter_id');
+        if ($reporters >= $threshold) {
+            $post->update(['hidden_at' => now()]);
+            ActivityLog::create([
+                'user_id' => null,
+                'action' => 'auto_hid_post',
+                'subject_type' => Post::class,
+                'subject_id' => $post->id,
+                'metadata' => ['open_reports' => $reporters],
+            ]);
+        }
+    }
+
     private function canSee(User $reporter, Model $item): bool
     {
         return match (true) {
             $item instanceof Message => $item->conversation?->users()->whereKey($reporter->id)->exists() ?? false,
             $item instanceof Comment => $item->post && Post::visibleTo($reporter)->whereKey($item->post_id)->exists(),
             $item instanceof Post => Post::visibleTo($reporter)->whereKey($item->id)->exists(),
+            // Unanswered questions are only seen by whoever asked, the teacher and administrators.
+            $item instanceof Question => Question::visibleTo($reporter)->whereKey($item->id)->exists(),
             // Shared files are only listed for the group's approved members.
             $item instanceof GroupFile => $reporter->groups()
                 ->wherePivot('group_id', $item->group_id)->wherePivot('status', 'approved')->exists(),
-            default => true, // Lost & found items, events and groups are listed for everyone
+            default => true, // Lost & found items, tutoring posts, events and groups are listed for everyone
         };
     }
 

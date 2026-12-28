@@ -5,10 +5,13 @@ namespace App\Support;
 use App\Models\Comment;
 use App\Models\Event;
 use App\Models\EventRsvp;
+use App\Models\GroupTask;
 use App\Models\LostFoundItem;
 use App\Models\Message;
 use App\Models\Post;
+use App\Models\Question;
 use App\Models\Suggestion;
+use App\Models\TutoringPost;
 use App\Models\User;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
@@ -72,6 +75,27 @@ class DataExport
                     'title' => $item->title, 'description' => $item->description, 'status' => $item->status,
                     'location' => $item->location, 'posted' => $this->date($item->created_at),
                     'photo' => $this->addPhoto($zip, Media::publicDisk(), $item->photo, 'lost-and-found'),
+                ])->all(),
+            'questions.json' => Question::where('user_id', $user->id)->with('teacher')->oldest()->get()
+                ->map(fn (Question $question) => [
+                    'question' => $question->body, 'teacher' => $question->teacher->name,
+                    'without_your_name' => $question->is_anonymous, 'answer' => $question->answer,
+                    'asked' => $this->date($question->created_at), 'answered' => $this->date($question->answered_at),
+                ])->all(),
+            'tutoring.json' => TutoringPost::where('user_id', $user->id)->oldest()->get()
+                ->map(fn (TutoringPost $post) => [
+                    'post' => $post->headline(), 'details' => $post->body,
+                    'posted' => $this->date($post->created_at), 'closed' => $this->date($post->closed_at),
+                ])->all(),
+            'saved-posts.json' => $user->savedPosts()->visibleTo($user)->with('author')->orderByPivot('created_at')->get()
+                ->map(fn (Post $post) => [
+                    'post' => $post->body ? mb_strimwidth($post->body, 0, 120, '…') : null, 'by' => $post->author->name,
+                    'link' => route('posts.show', $post), 'saved' => $this->date($post->pivot->created_at),
+                ])->all(),
+            'group-tasks.json' => GroupTask::where('user_id', $user->id)->whereHas('group')->with('group')->oldest()->get()
+                ->map(fn (GroupTask $task) => [
+                    'task' => $task->title, 'group' => $task->group->name,
+                    'due' => $task->due_on?->toDateString(), 'done' => $this->date($task->done_at), 'added' => $this->date($task->created_at),
                 ])->all(),
             'suggestions.json' => Suggestion::where('user_id', $user->id)->oldest()->get()
                 ->map(fn (Suggestion $suggestion) => [

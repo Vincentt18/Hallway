@@ -51,7 +51,7 @@ test('the badges endpoint returns the current counts and is never cached', funct
         ->assertHeader('Cache-Control', 'no-store, private')
         ->assertExactJson([
             'messages' => 1, 'notifications' => 1,
-            'admin-users' => 0, 'admin-reports' => 0, 'admin-flags' => 0, 'admin-suggestions' => 0, 'admin-total' => 0,
+            'admin-users' => 0, 'admin-reports' => 0, 'admin-flags' => 0, 'admin-suggestions' => 0, 'admin-total' => 0, 'questions' => 0,
         ]);
 
     // Admin counts are only worked out for administrators.
@@ -139,7 +139,9 @@ test('the edit page offers only teachers and administrators in the group', funct
     GroupMember::create(['group_id' => $group->id, 'user_id' => $this->colleague->id, 'role' => 'member', 'status' => 'approved']);
     GroupMember::create(['group_id' => $group->id, 'user_id' => $this->admin->id, 'role' => 'member', 'status' => 'pending']);
 
-    $html = $this->actingAs($this->teacher)->get(route('groups.edit', $group))->getContent();
+    $page = $this->actingAs($this->teacher)->get(route('groups.edit', $group))->getContent();
+    // Only the transfer list: the officers list further down offers every member.
+    $html = str($page)->after('<select id="new_owner_id"')->before('</select>')->toString();
     expect($html)->toContain('<option value="'.$this->colleague->id.'"')
         ->and($html)->not->toContain('<option value="'.$this->student->id.'"')
         // Still waiting to be approved: not a member yet.

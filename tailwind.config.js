@@ -9,6 +9,7 @@ export default {
         './storage/framework/views/*.php',
         './resources/views/**/*.blade.php',
         './resources/js/**/*.js',
+        './app/**/*.php', // colour classes kept in models, like SchoolDate::KINDS
     ],
 
     theme: {

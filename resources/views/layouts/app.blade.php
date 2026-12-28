@@ -25,6 +25,7 @@
     <body class="font-sans antialiased bg-canvas text-slate-900 dark:bg-slate-950 dark:text-slate-100">
         <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:shadow-lg dark:focus:bg-slate-900">Skip to content</a>
         <div class="min-h-screen">
+            @include('layouts.partials.emergency-alert')
             @include('layouts.navigation')
             <div class="mx-auto flex max-w-7xl gap-6 px-3 sm:px-6 lg:px-8">
                 @include('layouts.partials.sidebar')

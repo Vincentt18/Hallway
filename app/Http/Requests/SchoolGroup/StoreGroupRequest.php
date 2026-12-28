@@ -27,6 +27,8 @@ class StoreGroupRequest extends FormRequest
             'description' => ['nullable', 'string', 'max:2000'],
             'type' => ['required', 'in:class,club,general'],
             'is_private' => ['sometimes', 'boolean'],
+            'is_official' => ['sometimes', 'boolean'],
+            'meeting_times' => ['nullable', 'string', 'max:150'],
         ];
     }
 }

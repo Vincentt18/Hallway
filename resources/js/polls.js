@@ -29,11 +29,25 @@ document.querySelectorAll('[data-poll-option]').forEach((button) => {
             poll.querySelectorAll('[data-poll-option]').forEach((option) => {
                 option.disabled = true;
             });
+            button.querySelector('[data-poll-mine]')?.classList.remove('hidden');
+            const votes = poll.querySelector('[data-poll-votes]');
+            if (votes) {
+                const total = data.results ? data.results.reduce((sum, result) => sum + result.count, 0) : Number(votes.dataset.pollVotes) + 1;
+                votes.dataset.pollVotes = total;
+                votes.textContent = `${total} ${total === 1 ? 'vote' : 'votes'}`;
+            }
+            // A quiz still open: no results (they would give the answer away), just a note.
+            if (!data.results) {
+                showToast(data.message || 'Answer saved.');
+                return;
+            }
             data.results.forEach((result) => {
                 const option = poll.querySelector(`[data-poll-option="${result.id}"]`);
                 if (!option) return;
-                option.querySelector('[data-poll-percent]').textContent = `${result.percent}%`;
+                const percent = option.querySelector('[data-poll-percent]');
+                if (percent) percent.textContent = `${result.percent}%`;
                 const bar = option.querySelector('[data-poll-bar]');
+                if (!bar) return;
                 bar.style.width = '0%';
                 requestAnimationFrame(() => {
                     bar.style.transition = 'width .55s ease-out';

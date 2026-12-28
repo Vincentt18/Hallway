@@ -29,3 +29,16 @@
         @endif
     </div>
 </div>
+<div class="mt-4">
+    <label for="meeting_times" class="text-sm font-semibold">When it meets <span class="font-normal text-slate-500 dark:text-slate-400">(optional)</span></label>
+    <input id="meeting_times" name="meeting_times" maxlength="150" value="{{ old('meeting_times', $group?->meeting_times) }}" placeholder="For example: Tuesdays 3:30 PM, Science Lab 2" class="{{ $input }}">
+    <x-input-error :messages="$errors->get('meeting_times')" class="mt-1" />
+</div>
+@if(auth()->user()->isAdmin())
+    <div class="mt-4">
+        <label class="flex items-center gap-2 text-sm font-semibold">
+            <input type="checkbox" name="is_official" value="1" @checked(old('is_official', $group?->is_official)) class="rounded text-primary-500 dark:text-primary-300"> Official club
+        </label>
+        <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Lists it in the Clubs directory, with its officers and meeting times. Only administrators can change this.</p>
+    </div>
+@endif

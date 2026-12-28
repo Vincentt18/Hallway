@@ -43,13 +43,44 @@
                                     <option value="{{ $section }}" @selected(old('audience_section') === $section)>Section {{ $section }}</option>
                                 @endforeach
                             </select>
+                            <select name="pin_days" aria-label="Keep it pinned at the top for" class="rounded-lg border-slate-200 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-800">
+                                @foreach(\App\Models\Post::PIN_DAYS as $days => $label)
+                                    <option value="{{ $days }}" @selected((int) old('pin_days', 7) === $days)>Pinned for {{ $label }}</option>
+                                @endforeach
+                                <option value="0" @selected(old('pin_days') === '0')>Not pinned</option>
+                            </select>
                         </div>
+                        {{-- Write it now, have it go out later (for example Monday at 7 AM). --}}
+                        <label class="flex items-center gap-1.5 px-2 text-sm text-slate-600 dark:text-slate-300">
+                            <span class="font-semibold">Post at</span>
+                            <input type="datetime-local" name="publish_at" value="{{ old('publish_at') }}" min="{{ now()->format('Y-m-d\TH:i') }}" aria-label="Schedule for later (optional)" title="Leave empty to post now" data-schedule-input
+                                   class="rounded-lg border-slate-200 py-1 text-sm dark:border-slate-700 dark:bg-slate-800">
+                        </label>
                     @endif
                     <button type="submit" class="ml-auto rounded-xl bg-primary-500 px-5 py-2 text-sm font-semibold text-white hover:bg-primary-600">Post</button>
                 </div>
             </form>
             @error('body')<p class="mt-2 text-sm text-rose-600 dark:text-rose-400">{{ $message }}</p>@enderror
             @error('images.*')<p class="mt-2 text-sm text-rose-600 dark:text-rose-400">{{ $message }}</p>@enderror
+            @error('publish_at')<p class="mt-2 text-sm text-rose-600 dark:text-rose-400">{{ $message }}</p>@enderror
+
+            @if($scheduled->isNotEmpty())
+                {{-- The viewer's posts waiting for their time. Nobody else sees them yet. --}}
+                <section class="mt-4 rounded-2xl border border-sky-200 bg-sky-50/60 p-4 dark:border-sky-500/30 dark:bg-sky-500/5" data-scheduled-posts>
+                    <h2 class="flex items-center gap-2 text-sm font-bold text-sky-900 dark:text-sky-200"><x-icon name="events" class="h-4 w-4" />Scheduled ({{ $scheduled->count() }})</h2>
+                    <ul class="mt-2 space-y-2">
+                        @foreach($scheduled as $post)
+                            <li data-scheduled-item class="flex flex-wrap items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm dark:bg-slate-900">
+                                <span class="shrink-0 text-xs font-bold text-sky-800 dark:text-sky-300">{{ $post->publish_at->format('D, M j · g:i A') }}</span>
+                                <a href="{{ route('posts.show', $post) }}" class="min-w-0 flex-1 truncate hover:underline">{{ $post->body ? Str::limit($post->body, 80) : 'Post with a link' }}</a>
+                                @if($post->is_announcement)<span class="shrink-0 rounded-full bg-primary-50 px-2 py-0.5 text-[11px] font-bold text-primary-700 dark:bg-primary-500/15 dark:text-primary-200">Announcement</span>@endif
+                                <form method="POST" action="{{ route('posts.publish-now', $post) }}" class="shrink-0">@csrf @method('PATCH')<button class="rounded-lg px-2 py-1 text-xs font-semibold text-primary-700 hover:bg-primary-50 dark:text-primary-300 dark:hover:bg-primary-500/10">Post now</button></form>
+                                <button type="button" data-delete-post="{{ $post->id }}" class="shrink-0 rounded-lg px-2 py-1 text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-500/10">Cancel</button>
+                            </li>
+                        @endforeach
+                    </ul>
+                </section>
+            @endif
 
             <nav aria-label="Show posts from" class="-mx-3 mt-4 overflow-x-auto px-3 sm:mx-0 sm:px-0">
                 <ul class="flex gap-2">
@@ -112,6 +143,7 @@
 
         <aside class="hidden xl:block" aria-label="Around school">
             <div class="space-y-4">
+                @include('feed.partials.wrap-up')
                 @include('feed.partials.upcoming')
                 @include('feed.partials.open-polls')
                 @include('feed.partials.my-groups')

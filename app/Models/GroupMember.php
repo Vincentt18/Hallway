@@ -11,5 +11,5 @@ class GroupMember extends Model
     /** @use HasFactory<GroupMemberFactory> */
     use HasFactory;
 
-    protected $fillable = ['group_id', 'user_id', 'role', 'status'];
+    protected $fillable = ['group_id', 'user_id', 'role', 'status', 'officer_title'];
 }

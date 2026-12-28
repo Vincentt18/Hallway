@@ -10,6 +10,8 @@ const NAMES = {
     event: 'this event',
     group: 'this group',
     group_file: 'this file',
+    question: 'this question',
+    tutoring: 'this tutoring post',
 };
 
 // Listens on the whole page, so Report buttons added later also work: comments loaded by

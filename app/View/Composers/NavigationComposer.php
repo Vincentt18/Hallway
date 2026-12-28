@@ -4,6 +4,7 @@ namespace App\View\Composers;
 
 use App\Models\ContentFlag;
 use App\Models\Message;
+use App\Models\Question;
 use App\Models\Report;
 use App\Models\Suggestion;
 use App\Models\User;
@@ -46,8 +47,13 @@ class NavigationComposer
                 $item('Groups', 'groups', 'groups.index', 'groups.*'),
                 $item('Events', 'events', 'events.index', 'events.*'),
                 $item('Friends', 'friends', 'friends.index', 'friends.*'),
+                $item('Saved', 'bookmark', 'saved.index', 'saved.*'),
             ],
             'School life' => [
+                // Teachers see how many questions are waiting for their answer.
+                $item('Ask a teacher', 'question', 'questions.index', 'questions.*', $user->isTeacher() ? 'questions' : null),
+                $item('Tutoring', 'tutoring', 'tutoring.index', 'tutoring.*'),
+                $item('Clubs', 'star', 'clubs.index', 'clubs.*'),
                 $item('Polls', 'polls', 'polls.index', 'polls.*'),
                 $item('Lost & Found', 'lost-found', 'lost-found.index', 'lost-found.*'),
                 $item('Suggestions', 'suggestions', 'suggestions.index', 'suggestions.*'),
@@ -101,6 +107,9 @@ class NavigationComposer
             'admin-reports' => 0,
             'admin-flags' => 0,
             'admin-suggestions' => 0,
+            'questions' => $user->isTeacher()
+                ? Question::where('teacher_id', $user->id)->whereNull('answered_at')->count()
+                : 0,
         ];
         if ($user->isAdmin()) {
             $counts['admin-users'] = User::where('status', 'pending')->count();

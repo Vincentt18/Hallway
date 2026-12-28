@@ -6,6 +6,7 @@ use App\Http\Requests\SchoolGroup\StoreGroupRequest;
 use App\Models\ActivityLog;
 use App\Models\GroupFile;
 use App\Models\GroupMember;
+use App\Models\GroupTask;
 use App\Models\SchoolGroup;
 use App\Models\User;
 use App\Notifications\GroupDeletedNotification;
@@ -66,9 +67,11 @@ class SchoolGroupController extends Controller
     {
         abort_unless(in_array($request->user()->role, ['admin', 'teacher'], true), 403);
         $group = SchoolGroup::create([
-            ...$request->validated(),
+            ...$request->safe()->except('is_official'),
             'owner_id' => $request->user()->id,
             'is_private' => $request->boolean('is_private'),
+            // Only administrators list a group in the clubs directory as an official club.
+            'is_official' => $request->user()->isAdmin() && $request->boolean('is_official'),
         ]);
         GroupMember::create([
             'group_id' => $group->id,
@@ -100,7 +103,15 @@ class SchoolGroupController extends Controller
         $canPost = $membership && $membership->status === 'approved';
         $canManageFiles = $group->canBeManagedBy($request->user()) || ($canPost && $membership->role === 'moderator');
 
-        return view('groups.show', compact('group', 'posts', 'members', 'files', 'membership', 'pendingMembers', 'canPost', 'canManageFiles'));
+        // The shared to-do list, for members: what's still open, then the last few ticked off.
+        $openTasks = $canPost ? $group->tasks()->openFirst()->with('creator:id,name,deleted_at')->get() : collect();
+        $doneTasks = $canPost
+            ? $group->tasks()->whereNotNull('done_at')->with('finisher:id,name,deleted_at')->latest('done_at')->limit(GroupTask::DONE_SHOWN)->get()
+            : collect();
+
+        $openTasks->concat($doneTasks)->each->setRelation('group', $group);
+
+        return view('groups.show', compact('group', 'posts', 'members', 'files', 'membership', 'pendingMembers', 'canPost', 'canManageFiles', 'openTasks', 'doneTasks'));
     }
 
     public function edit(Request $request, SchoolGroup $group): View
@@ -109,8 +120,32 @@ class SchoolGroupController extends Controller
         $group->loadCount(['members', 'posts', 'files']);
         $candidates = GroupHandover::candidates($group);
         $pendingCount = GroupMember::where('group_id', $group->id)->where('status', 'pending')->count();
+        $members = $group->members()->wherePivot('status', 'approved')->orderBy('name')->get();
 
-        return view('groups.edit', compact('group', 'candidates', 'pendingCount'));
+        return view('groups.edit', compact('group', 'candidates', 'pendingCount', 'members'));
+    }
+
+    /**
+     * Gives an approved member an officer title ("President", "Secretary"), shown on the group
+     * and in the clubs directory, or takes it away (an empty title).
+     */
+    public function officer(Request $request, SchoolGroup $group): RedirectResponse
+    {
+        abort_unless($group->canBeManagedBy($request->user()), 403);
+        $validated = $request->validate([
+            'member_id' => ['required', 'integer'],
+            'officer_title' => ['nullable', 'string', 'max:50'],
+        ], ['member_id.required' => 'Choose a member.']);
+        $membership = GroupMember::where('group_id', $group->id)->where('user_id', $validated['member_id'])->where('status', 'approved')->first();
+        if (! $membership) {
+            return back()->withErrors(['member_id' => 'Choose someone who is a member of the group.']);
+        }
+        $title = trim((string) ($validated['officer_title'] ?? '')) ?: null;
+        $membership->update(['officer_title' => $title]);
+        $name = User::find($membership->user_id)?->name ?? 'They';
+
+        return redirect()->to(route('groups.edit', $group).'#officers')
+            ->with('status', $title ? $name.' is now '.$title.'.' : $name.' is no longer an officer.');
     }
 
     /** Hand the group to another teacher or administrator in it. */
@@ -136,8 +171,9 @@ class SchoolGroupController extends Controller
         abort_unless($group->canBeManagedBy($request->user()), 403);
         $wasPrivate = $group->is_private;
         $group->update([
-            ...$request->validated(),
+            ...$request->safe()->except('is_official'),
             'is_private' => $request->boolean('is_private'),
+            'is_official' => $request->user()->isAdmin() ? $request->boolean('is_official') : $group->is_official,
         ]);
         $this->log($request, 'updated_group', $group);
 

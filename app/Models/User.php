@@ -175,6 +175,12 @@ class User extends Authenticatable implements MustVerifyEmail
         };
     }
 
+    /** Posts this user bookmarked, newest first on the Saved page. */
+    public function savedPosts(): BelongsToMany
+    {
+        return $this->belongsToMany(Post::class, 'saved_posts')->withTimestamps();
+    }
+
     /** People this user has blocked (newest first in Settings). */
     public function blockedUsers(): BelongsToMany
     {

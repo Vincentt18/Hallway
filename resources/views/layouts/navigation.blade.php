@@ -32,6 +32,7 @@
                         <p class="truncate text-xs text-slate-500 dark:text-slate-400">{{ ucfirst(Auth::user()->role) }}</p>
                     </div>
                     <a href="{{ route('profile.show', Auth::user()) }}" class="mt-1 flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-slate-50 dark:hover:bg-slate-800"><x-icon name="user" class="h-4 w-4" />My profile</a>
+                    <a href="{{ route('wrap-up') }}" class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-slate-50 dark:hover:bg-slate-800"><x-icon name="sparkles" class="h-4 w-4" />Your year in {{ config('app.name') }}</a>
                     <a href="{{ route('profile.edit') }}" class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-slate-50 dark:hover:bg-slate-800"><x-icon name="settings" class="h-4 w-4" />Settings</a>
                     @if(Auth::user()->isAdmin())
                         <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-slate-50 dark:hover:bg-slate-800"><x-icon name="dashboard" class="h-4 w-4" />Admin panel</a>

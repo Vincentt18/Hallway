@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Post;
 
+use App\Models\Post;
 use App\Support\Uploads;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -22,6 +23,15 @@ class StorePostRequest extends FormRequest
      *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
+    /** @return array<string, string> */
+    public function messages(): array
+    {
+        return [
+            'publish_at.after' => 'Choose a time in the future to post it.',
+            'publish_at.before' => 'Posts can be scheduled up to 60 days ahead.',
+        ];
+    }
+
     public function rules(): array
     {
         return [
@@ -34,6 +44,8 @@ class StorePostRequest extends FormRequest
             'is_announcement' => ['sometimes', 'boolean'],
             'audience_grade' => ['nullable', 'string', 'max:50'],
             'audience_section' => ['nullable', 'string', 'max:50'],
+            'publish_at' => ['nullable', 'date', 'after:now', 'before:'.now()->addDays(60)->toDateTimeString()],
+            'pin_days' => ['nullable', 'integer', Rule::in([0, ...array_keys(Post::PIN_DAYS)])],
         ];
     }
 }

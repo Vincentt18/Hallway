@@ -13,7 +13,7 @@ class Report extends Model
     /** @use HasFactory<ReportFactory> */
     use HasFactory;
 
-    protected $fillable = ['reporter_id', 'reportable_id', 'reportable_type', 'reason', 'details', 'status', 'reviewed_by'];
+    protected $fillable = ['reporter_id', 'reportable_id', 'reportable_type', 'reason', 'details', 'response', 'status', 'reviewed_by'];
 
     public function reporter(): BelongsTo
     {

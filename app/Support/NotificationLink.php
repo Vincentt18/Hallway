@@ -5,7 +5,9 @@ namespace App\Support;
 use App\Models\Event;
 use App\Models\LostFoundItem;
 use App\Models\Post;
+use App\Models\Question;
 use App\Models\SchoolGroup;
+use App\Models\TutoringPost;
 use App\Models\User;
 use Illuminate\Notifications\DatabaseNotification;
 
@@ -30,6 +32,9 @@ class NotificationLink
         'warning' => 'reports',
         'report_outcome' => 'reports',
         'lost_found_match' => 'lost-found',
+        'question_asked' => 'question',
+        'question_answered' => 'question',
+        'tutoring_match' => 'tutoring',
     ];
 
     public static function icon(DatabaseNotification $notification): string
@@ -53,6 +58,8 @@ class NotificationLink
             'suggestion_response' => route('suggestions.index'),
             'warning' => route('terms'),
             'lost_found_match' => route('lost-found.index', ['status' => 'found']).'#item-'.data_get($data, 'item_id'),
+            'question_asked', 'question_answered' => route('questions.index').'#question-'.data_get($data, 'question_id'),
+            'tutoring_match' => route('tutoring.index'),
             default => null,
         };
     }
@@ -78,6 +85,12 @@ class NotificationLink
             'lost_found_match' => LostFoundItem::whereKey(data_get($data, 'item_id'))->where('status', 'found')->exists()
                 ? null
                 : 'That item has already been claimed or removed.',
+            'question_asked', 'question_answered' => Question::visibleTo($viewer)->whereKey(data_get($data, 'question_id'))->exists()
+                ? null
+                : 'That question has been removed.',
+            'tutoring_match' => TutoringPost::open()->whereKey(data_get($data, 'tutoring_post_id'))->exists()
+                ? null
+                : 'That tutoring post has been closed or removed.',
             default => null,
         };
     }

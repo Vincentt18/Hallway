@@ -14,7 +14,8 @@ class ReportOutcomeNotification extends Notification
     use Queueable;
 
     /** @param string $what what was reported, such as "post", "event" or "group file" */
-    public function __construct(private string $outcome, private string $what) {}
+    /** @param  string|null  $reply  a message from the administrator, such as "We removed it." */
+    public function __construct(private string $outcome, private string $what, private ?string $reply = null) {}
 
     public function via(object $notifiable): array
     {
@@ -29,9 +30,11 @@ class ReportOutcomeNotification extends Notification
             'type' => 'report_outcome',
             'outcome' => $this->outcome,
             'title' => 'Your report was reviewed',
-            'message' => $this->outcome === 'resolved'
-                ? "Thanks for reporting {$what}. A school administrator looked into it and took action."
-                : "Thanks for reporting {$what}. A school administrator reviewed it and found it doesn't break the school rules. If it keeps happening, you can report it again or block the person.",
+            'message' => match (true) {
+                $this->reply !== null => "Thanks for reporting {$what}. {$this->reply}",
+                $this->outcome === 'resolved' => "Thanks for reporting {$what}. A school administrator looked into it and took action.",
+                default => "Thanks for reporting {$what}. A school administrator reviewed it and found it doesn't break the school rules. If it keeps happening, you can report it again or block the person.",
+            },
         ];
     }
 }

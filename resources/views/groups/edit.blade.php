@@ -10,6 +10,44 @@
             </div>
         </form>
 
+        <section id="officers" class="mt-5 scroll-mt-24 rounded-2xl bg-white p-6 shadow-sm dark:bg-slate-900" aria-labelledby="officers-title" data-officers>
+            <h2 id="officers-title" class="font-bold">Officers</h2>
+            <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">Give members a title, like President or Secretary. Officers are shown on the group page{{ $group->is_official ? ' and in the Clubs directory' : '' }}.</p>
+            @php $officers = $members->filter(fn ($member) => $member->pivot->officer_title); @endphp
+            @if($officers->isNotEmpty())
+                <ul class="mt-3 space-y-2">
+                    @foreach($officers as $officer)
+                        <li class="flex items-center gap-2 text-sm">
+                            <x-avatar :user="$officer" size="xs" />
+                            <span class="min-w-0 flex-1 truncate"><span class="font-semibold">{{ $officer->name }}</span> · {{ $officer->pivot->officer_title }}</span>
+                            <form method="POST" action="{{ route('groups.officers.update', $group) }}">
+                                @csrf @method('PATCH')
+                                <input type="hidden" name="member_id" value="{{ $officer->id }}">
+                                <input type="hidden" name="officer_title" value="">
+                                <button class="rounded-lg px-2 py-1 text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-500/10">Remove title</button>
+                            </form>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+            <form method="POST" action="{{ route('groups.officers.update', $group) }}" class="mt-4 flex flex-wrap items-end gap-3">
+                @csrf @method('PATCH')
+                <label class="min-w-0 flex-1 text-sm font-semibold">Member
+                    <select name="member_id" required class="mt-1 w-full rounded-xl border-slate-200 text-sm dark:border-slate-700 dark:bg-slate-800">
+                        <option value="">Choose a member…</option>
+                        @foreach($members as $member)
+                            <option value="{{ $member->id }}">{{ $member->name }}{{ $member->pivot->officer_title ? ' ('.$member->pivot->officer_title.')' : '' }}</option>
+                        @endforeach
+                    </select>
+                </label>
+                <label class="w-40 text-sm font-semibold">Title
+                    <input name="officer_title" required maxlength="50" placeholder="President" class="mt-1 w-full rounded-xl border-slate-200 text-sm dark:border-slate-700 dark:bg-slate-800">
+                </label>
+                <button class="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white hover:bg-slate-700 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200">Save</button>
+            </form>
+            <x-input-error :messages="$errors->get('member_id')" class="mt-1" />
+        </section>
+
         <section class="mt-5 rounded-2xl bg-white p-6 shadow-sm dark:bg-slate-900" aria-labelledby="transfer-title">
             <h2 id="transfer-title" class="font-bold">Transfer ownership</h2>
             <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">
