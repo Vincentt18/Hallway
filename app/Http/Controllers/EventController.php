@@ -97,7 +97,12 @@ class EventController extends Controller
         }
         // Only a new time or place is worth a notification; a fixed typo in the title is not.
         $moved = $event->isDirty(['starts_at', 'ends_at', 'location']);
+        $newTime = $event->isDirty('starts_at');
         $event->save();
+        if ($newTime) {
+            // A reminder already sent was for the old time: remind everyone again for the new one.
+            $event->rsvps()->update(['reminded_at' => null]);
+        }
         if ($oldCover && $oldCover !== $event->cover) {
             Storage::disk(Media::publicDisk())->delete($oldCover);
         }

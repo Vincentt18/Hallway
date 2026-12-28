@@ -16,6 +16,7 @@
             </div>
         </div>
         <div class="flex shrink-0 items-center gap-1">
+            @if($post->audienceLabel())<span class="rounded-full bg-primary-50 px-2 py-1 text-[11px] font-bold text-primary-700 dark:bg-primary-500/15 dark:text-primary-200" title="Only students in {{ $post->audienceLabel() }} see this">For {{ $post->audienceLabel() }}</span>@endif
             @if($pinned)<span class="rounded-full bg-primary-500 px-2 py-1 text-[11px] font-bold tracking-wide text-white">OFFICIAL</span>@endif
             @if($canUpdate || $canDelete || $canReport)
                 <div x-data="dropdown" @click.outside="close" @keydown.escape="close" class="relative">

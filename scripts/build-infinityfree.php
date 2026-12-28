@@ -387,6 +387,8 @@ MAIL_DAILY_LIMIT=300
 
 # Uploads: InfinityFree accepts files up to 10 MB.
 UPLOAD_GROUP_FILE_KB=10240
+# "Download my data": photos past this many MB are listed instead of included (memory is tight).
+EXPORT_PHOTOS_MB=20
 
 ENV;
 }

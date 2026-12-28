@@ -38,6 +38,7 @@ if (chatForm && chatMessages) {
     const attachment = chatForm.querySelector('[data-chat-attachment]');
     const attachmentName = chatForm.querySelector('[data-chat-attachment-name]');
     const submit = chatForm.querySelector('button[type="submit"]');
+    const seen = document.querySelector('[data-chat-seen]');
 
     const nearBottom = () => chatMessages.scrollHeight - chatMessages.scrollTop - chatMessages.clientHeight < 120;
 
@@ -148,6 +149,8 @@ if (chatForm && chatMessages) {
         try {
             const data = await sendChat(chatForm);
             appendMessage(data.message);
+            // A new message hasn't been seen yet; the next check says when it is.
+            if (seen) seen.textContent = '';
             chatForm.reset();
             if (input?.dataset.draft) clearDraft(input.dataset.draft);
             showAttachment();
@@ -192,8 +195,10 @@ if (chatForm && chatMessages) {
                 stopped = true;
                 return;
             }
-            const messages = response.ok ? (await response.json()).messages : [];
+            const data = response.ok ? await response.json() : { messages: [] };
+            const messages = data.messages || [];
             messages.forEach(appendMessage);
+            if (seen && 'seen' in data) seen.textContent = data.seen || '';
             delay = messages.length ? FAST_MS : Math.min(Math.round(delay * 1.5), SLOW_MS);
         } catch (_) {
             // Offline for a moment: wait longer before the next try.

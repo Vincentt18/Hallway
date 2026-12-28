@@ -59,6 +59,8 @@
                         </div>
                     @endforelse
                 </div>
+                {{-- Under your last message once the others have read it (chat.js keeps it current). --}}
+                <p data-chat-seen class="-mt-2 px-5 pb-2 text-right text-[11px] font-semibold text-slate-500 empty:hidden dark:text-slate-400">{{ $conversation->seenLabelFor(auth()->user()) }}</p>
 
                 @if($conversation->isClosedFor(auth()->user()))
                     <p class="border-t border-slate-100 p-4 text-center text-sm text-slate-500 dark:border-slate-800 dark:text-slate-400">This account has been deleted. You can't reply to this conversation.</p>

@@ -295,3 +295,15 @@ document.querySelectorAll('[data-composer]').forEach((form) => {
         }, 150);
     });
 });
+
+// Teachers' and admins' post box: who an announcement is for, shown once it's an announcement.
+document.querySelectorAll('[data-announcement-toggle]').forEach((toggle) => {
+    const audience = toggle.closest('form')?.querySelector('[data-audience]');
+    if (!audience) return;
+    const update = () => {
+        audience.classList.toggle('hidden', !toggle.checked);
+        if (!toggle.checked) audience.querySelectorAll('select').forEach((select) => { select.value = ''; });
+    };
+    toggle.addEventListener('change', update);
+    update();
+});

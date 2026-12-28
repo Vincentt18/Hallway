@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ActivityLogController;
+use App\Http\Controllers\Admin\TemporaryPasswordController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AdminSuggestionController;
 use App\Http\Controllers\BadgeController;
@@ -9,6 +10,7 @@ use App\Http\Controllers\BlockController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\ContentFlagController;
 use App\Http\Controllers\ConversationController;
+use App\Http\Controllers\DataExportController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\FeedController;
 use App\Http\Controllers\FriendController;
@@ -52,6 +54,7 @@ Route::middleware(['auth', 'approved', 'verified', 'role:admin'])->prefix('admin
     Route::get('/users', [AdminController::class, 'users'])->name('users');
     Route::patch('/users/{user}', [AdminController::class, 'updateUser'])->name('users.update');
     Route::delete('/users/{user}', [AdminController::class, 'deleteUser'])->name('users.delete');
+    Route::post('/users/{user}/temporary-password', [TemporaryPasswordController::class, 'store'])->middleware('throttle:20,1,temporary-passwords')->name('users.temporary-password');
     Route::post('/users/import', [AdminController::class, 'importUsers'])->name('users.import');
     Route::get('/reports', [AdminController::class, 'reports'])->name('reports');
     Route::patch('/reports/{report}', [AdminController::class, 'updateReport'])->name('reports.update');
@@ -75,6 +78,7 @@ Route::middleware(['auth', 'approved', 'verified'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->middleware('throttle:10,1,profile-updates')->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::get('/profile/export', [DataExportController::class, 'download'])->middleware(['password.confirm', 'throttle:5,60,data-export'])->name('profile.export');
     Route::get('/profiles/{user}', [ProfileViewController::class, 'show'])->name('profile.show');
 });
 

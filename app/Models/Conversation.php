@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Carbon;
 
 class Conversation extends Model
 {
@@ -55,6 +56,34 @@ class Conversation extends Model
     public function isDirect(): bool
     {
         return $this->type === 'direct';
+    }
+
+    /**
+     * "Seen 2:41 PM" (direct chat) or "Seen by 3" / "Seen by everyone" (group), shown under the
+     * viewer's own last message once the others have opened the chat after it was sent.
+     * Null when the last message isn't the viewer's, or nobody has seen it yet.
+     */
+    public function seenLabelFor(User $viewer): ?string
+    {
+        $last = $this->messages()->latest('id')->first();
+        if (! $last || $last->sender_id !== $viewer->id) {
+            return null;
+        }
+        $others = $this->users()->where('users.id', '!=', $viewer->id)->get();
+        $seenAt = $others
+            ->map(fn (User $user) => $user->pivot->last_read_at ? Carbon::parse($user->pivot->last_read_at) : null)
+            // Strictly after: opened in the same second could still be just before it arrived.
+            ->filter(fn (?Carbon $readAt) => $readAt?->gt($last->created_at));
+        if ($seenAt->isEmpty()) {
+            return null;
+        }
+        if ($this->isDirect()) {
+            $at = $seenAt->max();
+
+            return 'Seen '.($at->isToday() ? $at->format('g:i A') : $at->format('M j'));
+        }
+
+        return $seenAt->count() === $others->count() ? 'Seen by everyone' : 'Seen by '.$seenAt->count();
     }
 
     public function latestMessage(): HasOne

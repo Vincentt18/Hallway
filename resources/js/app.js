@@ -12,7 +12,6 @@ import './chat';
 import './groups';
 import './events';
 import './polls';
-import './admin';
 import './reports';
 
 window.Alpine = Alpine;

@@ -32,6 +32,8 @@ class StorePostRequest extends FormRequest
             'images' => ['nullable', 'array', 'max:4', Uploads::totalRule('images')],
             'images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'is_announcement' => ['sometimes', 'boolean'],
+            'audience_grade' => ['nullable', 'string', 'max:50'],
+            'audience_section' => ['nullable', 'string', 'max:50'],
         ];
     }
 }

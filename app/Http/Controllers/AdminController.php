@@ -21,6 +21,7 @@ use App\Notifications\ReportOutcomeNotification;
 use App\Support\Branding;
 use App\Support\GroupHandover;
 use App\Support\ImageSanitizer;
+use App\Support\Like;
 use App\Support\MailBudget;
 use App\Support\Media;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
@@ -96,11 +97,19 @@ class AdminController extends Controller
 
     public function users(Request $request): View
     {
+        // Search by name, email or student ID: finding one student (to approve them, or give
+        // them a temporary password) shouldn't mean paging through everyone.
+        $search = trim((string) $request->string('q'));
         $users = User::latest()
             ->when($request->string('status')->toString(), fn ($query, $status) => $query->where('status', $status))
-            ->paginate(20);
+            ->when($search !== '', fn ($query) => $query->where(fn ($q) => Like::contains(
+                Like::contains(Like::contains($q, 'name', $search), 'email', $search, 'or'),
+                'student_id', $search, 'or',
+            )))
+            ->paginate(20)
+            ->withQueryString();
 
-        return view('admin.users', compact('users'));
+        return view('admin.users', compact('users', 'search'));
     }
 
     public function updateUser(Request $request, User $user): RedirectResponse

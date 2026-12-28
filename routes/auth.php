@@ -8,6 +8,7 @@ use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\Auth\RequiredPasswordController;
 use App\Http\Controllers\Auth\VerifyEmailController;
 use Illuminate\Support\Facades\Route;
 
@@ -55,6 +56,14 @@ Route::middleware(['auth', 'approved'])->group(function () {
 
     Route::put('password', [PasswordController::class, 'update'])->name('password.update');
 
+});
+
+// After signing in with a temporary password from an administrator (RequirePasswordChange).
+Route::middleware('auth')->group(function () {
+    Route::get('choose-password', [RequiredPasswordController::class, 'show'])->name('password.required');
+    Route::put('choose-password', [RequiredPasswordController::class, 'update'])
+        ->middleware('throttle:10,1,choose-password')
+        ->name('password.required.update');
 });
 
 Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])

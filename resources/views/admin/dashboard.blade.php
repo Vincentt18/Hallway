@@ -24,7 +24,7 @@
             ] as $key => [$label, $hint])
                 <div class="rounded-2xl bg-white p-5 shadow-sm dark:bg-slate-900" data-stat="{{ $key }}">
                     <p class="text-xs font-bold text-slate-500 dark:text-slate-400">{{ $label }}</p>
-                    <p data-admin-count class="mt-2 text-3xl font-bold {{ $key === 'emails_today' && $mail['warning'] ? 'text-amber-600 dark:text-amber-300' : '' }}" data-count="{{ $stats[$key] }}">0</p>
+                    <p data-admin-count class="mt-2 text-3xl font-bold tabular-nums {{ $key === 'emails_today' && $mail['warning'] ? 'text-amber-600 dark:text-amber-300' : '' }}" data-count="{{ $stats[$key] }}">{{ number_format($stats[$key]) }}</p>
                     @if($hint)<p class="mt-1 text-xs text-slate-500 dark:text-slate-400">{{ $hint }}</p>@endif
                 </div>
             @endforeach

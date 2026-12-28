@@ -67,6 +67,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'email_verified_at' => 'datetime',
             'last_active_at' => 'datetime',
             'password' => 'hashed',
+            'must_change_password' => 'boolean',
             'last_seen_at' => 'datetime',
         ];
     }

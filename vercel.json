@@ -36,6 +36,7 @@
         "MEDIA_PRIVATE_DISK": "s3-private",
         "UPLOAD_REQUEST_KB": "4096",
         "UPLOAD_GROUP_FILE_KB": "4096",
+        "EXPORT_PHOTOS_MB": "3",
         "TRUSTED_PROXIES": "*"
     }
 }

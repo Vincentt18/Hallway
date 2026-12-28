@@ -18,5 +18,6 @@ class Maintenance
         'auth:clear-resets' => [[], '03:10', 'Expired password reset links'],
         'queue:prune-failed' => [['--hours' => 720], '03:20', 'Failed background jobs older than 30 days'],
         'media:clean-orphans' => [[], '03:30', 'Uploaded files that no longer belong to anything'],
+        'events:remind' => [[], '07:00', "Reminders for tomorrow's events"],
     ];
 }

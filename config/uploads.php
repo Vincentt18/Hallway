@@ -19,4 +19,8 @@ return [
 
     'request_kb' => (int) env('UPLOAD_REQUEST_KB', 0),
 
+    // "Download my data" (Settings): photos past this many MB are listed instead of included,
+    // so the zip stays a size the host can send. Vercel can only send 4.5 MB, so it uses 3.
+    'export_photos_mb' => (int) env('EXPORT_PHOTOS_MB', 50),
+
 ];

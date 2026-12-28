@@ -97,16 +97,21 @@ class PostController extends Controller
             throw $exception;
         }
 
+        // Only staff announcements to the whole school can be narrowed to one grade or section.
+        $announcement = $request->boolean('is_announcement') && $request->user()->role !== 'student';
+        $audienceGrade = $announcement && $visibility === 'public' && ! $groupId ? $request->validated('audience_grade') : null;
+        $audienceSection = $audienceGrade ? $request->validated('audience_section') : null;
+
         $post = Post::create([
             'user_id' => $request->user()->id,
             'group_id' => $request->validated('group_id'),
             'body' => $body ?: null,
             'link' => $request->validated('link'),
             'visibility' => $visibility,
-            'is_announcement' => $request->boolean('is_announcement') &&
-                $request->user()->role !== 'student',
-            'is_pinned' => $request->boolean('is_announcement') &&
-                $request->user()->role !== 'student',
+            'is_announcement' => $announcement,
+            'is_pinned' => $announcement,
+            'audience_grade' => $audienceGrade ?: null,
+            'audience_section' => $audienceSection ? trim($audienceSection) : null,
         ]);
         foreach ($paths as $index => $path) {
             $post->images()->create(['path' => $path, 'sort_order' => $index]);

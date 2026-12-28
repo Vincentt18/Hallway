@@ -23,6 +23,7 @@ class NotificationLink
         'friend_request' => 'friends',
         'event_updated' => 'events',
         'event_cancelled' => 'events',
+        'event_reminder' => 'events',
         'group_deleted' => 'groups',
         'group_owner' => 'groups',
         'suggestion_response' => 'suggestions',
@@ -45,7 +46,7 @@ class NotificationLink
             'like' => data_get($data, 'post_id') ? route('posts.show', data_get($data, 'post_id')) : null,
             'comment' => data_get($data, 'post_id') ? route('posts.show', data_get($data, 'post_id')).'#comments' : null,
             'friend_request' => route('friends.index'),
-            'event_updated' => data_get($data, 'event_id') ? route('events.show', data_get($data, 'event_id')) : null,
+            'event_updated', 'event_reminder' => data_get($data, 'event_id') ? route('events.show', data_get($data, 'event_id')) : null,
             'event_cancelled' => route('events.index'),
             'group_deleted' => route('groups.index'),
             'group_owner' => data_get($data, 'group_id') ? route('groups.show', data_get($data, 'group_id')) : null,
@@ -68,7 +69,7 @@ class NotificationLink
             'like', 'comment' => Post::visibleTo($viewer)->whereKey(data_get($data, 'post_id'))->exists()
                 ? null
                 : 'That post is no longer available.',
-            'event_updated' => Event::whereKey(data_get($data, 'event_id'))->exists()
+            'event_updated', 'event_reminder' => Event::whereKey(data_get($data, 'event_id'))->exists()
                 ? null
                 : 'That event has been cancelled or removed.',
             'group_owner' => SchoolGroup::whereKey(data_get($data, 'group_id'))->exists()

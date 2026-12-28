@@ -29,6 +29,7 @@ class MessageController extends Controller
 
         return response()->json([
             'messages' => $messages->map(fn (Message $message) => $message->toChatArray()),
+            'seen' => $conversation->seenLabelFor($request->user()),
         ]);
     }
 

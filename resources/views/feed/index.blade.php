@@ -24,10 +24,26 @@
                         </select>
                     </label>
                     @if(auth()->user()->role !== 'student')
+                        @php $audience = \App\Models\Post::audienceOptions(); @endphp
                         <label class="flex items-center gap-2 px-2 text-sm font-semibold text-slate-600 dark:text-slate-300">
-                            <input type="checkbox" name="is_announcement" value="1" class="rounded text-primary-500 dark:text-primary-400">
+                            <input type="checkbox" name="is_announcement" value="1" data-announcement-toggle @checked(old('is_announcement')) class="rounded text-primary-500 dark:text-primary-400">
                             Pin as announcement
                         </label>
+                        {{-- Who the announcement is for. Shown once "Pin as announcement" is ticked (feed.js). --}}
+                        <div data-audience @class(['flex flex-wrap items-center gap-2 px-2 text-sm', 'hidden' => ! old('is_announcement')])>
+                            <select name="audience_grade" aria-label="Announcement for" class="rounded-lg border-slate-200 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-800">
+                                <option value="">Whole school</option>
+                                @foreach($audience['grades'] as $grade)
+                                    <option value="{{ $grade }}" @selected(old('audience_grade') === $grade)>{{ $grade }} only</option>
+                                @endforeach
+                            </select>
+                            <select name="audience_section" aria-label="Section" class="rounded-lg border-slate-200 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-800">
+                                <option value="">All sections</option>
+                                @foreach($audience['sections'] as $section)
+                                    <option value="{{ $section }}" @selected(old('audience_section') === $section)>Section {{ $section }}</option>
+                                @endforeach
+                            </select>
+                        </div>
                     @endif
                     <button type="submit" class="ml-auto rounded-xl bg-primary-500 px-5 py-2 text-sm font-semibold text-white hover:bg-primary-600">Post</button>
                 </div>

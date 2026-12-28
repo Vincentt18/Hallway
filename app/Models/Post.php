@@ -22,7 +22,7 @@ class Post extends Model
 
     protected $fillable = [
         'user_id', 'group_id', 'body', 'link', 'visibility',
-        'is_announcement', 'is_pinned',
+        'is_announcement', 'is_pinned', 'audience_grade', 'audience_section',
     ];
 
     protected function casts(): array
@@ -81,7 +81,45 @@ class Post extends Model
             // Posts in a deleted group disappear with it, for everyone including their author.
             ->where(fn (Builder $query) => $query->whereNull('group_id')->orWhereHas('group'))
             // Nobody sees posts by someone they blocked, or who blocked them.
-            ->when(Blocks::idsFor($viewer), fn (Builder $query, array $blocked) => $query->whereNotIn('user_id', $blocked));
+            ->when(Blocks::idsFor($viewer), fn (Builder $query, array $blocked) => $query->whereNotIn('user_id', $blocked))
+            // Announcements for one grade (or one section of it) reach those students only.
+            // Teachers and administrators see them all, to know what each class was told.
+            ->when($viewer->role === 'student', fn (Builder $query) => $query->where(fn (Builder $query) => $query
+                ->whereNull('audience_grade')
+                ->orWhere('user_id', $viewer->id)
+                ->orWhere(fn (Builder $query) => $query
+                    ->where('audience_grade', (string) $viewer->grade)
+                    ->where(fn (Builder $query) => $query
+                        ->whereNull('audience_section')
+                        ->orWhereRaw('LOWER(audience_section) = ?', [mb_strtolower(trim((string) $viewer->section))])))));
+    }
+
+    /** "Grade 8" or "Grade 8 · Section B", for an announcement meant for part of the school. */
+    public function audienceLabel(): ?string
+    {
+        if (! $this->audience_grade) {
+            return null;
+        }
+
+        return $this->audience_grade.($this->audience_section ? ' · Section '.$this->audience_section : '');
+    }
+
+    /**
+     * The grades and sections an announcement can be meant for: those of approved students,
+     * so a typo can't send an announcement to nobody.
+     *
+     * @return array{grades: list<string>, sections: list<string>}
+     */
+    public static function audienceOptions(): array
+    {
+        $students = User::where('role', 'student')->where('status', 'approved');
+
+        return [
+            'grades' => (clone $students)->whereNotNull('grade')->distinct()->pluck('grade')
+                ->sortBy(fn (string $grade) => [(int) preg_replace('/\D+/', '', $grade) ?: PHP_INT_MAX, $grade])->values()->all(),
+            'sections' => (clone $students)->whereNotNull('section')->distinct()->pluck('section')
+                ->map(fn (string $section) => trim($section))->unique(fn (string $section) => mb_strtolower($section))->sort()->values()->all(),
+        ];
     }
 
     /**
